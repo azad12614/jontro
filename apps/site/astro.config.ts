@@ -8,4 +8,10 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
+  security: {
+    csp: {
+      // Without default-src, font, media, frame and manifest loads may go to any host (D-033).
+      directives: ["default-src 'self'"],
+    },
+  },
 });
