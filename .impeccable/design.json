@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T13:35:13+00:00",
+  "title": "Design System: Jontro",
+  "extensions": {
+    "colorMeta": {
+      "key": {
+        "role": "primary",
+        "displayName": "Safety Amber Key",
+        "canonical": "oklch(78.5% 0.164 77.6)",
+        "tonalRamp": [
+          "#1D0200",
+          "#421A00",
+          "#6B3600",
+          "#975400",
+          "#BB7A00",
+          "#DAA345",
+          "#F7C981",
+          "#FFE8AE"
+        ]
+      },
+      "key-edge": {
+        "role": "primary",
+        "displayName": "Key Edge",
+        "canonical": "oklch(59.9% 0.125 78.3)",
+        "tonalRamp": [
+          "#190500",
+          "#3C1F00",
+          "#633C00",
+          "#8C5B00",
+          "#AF7F26",
+          "#D0A664",
+          "#EECB95",
+          "#FFEABD"
+        ]
+      },
+      "pdf": {
+        "role": "secondary",
+        "displayName": "Document Blue",
+        "canonical": "oklch(42.6% 0.120 258.0)",
+        "tonalRamp": [
+          "#000925",
+          "#08254E",
+          "#1F447A",
+          "#3766A9",
+          "#5D8ACD",
+          "#88B0EA",
+          "#B2D3FF",
+          "#D4F1FF"
+        ]
+      },
+      "image": {
+        "role": "secondary",
+        "displayName": "Darkroom Bronze",
+        "canonical": "oklch(47.9% 0.112 59.9)",
+        "tonalRamp": [
+          "#1C0300",
+          "#401A00",
+          "#693600",
+          "#935412",
+          "#B87942",
+          "#D8A174",
+          "#F5C6A1",
+          "#FFE6C7"
+        ]
+      },
+      "link": {
+        "role": "tertiary",
+        "displayName": "Signal Blue",
+        "canonical": "oklch(45.5% 0.103 241.6)",
+        "tonalRamp": [
+          "#000C20",
+          "#002946",
+          "#094A6F",
+          "#236C9B",
+          "#4F90BF",
+          "#7FB5DD",
+          "#AAD7FA",
+          "#CFF4FF"
+        ]
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "Pass Green",
+        "canonical": "oklch(47.0% 0.103 154.0)",
+        "tonalRamp": [
+          "#001102",
+          "#003015",
+          "#13522F",
+          "#2C774A",
+          "#569A6E",
+          "#85BE96",
+          "#AFDFBD",
+          "#D3FADE"
+        ]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Fault Red",
+        "canonical": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "#270000",
+          "#520000",
+          "#82110D",
+          "#B52C23",
+          "#DB5A4C",
+          "#F98A7B",
+          "#FFB4A7",
+          "#FFD8CB"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Enamel",
+        "canonical": "oklch(92.4% 0.007 132.4)",
+        "tonalRamp": [
+          "#0A0C09",
+          "#252724",
+          "#434642",
+          "#646763",
+          "#878A86",
+          "#ACAFAA",
+          "#CFD2CD",
+          "#EDF0EA"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Face Plate",
+        "canonical": "oklch(97.5% 0.004 121.6)",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#262725",
+          "#454543",
+          "#666664",
+          "#898987",
+          "#ADAEAB",
+          "#D0D1CE",
+          "#EEEFEC"
+        ]
+      },
+      "sunk": {
+        "role": "neutral",
+        "displayName": "White Well",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Carbon",
+        "canonical": "oklch(22.7% 0.006 156.7)",
+        "tonalRamp": [
+          "#090C0A",
+          "#242725",
+          "#434644",
+          "#636765",
+          "#868A88",
+          "#ABAFAC",
+          "#CED2CF",
+          "#EBF0ED"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "oklch(42.2% 0.009 151.7)",
+        "tonalRamp": [
+          "#080C09",
+          "#232824",
+          "#424643",
+          "#626863",
+          "#858B86",
+          "#AAB0AB",
+          "#CDD3CE",
+          "#EAF0EB"
+        ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field Grey",
+        "canonical": "oklch(54.0% 0.009 151.8)",
+        "tonalRamp": [
+          "#090C09",
+          "#232824",
+          "#424643",
+          "#636864",
+          "#858B86",
+          "#AAB0AB",
+          "#CDD3CE",
+          "#EAF0EC"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Soft Rule",
+        "canonical": "oklch(74.5% 0.009 145.5)",
+        "tonalRamp": [
+          "#090C09",
+          "#242824",
+          "#424642",
+          "#636763",
+          "#868B86",
+          "#AAAFAA",
+          "#CDD3CD",
+          "#EBF0EB"
+        ]
+      },
+      "header-bg": {
+        "role": "neutral",
+        "displayName": "Rail",
+        "canonical": "oklch(22.7% 0.006 156.7)",
+        "tonalRamp": [
+          "#090C0A",
+          "#242725",
+          "#434644",
+          "#636765",
+          "#868A88",
+          "#ABAFAC",
+          "#CED2CF",
+          "#EBF0ED"
+        ]
+      },
+      "mat": {
+        "role": "neutral",
+        "displayName": "Mat",
+        "canonical": "oklch(22.7% 0.006 156.7)",
+        "tonalRamp": [
+          "#090C0A",
+          "#242725",
+          "#434644",
+          "#636765",
+          "#868A88",
+          "#ABAFAC",
+          "#CED2CF",
+          "#EBF0ED"
+        ]
+      },
+      "log-bg": {
+        "role": "neutral",
+        "displayName": "Log Ground",
+        "canonical": "oklch(18.3% 0.006 156.6)",
+        "tonalRamp": [
+          "#090C0A",
+          "#242725",
+          "#424644",
+          "#636765",
+          "#868A88",
+          "#ABAFAC",
+          "#CED2CF",
+          "#EBF0ED"
+        ]
+      },
+      "log-ok": {
+        "role": "neutral",
+        "displayName": "Log Pass",
+        "canonical": "oklch(83.6% 0.126 156.8)",
+        "tonalRamp": [
+          "#001201",
+          "#003214",
+          "#00552D",
+          "#007A48",
+          "#409E6C",
+          "#77C195",
+          "#A5E2BC",
+          "#CBFDDD"
+        ]
+      },
+      "dev": {
+        "role": "secondary",
+        "displayName": "Terminal Violet",
+        "canonical": "#5B3FA0",
+        "tonalRamp": []
+      },
+      "math": {
+        "role": "secondary",
+        "displayName": "Ledger Plum",
+        "canonical": "#8A1F5C",
+        "tonalRamp": []
+      },
+      "office": {
+        "role": "secondary",
+        "displayName": "Office Teal",
+        "canonical": "#0F6670",
+        "tonalRamp": []
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Tool name, one per page, uppercase."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Home section titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "State panel titles and the key label."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Order and index numbers."
+      },
+      "result": {
+        "displayName": "Result",
+        "purpose": "The Done size."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "One sentence under the tool name."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field and group labels, uppercase."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Measurements, file names in fields, the log."
+      },
+      "bangla": {
+        "displayName": "Bangla mark",
+        "purpose": "যন্ত্র beside the wordmark."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "key-press",
+        "value": "border-bottom-width 6px to 2px, 80ms ease-out",
+        "purpose": "The amber key travels on press."
+      },
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "State panel and log row entrance."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "900px"
+      },
+      {
+        "name": "max",
+        "value": "1240px"
+      },
+      {
+        "name": "category-column",
+        "value": "300px"
+      }
+    ],
+    "themes": {
+      "dark": "Follows prefers-color-scheme; tokens under the dark- prefix in DESIGN.md frontmatter. The log and the photo mat look the same in both themes."
+    }
+  },
+  "components": [
+    {
+      "name": "Key Button",
+      "kind": "button",
+      "refersTo": "button-key",
+      "description": "The one primary action per screen state.",
+      "html": "<button class=\"ds-key\">Merge 3 PDFs</button>",
+      "css": ".ds-key{min-height:56px;padding:0 24px;border:2px solid #1A1D1B;border-bottom:6px solid #A87500;border-radius:0;background:#F2A900;color:#1A1D1B;font:700 21px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;cursor:pointer}.ds-key:hover{background:#FFBA1A}.ds-key:active{border-bottom-width:2px;margin-top:4px}.ds-key:focus-visible{outline:3px solid #0B5C8A;outline-offset:2px}"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Secondary actions: Cancel, Reset, Choose another file.",
+      "html": "<button class=\"ds-btn\">Compress another file</button>",
+      "css": ".ds-btn{min-height:44px;padding:0 16px;border:2px solid #1A1D1B;border-radius:0;background:#FFFFFF;color:#1A1D1B;font-family:'Barlow',system-ui,sans-serif;font-weight:600;font-size:15px;cursor:pointer}.ds-btn:hover{background:#F6F7F4}.ds-btn:focus-visible{outline:3px solid #0B5C8A;outline-offset:2px}.ds-btn:disabled{color:#7A7F7B;border-color:#A9AEA9;cursor:not-allowed}"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Row actions: move up, move down, remove.",
+      "html": "<button class=\"ds-icon\" aria-label=\"Move up\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M3 10l5-5 5 5\"/></svg></button>",
+      "css": ".ds-icon{width:44px;height:44px;display:inline-grid;place-items:center;border:1px solid #1A1D1B;border-radius:0;background:#FFFFFF;color:#1A1D1B;cursor:pointer}.ds-icon:focus-visible{outline:3px solid #0B5C8A;outline-offset:2px}.ds-icon:disabled{color:#7A7F7B;border-color:#A9AEA9}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Single-choice options such as aspect ratio.",
+      "html": "<div class=\"ds-chips\" role=\"radiogroup\"><button class=\"ds-chip\" role=\"radio\" aria-checked=\"false\">Free</button><button class=\"ds-chip\" role=\"radio\" aria-checked=\"true\">4:3</button><button class=\"ds-chip\" role=\"radio\" aria-checked=\"false\">16:9</button></div>",
+      "css": ".ds-chips{display:flex;gap:6px}.ds-chip{min-height:44px;padding:0 12px;border:1px solid #1A1D1B;border-radius:0;background:#FFFFFF;color:#1A1D1B;font-family:'Barlow',system-ui,sans-serif;font-weight:600;font-size:14px;cursor:pointer}.ds-chip[aria-checked=true]{background:#1A1D1B;color:#F6F7F4}.ds-chip:focus-visible{outline:3px solid #0B5C8A;outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled input with mono value.",
+      "html": "<label class=\"ds-field\"><span>Output file name</span><input value=\"merged.pdf\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;font-family:'Barlow',system-ui,sans-serif;}.ds-field span{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#4A4F4B}.ds-field input{height:44px;padding:0 12px;border:2px solid #6B706C;border-radius:0;background:#FFFFFF;color:#1A1D1B;font:400 15px 'Chivo Mono',monospace}.ds-field input:focus-visible{outline:3px solid #0B5C8A;outline-offset:2px}"
+    },
+    {
+      "name": "Header",
+      "kind": "nav",
+      "refersTo": "header",
+      "description": "Black rail with brand and sections.",
+      "html": "<header class=\"ds-rail\"><a class=\"ds-brand\" href=\"#\"><b>Jontro</b><span lang=\"bn\">যন্ত্র</span></a><nav><a href=\"#\" aria-current=\"page\">PDF tools</a><a href=\"#\">Image tools</a><a href=\"#\">How privacy works</a></nav></header>",
+      "css": ".ds-rail{display:flex;align-items:center;gap:32px;min-height:64px;padding:0 24px;background:#1A1D1B;color:#E8EBE6;font-family:'Barlow',system-ui,sans-serif;}.ds-brand{display:flex;gap:10px;align-items:center;color:#E8EBE6;text-decoration:none}.ds-brand b{font:700 25px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase}.ds-brand span{font:600 20px 'Hind Siliguri',sans-serif;color:#F2A900}.ds-rail nav{display:flex;gap:24px}.ds-rail nav a{color:#E8EBE6;text-decoration:none;font-weight:600;font-size:15px;padding:20px 0 17px;border-bottom:3px solid transparent}.ds-rail nav a:hover{border-bottom-color:#AEB6AF}.ds-rail nav a[aria-current]{border-bottom-color:#F2A900}.ds-rail a:focus-visible{outline:3px solid #F2A900;outline-offset:2px}"
+    },
+    {
+      "name": "Tool Frame",
+      "kind": "card",
+      "refersTo": "tool-box",
+      "description": "The heavy frame around the operated part of a tool.",
+      "html": "<section class=\"ds-frame\"><span class=\"ds-num\">01</span> lease-agreement-2026.pdf</section>",
+      "css": ".ds-frame{border:3px solid #1A1D1B;background:#F6F7F4;padding:20px;color:#1A1D1B;font-family:'Barlow',system-ui,sans-serif;display:flex;gap:14px;align-items:center}.ds-num{font:700 44px/1 'Barlow Condensed',sans-serif;color:#1F4D8F}"
+    },
+    {
+      "name": "Network Log",
+      "kind": "custom",
+      "refersTo": "network-log",
+      "description": "Signature part: the live request log, same slot on every tool page.",
+      "html": "<details class=\"ds-log\"><summary><span class=\"ds-live\"><i></i>Network log</span><span>After you added a file: <b>0 requests</b>, <b>0 B sent</b></span><span>Page load: 4 requests, none carry files</span></summary></details>",
+      "css": ".ds-log{border:3px solid #1A1D1B;background:#101311;color:#C9D1CB;font:400 13px 'Chivo Mono',monospace}.ds-log summary{list-style:none;display:flex;gap:24px;flex-wrap:wrap;align-items:center;padding:12px 16px;cursor:pointer}.ds-live{display:inline-flex;gap:8px;align-items:center;color:#fff;font-weight:600}.ds-live i{width:8px;height:8px;border-radius:50%;background:#7EE2A8}.ds-log b{color:#7EE2A8;font-weight:600}.ds-log summary:focus-visible{outline:3px solid #F2A900;outline-offset:2px}"
+    },
+    {
+      "name": "Header Search",
+      "kind": "input",
+      "refersTo": "header-search",
+      "description": "Search on the rail; the main way to reach any of about 190 tools.",
+      "html": "<label class=\"ds-hsearch\"><input type=\"search\" placeholder=\"Search 129 tools\"><kbd>/</kbd></label>",
+      "css": ".ds-hsearch{position:relative;display:flex;max-width:440px;background:#1A1D1B;padding:12px}.ds-hsearch input{width:100%;height:44px;padding:0 44px 0 12px;border:1px solid #6B706C;border-radius:0;background:#0D0F0E;color:#E8EBE6;font-family:'Barlow',system-ui,sans-serif;font-size:15px}.ds-hsearch input::placeholder{color:#AEB6AF}.ds-hsearch input:focus-visible{outline:3px solid #F2A900;outline-offset:2px}.ds-hsearch kbd{position:absolute;right:22px;top:21px;font:600 12px 'Chivo Mono',monospace;color:#AEB6AF;border:1px solid #4A514C;padding:1px 6px}"
+    },
+    {
+      "name": "Category Band",
+      "kind": "card",
+      "refersTo": "category-band",
+      "description": "One full-width band per category on the home page, stacked; first 8 tools as numbered cells and a See all link.",
+      "html": "<section class=\"ds-band\"><div class=\"ds-band-head\"><h2>Developer tools</h2><span>90 tools</span><a href=\"#\">See all 90 tools</a></div><div class=\"ds-cells\"><a href=\"#\"><b>01</b><span><strong>JSON formatter</strong><small>Format and check JSON.</small></span></a><a href=\"#\"><b>02</b><span><strong>JSON to CSV</strong><small>Turn a JSON array into a table.</small></span></a></div></section>",
+      "css": ".ds-band{font-family:'Barlow',system-ui,sans-serif;color:#1A1D1B}.ds-band-head{display:flex;gap:16px;align-items:baseline;padding-bottom:8px;margin-bottom:16px;border-bottom:3px solid #5B3FA0}.ds-band-head h2{margin:0;font:700 30px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em}.ds-band-head span{font:400 13px 'Chivo Mono',monospace;color:#4A4F4B}.ds-band-head a{margin-left:auto;font-weight:600;color:#0B5C8A}.ds-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));border:3px solid #1A1D1B;background:#F6F7F4}.ds-cells a{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:16px;border-right:1px solid #1A1D1B;border-bottom:1px solid #1A1D1B;margin:0 -1px -1px 0;color:#1A1D1B;text-decoration:none}.ds-cells a:hover{background:#FFFFFF}.ds-cells b{font:700 40px/1 'Barlow Condensed',sans-serif;color:#5B3FA0}.ds-cells strong{display:block;font-weight:600;font-size:17px}.ds-cells small{display:block;font-size:14px;color:#4A4F4B;margin-top:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Bench Instrument",
+    "overview": "Jontro is a machine. Every page is the front panel of a sturdy bench instrument: a black top rail, a flat enamel face, heavy square frames around the parts you operate, one amber key that makes it go, and a readout that shows what it did. Its network log shows every request the page makes, so the privacy claim is a reading, not a slogan.",
+    "keyCharacteristics": [
+      "Square corners everywhere (0px). Frames are 3px ink for the operated parts, 1px for quiet groups.",
+      "One amber key per screen. Amber means \"do the job\" and nothing else on light surfaces.",
+      "Condensed caps for titles and numerals, a plain grotesk for reading, mono only for data (sizes, pages, file names, the log).",
+      "The network log is the signature part and appears on every tool page in the same slot.",
+      "Photos sit on a near-black mat so their colours read true in both themes."
+    ],
+    "rules": [
+      {
+        "name": "The One Key Rule",
+        "body": "Amber fills exactly one control per screen state: the primary action. Selected chips, links, progress and focus on light surfaces never use amber.",
+        "section": "colors"
+      },
+      {
+        "name": "The Proof Colour Rule",
+        "body": "Green appears in the log and on the Done result only. It means \"verified\", so it is never decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Category Ink Rule",
+        "body": "Each category has one ink. The ink always travels with the category's written name (a heading, a group label, or the plain name under a tool), so colour is never the only cue. No boxed or pill-shaped category tags. A new category gets a new ink only after it passes 4.5:1 on ground, panel and white in light, and on ground and panel in dark.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Means Data Rule",
+        "body": "Monospace sets only measurements, file names in inputs and the log. Never headings, never body copy.",
+        "section": "typography"
+      },
+      {
+        "name": "The Numerals Rule",
+        "body": "Big numerals mark order (merge rows) or a fixed index (the tool list). Results use the Result size, not a numeral style.",
+        "section": "typography"
+      },
+      {
+        "name": "The Room To Grow Rule",
+        "body": "No surface may list categories or tools as fixed top-level links. The header holds exactly: brand, the All tools menu, search, How privacy works, and the theme switch. Growth happens inside the menu, the search and the category pages.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Panel Rule",
+        "body": "No box-shadow anywhere, including hover. If something needs to stand out, give it a heavier frame or the key colour.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep amber for the one primary action per screen state (#F2A900 with the #A87500 edge).",
+      "**Do** use the Signal Blue focus ring (#0B5C8A) on light surfaces and amber on dark ones. Never one global ring colour.",
+      "**Do** put the network log in the same slot on every tool page, and keep its page-load list honest, analytics included.",
+      "**Do** show a one-line \"Limits:\" note under every tool frame. A tool says what it cannot do.",
+      "**Do** pair category colour with the category's written name.",
+      "**Do** add new tools through the menu, search and category pages, never as header links.",
+      "**Do** self-host Barlow, Barlow Condensed, Chivo Mono and Hind Siliguri. The production CSP allows no font CDN.",
+      "**Do** make every control at least 44px tall, including summaries and header buttons.",
+      "**Do** take every colour from a token; no raw hex in component CSS."
+    ],
+    "donts": [
+      "**Don't** round any corner.",
+      "**Don't** use box-shadow, gradients or glass.",
+      "**Don't** nest one 3px frame inside another.",
+      "**Don't** use amber for selection, links, progress or focus on light surfaces.",
+      "**Don't** set headings or body copy in mono.",
+      "**Don't** use a red \"recording\" dot or other surveillance language in the log. The live dot is green.",
+      "**Don't** put kicker or eyebrow labels above headings.",
+      "**Don't** draw boxed or pill tags for categories. The heading or the plain name carries it."
+    ]
+  }
+}
