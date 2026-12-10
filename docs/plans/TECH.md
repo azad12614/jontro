@@ -41,7 +41,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 
 | Package | What it is for |
 |---|---|
-| `astro` | Builds the static pages, file-based routing, the meta CSP |
+| `astro` | Builds the static pages, file-based routing, the meta CSP. Its usage data is off in CI (`ASTRO_TELEMETRY_DISABLED`). Locally: `bunx astro telemetry disable` once |
 | `@astrojs/react` | Lets Astro render and hydrate React islands |
 | `tailwindcss`, `@tailwindcss/vite` | Turns Tailwind classes and the design tokens into CSS |
 
