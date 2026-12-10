@@ -13,7 +13,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "typecheck": "bun run --filter \"*\" typecheck"
+    "typecheck": "bun run --filter \"*\" typecheck",
+    "test": "bun test",
+    "test:e2e": "bun run --filter @jontro/site test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

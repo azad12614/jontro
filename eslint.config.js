@@ -35,6 +35,32 @@ export default defineConfig(
     },
   },
   {
+    // The engine never touches the network (AGENTS.md, Architecture). It also runs in the browser, so no Bun APIs.
+    files: ["packages/engine/src/**/*.ts"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        ...["fetch", "XMLHttpRequest", "WebSocket", "EventSource"].map((name) => ({
+          name,
+          message: "The engine never touches the network.",
+        })),
+        { name: "Bun", message: "Engine code runs in the browser. Use Bun only in tests." },
+      ],
+      "no-restricted-properties": [
+        "error",
+        ...[
+          ["navigator", "sendBeacon"],
+          ["globalThis", "fetch"],
+          ["self", "fetch"],
+        ].map(([object, property]) => ({
+          object,
+          property,
+          message: "The engine never touches the network.",
+        })),
+      ],
+    },
+  },
+  {
     // astro-eslint-parser does not support projectService.
     files: ["**/*.astro"],
     languageOptions: { parserOptions: { projectService: false, project: true } },
