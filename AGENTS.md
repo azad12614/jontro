@@ -9,7 +9,7 @@ Status: the current milestone and its "done when" line are in `docs/plans/PLAN.m
 ## Read when
 
 - `docs/plans/PRD.md`: what a tool must do (the "done when" lines), scope, out of scope.
-- `docs/plans/TECH.md`: how it is built, the libraries per tool, the CSP setup, the spike recipes.
+- `docs/plans/TECH.md`: how it is built, what each package and config file is for (section 1), the libraries per tool, the CSP setup, the spike recipes.
 - `docs/plans/PLAN.md`: what to build next (v1.0 milestones).
 - `docs/plans/ROADMAP.md`: what belongs in which version. Do not build a v1.x tool during v1.0.
 - `docs/DESIGN.md`: the visual system (tokens, components, rules). Mockups: `docs/mockups/`.
@@ -18,15 +18,19 @@ Status: the current milestone and its "done when" line are in `docs/plans/PLAN.m
 
 ## Layout
 
-- `apps/site/`: Astro pages, React islands, shadcn parts.
+- `apps/site/`: Astro pages, React islands, shadcn parts, styles and design tokens, Playwright tests (`e2e/`).
 - `packages/codecs/` (from v1.x): own C/C++ codecs built to WASM with Emscripten in Docker (mozjpeg first). Built `.wasm` files are committed.
 - `packages/engine/`: plain TypeScript processing. One folder per tool. Fixtures and tests live here.
+- `scripts/`: the repo check scripts (em dash, licenses, JS size).
+- `.github/workflows/`: CI.
 
-## Commands (after M0)
+## Commands
 
 - `bun install`, `bun run dev`, `bun run build`
-- `bun run check`: format check, lint, typecheck, tests. Run it before every push.
-- `bun test` (engine), `bun run test:e2e` (Playwright, 3 browsers)
+- `bun run format`: fix formatting (Prettier, code only)
+- `bun run check`: format check, lint, typecheck, tests, knip, the em dash and license checks, the build and the JS size check. Run it before every push (the `lefthook` pre-push hook runs it too).
+- Single checks: `bun run lint`, `bun run typecheck`, `bun run knip`, `bun run check:em-dash`, `bun run check:licenses`, `bun run check:js-size` (after a build).
+- `bun test` (engine and check script tests, `*.test.ts`), `bun run test:e2e` (Playwright, 3 browsers, `*.e2e.ts`)
 
 ## Rules
 
@@ -45,7 +49,7 @@ Each rule names its enforcer after the arrow. If a rule has no enforcer yet, add
 ### Architecture
 
 - The engine imports no React, Astro or UI code → `packages/engine/package.json` has no such dependency
-- **The engine never touches the network** (`fetch`, `XMLHttpRequest`, `WebSocket`, `navigator.sendBeacon`) → `no-restricted-globals` in `packages/engine`
+- **The engine never touches the network** (`fetch`, `globalThis.fetch`, `self.fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `navigator.sendBeacon`), and engine source uses no `Bun` API → `no-restricted-globals` and `no-restricted-properties` for `packages/engine/src` in `eslint.config.js`
 - The site contacts only the hosts in the CSP → Astro CSP meta (with `default-src 'self'`) + `_headers`, and a Playwright test that fetch, image, audio, iframe and font loads to another host are blocked (D-033)
 - Never put `script-src`, `style-src` or `default-src` in `_headers`. They override Astro's hashes and break every island → review (`TECH.md` section 5)
 - Heavy work runs in a Worker. Buffers are transferred, not copied → review
@@ -55,7 +59,8 @@ Each rule names its enforcer after the arrow. If a rule has no enforcer yet, add
 ### Dependencies
 
 - Exact versions, `bun.lock` committed → review, frozen install in CI
-- New packages and updates at least 7 days old → `bunfig.toml` `minimumReleaseAge`, Renovate
+- Every new package, tool or config file gets a line in the `TECH.md` section 1 tables, saying what it is for → review
+- New packages and updates at least 7 days old → `bunfig.toml` `minimumReleaseAge`. Updates are manual, no update bot (D-044)
 - **Read the installed API first.** Astro 7, TypeScript 6, Tailwind v4 and Bun 1.3 are newer than most training data. Before writing code against a library, read its installed types or docs in `node_modules`, not a remembered API → review
 - **Licenses (SPDX IDs, D-038)** → license check in CI:
   - Shipped to the browser: `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `Zlib`, `0BSD`. Fonts: `OFL-1.1`.
@@ -67,7 +72,7 @@ Each rule names its enforcer after the arrow. If a rule has no enforcer yet, add
 ### Code health
 
 - No unused files, exports or dependencies → `knip` in CI
-- **No em dash (U+2014) in any file** → CI grep check
+- **No em dash (U+2014) in any file** → `scripts/check-em-dash.ts` in `bun run check`
 - Tool pages: JS under 100 KB gzipped before the engine loads, Lighthouse 90+ → JS size check in CI from M0, Lighthouse CI from M4 (D-034)
 - Format with Prettier (Astro and Tailwind plugins). Lint with ESLint 10 + typescript-eslint → CI, pre-push hook (`lefthook`)
 

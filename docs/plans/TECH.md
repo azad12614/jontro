@@ -23,6 +23,87 @@ Tags as in `PRD.md`: **[Fact]**, **[Claim]**, **[Estimate]**, **[Guess]**.
 
 **[Fact, spike]** JS on a page with one tiny React island: **about 69 KB gzipped** (React runtime 65.6 KB, Astro glue 3 KB, island 0.4 KB). The same page with Preact in compat mode: **about 12 KB gzipped**. See section 10 and D-017.
 
+### What each tool is for (as of M0 step 11)
+
+Versions are exact pins. The source of truth is each `package.json` and `bun.lock`.
+
+**Shipped to the browser** (`apps/site` `dependencies`, strict license list):
+
+| Package | What it is for |
+|---|---|
+| `react`, `react-dom` | Runs the interactive islands |
+| `@radix-ui/react-slot` | shadcn/ui building block: lets a button render as another element (`asChild`) |
+| `class-variance-authority` | shadcn/ui: defines component variants (`key`, `default` button) |
+| `clsx`, `tailwind-merge` | The `cn()` helper: joins class names and drops clashing Tailwind classes |
+| `@fontsource/barlow`, `barlow-condensed`, `chivo-mono`, `hind-siliguri` | The four self-hosted fonts (D-029, D-041) |
+
+**Build** (`apps/site` `devDependencies`, never shipped):
+
+| Package | What it is for |
+|---|---|
+| `astro` | Builds the static pages, file-based routing, the meta CSP |
+| `@astrojs/react` | Lets Astro render and hydrate React islands |
+| `tailwindcss`, `@tailwindcss/vite` | Turns Tailwind classes and the design tokens into CSS |
+
+**Type checking:**
+
+| Package | What it is for |
+|---|---|
+| `typescript` (pinned 6.0.3) | The compiler, used for type checks only (`tsc`, no output) |
+| `@astrojs/check` | Type checks `.astro` files (`astro check`) |
+| `@types/bun`, `@types/react`, `@types/react-dom` | Type definitions for Bun (scripts, tests) and React |
+
+**Lint and format** (root `devDependencies`):
+
+| Package | What it is for |
+|---|---|
+| `eslint`, `@eslint/js` | The linter and its base rules |
+| `typescript-eslint` | Type-aware rules: no `as`, no `!`, no `any` |
+| `eslint-plugin-astro` | Lints `.astro` files |
+| `prettier` | Formats code (Markdown is skipped on purpose) |
+| `prettier-plugin-astro`, `prettier-plugin-tailwindcss` | Format `.astro` files, sort Tailwind classes |
+
+**Quality gates** (all run by `bun run check`):
+
+| Tool | What it is for |
+|---|---|
+| `knip` | Finds unused files, exports and dependencies |
+| `lefthook` | Git hook manager: runs `bun run check` before every push |
+| `scripts/check-em-dash.ts` | Fails on any em dash in a tracked file |
+| `scripts/check-licenses.ts` | Checks every installed package against the two license lists (section 9) |
+| `scripts/check-js-size.ts` | Fails when a page loads over 100 KB gzipped JS (D-034) |
+
+**Tests:**
+
+| Tool | What it is for |
+|---|---|
+| `bun test` (built into Bun) | Unit tests (`*.test.ts`): the engine on real fixture files, and the check scripts |
+| `@playwright/test` | Browser tests in Chromium, Firefox and WebKit (native, D-042) |
+| Ghostscript (system program, not a dependency) | Made the `hello.pdf` fixture once. No code is copied |
+
+**CI and hosting:**
+
+| Tool | What it is for |
+|---|---|
+| GitHub Actions (`.github/workflows/ci.yml`) | Runs the same gates and Playwright on every push and pull request |
+| `actions/checkout`, `oven-sh/setup-bun`, `actions/upload-artifact` | Get the code, install the pinned Bun, keep the test report on failure. Pinned to commit SHAs |
+| `wrangler` (comes in step 12) | Deploys the built site to Cloudflare |
+
+**Config files:**
+
+| File | What it sets |
+|---|---|
+| `bunfig.toml` | Exact pins, 7-day minimum release age |
+| `tsconfig.base.json` | The strict TypeScript flags shared by every package |
+| `eslint.config.js` | Lint rules, including the engine network ban |
+| `.prettierrc.json`, `.prettierignore` | Format rules, and what Prettier skips |
+| `knip.json` | Where knip starts looking, and what it skips |
+| `lefthook.yml` | The pre-push hook |
+| `apps/site/astro.config.ts` | Astro, React, Tailwind and the meta CSP |
+| `apps/site/components.json` | Where shadcn/ui parts and helpers live |
+| `apps/site/playwright.config.ts` | Browsers, the test port 4329, the test servers |
+| `apps/site/public/_headers` | Cloudflare response headers, including the rest of the CSP |
+
 ## 2. Repo layout
 
 **[Fact, D-014]** Bun workspaces.
@@ -33,7 +114,10 @@ jontro/
     src/pages/tools/      one page per tool (static HTML)
     src/components/ui/    shadcn parts, copied in
     src/islands/          one React island per tool, plus shared shells
+    src/lib/              small shared helpers (cn)
+    src/styles/           global.css (Tailwind theme), tokens.css (copy of the design tokens)
     public/_headers       CSP and other headers for Cloudflare
+    e2e/                  Playwright tests
   packages/codecs/        own C/C++ codecs built to WASM (mozjpeg, v1.x, D-022)
   packages/engine/        plain TypeScript, no React, no Astro
     src/pdf/              merge, split, compress, protect, ...
@@ -41,6 +125,8 @@ jontro/
     src/worker/           Worker entry and message protocol
     fixtures/             real sample files for tests
     test/
+  scripts/                repo check scripts: em dash, licenses, JS size
+  .github/workflows/      CI
   docs/                   plans/, research/, mockups/, DECISIONS.md, DESIGN.md, PRODUCT.md
 ```
 
@@ -179,7 +265,7 @@ Every library sits behind the engine's own functions (global rule 25), so a swap
 
 The CSP comes from **two places**, and the browser enforces both:
 
-1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, stable since Astro 6 [Claim]). Add `'wasm-unsafe-eval'` and the analytics script host through Astro's CSP config. **Also set `default-src 'self'` in this meta policy** (D-033). Without any `default-src`, the directives nobody names (`font-src`, `media-src`, `frame-src`, `manifest-src`) allow every host, so an audio, iframe or font load could carry data out. In the meta policy it is safe: that policy has its own `script-src` with Astro's hashes. **[Fact, M0 spike 10 December 2026]** Astro 7.4.14, Chromium and Firefox: the island hydrates, and fetch, image, audio, iframe and font loads to another origin are all blocked (`apps/site/e2e/csp.spec.ts`). A control run with the CSP bypassed reaches the other origin, so the probes are real. WebKit passed the same test in M0 step 7 (D-042).
+1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, **[Fact, Astro 7.4.14, M0 step 3]**). Add `'wasm-unsafe-eval'` and the analytics script host through Astro's CSP config. **Also set `default-src 'self'` in this meta policy** (D-033). Without any `default-src`, the directives nobody names (`font-src`, `media-src`, `frame-src`, `manifest-src`) allow every host, so an audio, iframe or font load could carry data out. In the meta policy it is safe: that policy has its own `script-src` with Astro's hashes. **[Fact, M0 spike 10 December 2026]** Astro 7.4.14, Chromium and Firefox: the island hydrates, and fetch, image, audio, iframe and font loads to another origin are all blocked (`apps/site/e2e/csp.e2e.ts`). A control run with the CSP bypassed reaches the other origin, so the probes are real. WebKit passed the same test in M0 step 7 (D-042).
 2. **Cloudflare `_headers` sends the rest.** A meta tag cannot set `frame-ancestors`, and the header has no access to Astro's hashes.
 
 ```
@@ -224,15 +310,28 @@ The CSP comes from **two places**, and the browser enforces both:
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
+**Tests that exist (M0):**
+
+| File | What it checks |
+|---|---|
+| `packages/engine/test/file-type.test.ts` | `detectFileType` on a real PDF fixture, PNG and JPEG signatures, and the typed error for unknown, short and empty input |
+| `apps/site/e2e/csp.e2e.ts` | The island works under the meta CSP. Fetch, image, audio, iframe and font loads to another origin are blocked. A control run without the CSP reaches that origin |
+| `apps/site/e2e/design.e2e.ts` | All five self-hosted fonts load under the CSP. Colours follow the system scheme, and `data-theme` overrides it |
+| `scripts/check-licenses.test.ts` | License expressions: single IDs, OR, AND, the build-only licenses kept out of shipped code, GPL and AGPL rejected, unknown shapes rejected. Reading `license` and the old `licenses` forms |
+| `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
+| `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |
+
+Unit tests end in `.test.ts` and run with `bun test`. Playwright tests end in `.e2e.ts`, so `bun test` skips them (D-045).
+
 ## 8. Code quality tooling
 
 **[Fact, D-019]** ESLint 10 + `typescript-eslint` (type-aware) + `eslint-plugin-astro`, and Prettier + `prettier-plugin-astro` + `prettier-plugin-tailwindcss`.
 
-- **Pin TypeScript 6.0.3.** [Fact, npm] TypeScript 7 is `latest`, but `typescript-eslint` 8.75 needs TypeScript below 6.1, and `@astrojs/check` needs 5 or 6.
+- **Pin TypeScript 6.0.3.** [Fact, npm] TypeScript 7 is `latest`, but `typescript-eslint` 8.74 (installed) needs TypeScript below 6.1, and `@astrojs/check` needs 5 or 6.
 - `knip` for unused files, exports and dependencies.
-- `lefthook` for the pre-push hook (format, lint, typecheck, test). `husky` has had no release since 2024.
-- Renovate for updates, with a 7-day minimum release age.
-- CI needs Node next to Bun: [Claim] Playwright's test runner and Lighthouse CI run on Node officially.
+- `lefthook` for the pre-push hook, which runs the full `bun run check`. `husky` has had no release since 2024.
+- No update bot (D-044). Update by hand with `bun update`; `minimumReleaseAge` in `bunfig.toml` still enforces the 7-day wait. Action SHAs in `.github/workflows/` are updated by hand too.
+- **[Fact, clean local copy, M0 step 11]** Playwright runs under Bun, so CI installs Bun only. **[Claim]** Lighthouse CI (M4) may still need Node.
 
 ### CI (GitHub Actions)
 

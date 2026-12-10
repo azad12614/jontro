@@ -4,7 +4,7 @@
 
 Free PDF and image tools that run inside your browser. Your file never leaves your device: no sign-up, no upload, no server.
 
-> Status: **planning done, build not started.** The next step is milestone M0 in [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
+> Status: **milestone M0 (foundation) in progress.** Local setup and GitHub are done, CI is written, and the first deploy is next. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
 
 ## Why Jontro
 
