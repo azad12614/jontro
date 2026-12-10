@@ -1,0 +1,5 @@
+[install]
+# Pin exact versions, never a ^range (AGENTS.md, Dependencies).
+exact = true
+# Install only releases at least 7 days old, in seconds (global rule 22).
+minimumReleaseAge = 604800
