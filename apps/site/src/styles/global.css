@@ -1,7 +1,70 @@
 @import "tailwindcss";
 
-/* Placeholder colours. Step 8 of M0 replaces them with the tokens in docs/DESIGN.md. */
+/* Self-hosted fonts (D-029, D-041). Only the weights DESIGN.md uses. */
+@import "@fontsource/barlow/latin-400.css";
+@import "@fontsource/barlow/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+@import "@fontsource/chivo-mono/latin-400.css";
+@import "@fontsource/hind-siliguri/bengali-600.css";
+
+@import "./tokens.css";
+
+/* Only design tokens exist as utilities: no default palette, no rounded corners (radius is 0). */
+@theme inline {
+  --color-*: initial;
+  --radius-*: initial;
+  --font-*: initial;
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-field: var(--field);
+  --color-disabled: var(--disabled);
+  --color-key: var(--key);
+  --color-key-edge: var(--key-edge);
+  --color-on-key: var(--on-key);
+  --color-pdf: var(--pdf);
+  --color-image: var(--image);
+  --color-dev: var(--dev);
+  --color-math: var(--math);
+  --color-office: var(--office);
+  --color-link: var(--link);
+  --color-focus: var(--focus);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-ok: var(--ok);
+  --color-header-bg: var(--header-bg);
+  --color-header-fg: var(--header-fg);
+  --color-header-muted: var(--header-muted);
+  --color-mat: var(--mat);
+  --color-log-bg: var(--log-bg);
+  --color-log-bar: var(--log-bar);
+  --color-log-line: var(--log-line);
+  --color-log-text: var(--log-text);
+  --color-log-muted: var(--log-muted);
+  --color-log-ok: var(--log-ok);
+  --color-log-link: var(--log-link);
+  --color-log-strong: var(--log-strong);
+  --color-key-hover: var(--key-hover);
+  --color-focus-on-dark: var(--focus-on-dark);
+  --color-header-edge: var(--header-edge);
+  --color-header-field: var(--header-field);
+  --color-header-edge-soft: var(--header-edge-soft);
+}
+
+/* Fonts do not change between themes, so the values sit here directly (same as tokens.css). */
 @theme {
-  --color-primary: oklch(0.2 0 0);
-  --color-primary-foreground: oklch(0.98 0 0);
+  --font-body: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", sans-serif;
+  --font-data: "Chivo Mono", ui-monospace, monospace;
+  --font-bangla: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+  --default-font-family: var(--font-body);
+}
+
+body {
+  background-color: var(--ground);
+  color: var(--ink);
 }

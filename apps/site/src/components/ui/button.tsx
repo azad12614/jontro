@@ -4,20 +4,18 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
+// DESIGN.md components: button-key (the one primary action) and button. Square corners only.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:text-disabled",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-      },
-      size: {
-        default: "h-9 px-4 py-2",
+        key: "h-14 bg-key px-6 font-display text-[1.375rem] leading-[1.15] font-bold tracking-[0.05em] text-on-key hover:bg-key-hover",
+        default: "h-11 bg-sunk px-4 text-base text-ink",
       },
     },
     defaultVariants: {
       variant: "default",
-      size: "default",
     },
   },
 );
@@ -27,7 +25,7 @@ type ButtonProps = ComponentProps<"button"> &
     asChild?: boolean;
   };
 
-export function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
+export function Button({ className, variant, asChild = false, ...props }: ButtonProps) {
   const Component = asChild ? Slot : "button";
-  return <Component className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+  return <Component className={cn(buttonVariants({ variant, className }))} {...props} />;
 }

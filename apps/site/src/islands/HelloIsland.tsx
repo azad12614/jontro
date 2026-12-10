@@ -8,6 +8,7 @@ export function HelloIsland() {
     <div className="flex items-center gap-4">
       <Button
         type="button"
+        variant="key"
         onClick={() => {
           setClicks((count) => count + 1);
         }}

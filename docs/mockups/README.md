@@ -24,6 +24,6 @@ These are pictures of the target, not code to copy. Build the real components fr
 | Compress PDF (with working, done and error states) | `compress.html` |
 | Compress PDF, dark | `compress-dark.html` |
 
-- `tokens.css`: every colour token for light and dark, as CSS custom properties.
+- `tokens.css`: every colour token for light and dark, as CSS custom properties. The site uses a copy in `apps/site/src/styles/tokens.css`, mapped to Tailwind utilities in `global.css`. A token change updates `DESIGN.md`, this file and the site copy.
 - Sample files, sizes and the photo are made up.
 - The full design canvas, with the rejected directions A, B, D and E, lives in a private Claude artifact ("Jontro: three visual directions").
