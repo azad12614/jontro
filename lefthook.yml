@@ -1,0 +1,5 @@
+# Never push while a gate fails (AGENTS.md, Git).
+pre-push:
+  commands:
+    check:
+      run: bun run check

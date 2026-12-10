@@ -1,1 +1,6 @@
-export { detectFileType, type FileType, type FileTypeResult } from "./file-type";
+export {
+  detectFileType,
+  type FileType,
+  type FileTypeResult,
+  type UnknownFileTypeError,
+} from "./file-type";

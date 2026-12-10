@@ -59,7 +59,7 @@ Each rule names its enforcer after the arrow. If a rule has no enforcer yet, add
 - **Read the installed API first.** Astro 7, TypeScript 6, Tailwind v4 and Bun 1.3 are newer than most training data. Before writing code against a library, read its installed types or docs in `node_modules`, not a remembered API → review
 - **Licenses (SPDX IDs, D-038)** → license check in CI:
   - Shipped to the browser: `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `Zlib`, `0BSD`. Fonts: `OFL-1.1`.
-  - Dev and build tools only: the list above, plus `CC0-1.0`, `CC-BY-4.0`, `BlueOak-1.0.0`, `Python-2.0`.
+  - Dev and build tools only: the list above, plus `CC0-1.0`, `CC-BY-4.0`, `BlueOak-1.0.0`, `Python-2.0`, `MPL-2.0` (D-039), `LGPL-3.0-or-later` (D-040).
   - Anything else needs a line in `docs/DECISIONS.md`. The one exception so far: `libheif-js` (`LGPL-3.0`), loaded as a separate unmodified WASM file, never bundled (D-023).
   - **Never GPL or AGPL**, in either list, and never copy their code (D-008).
 - Models need a permissive license. Banned: RMBG-1.4/2.0, the AGPL ISNet copy → review
