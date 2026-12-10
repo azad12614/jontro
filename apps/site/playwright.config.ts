@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "e2e",
+  // .e2e.ts, not .spec.ts: bun test picks up *.spec.ts, and these files are for Playwright only.
+  testMatch: "**/*.e2e.ts",
   forbidOnly: Boolean(process.env.CI),
   workers: 1,
   use: { baseURL: "http://localhost:4329" },

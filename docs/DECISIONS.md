@@ -46,6 +46,7 @@ One line per decision. Newest at the bottom.
 | D-040 | 2026-12-11 | **`LGPL-3.0-or-later` joins the dev and build tools allowlist.** Refines D-038, same reasoning as D-039. GPL and AGPL stay banned. | `sharp` (an optional Astro image tool) bundles `libvips` under LGPL. It runs only at build time, unmodified, and never ships. |
 | D-041 | 2026-12-11 | **Fonts come from exact-pinned `@fontsource` packages**, self-hosted, not hand-copied files. New M0 step 8. Refines D-029. | The license check reads npm license fields only. Hand-copied font files would sit outside it. |
 | D-042 | 2026-12-11 | **WebKit runs natively on this machine, not in Docker.** Replaces part (2) of D-032. All three browsers run with `bun run test:e2e`. | The only missing piece was the system library `libavif16`. Native runs are faster, need no 2 GB image or wrapper script, and match the GitHub Ubuntu runners. |
+| D-045 | 2026-12-11 | **Test file names: unit tests end in `.test.ts`, Playwright tests end in `.e2e.ts`.** `bun test` at the root runs every unit test (engine and check scripts). The check scripts got unit tests before the first deploy. | `bun test` also picks up `*.spec.ts`, so the old Playwright names forced it to run the engine only, and the check scripts stayed untested. The scripts guard every push, so they are tested before CI depends on them. |
 
 ## Notes
 
