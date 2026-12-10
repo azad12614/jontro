@@ -1,0 +1,212 @@
+# Jontro: Technical Design
+
+Version 1, 10 December 2026. What and why: `PRD.md`. Decisions: `../DECISIONS.md`. Spike data: `../research/launch-tools.md`.
+
+Tags as in `PRD.md`: **[Fact]**, **[Claim]**, **[Estimate]**, **[Guess]**.
+
+## 1. Stack
+
+| Layer | Choice | Decision |
+|---|---|---|
+| Runtime, package manager | Bun (1.3.14 on this machine) | Global rule, D-005 |
+| Site | Astro, static output | D-005 |
+| Interactive parts | React islands | D-005 |
+| Styling and UI parts | Tailwind v4 + shadcn/ui on Radix | D-012 |
+| Processing | Framework-free TypeScript engine in Web Workers | D-005, D-007 |
+| Hosting | Cloudflare Workers static assets | D-006 |
+| Large files (WASM, models over 25 MB) | jsDelivr or Cloudflare R2 | D-006 |
+| Analytics | Cloudflare Web Analytics | D-011 |
+| Tests | Bun test, Playwright, Lighthouse CI | D-013 |
+| License | MIT | D-008 |
+
+**[Fact, spike 10 December 2026]** Astro 7.4.14 with `@astrojs/react` 7.1.9 and React 19.3.1 builds on Bun 1.3.14 (`bun --bun run build`, about 1.3 s for one page). Astro 7.5.0 came out the same day, so it waits for the 7-day rule.
+
+**[Fact, spike]** JS on a page with one tiny React island: **about 69 KB gzipped** (React runtime 65.6 KB, Astro glue 3 KB, island 0.4 KB). The same page with Preact in compat mode: **about 12 KB gzipped**. See section 10 and D-017.
+
+## 2. Repo layout
+
+**[Fact, D-014]** Bun workspaces.
+
+```
+jontro/
+  apps/site/              Astro + React islands + shadcn/ui
+    src/pages/tools/      one page per tool (static HTML)
+    src/components/ui/    shadcn parts, copied in
+    src/islands/          one React island per tool, plus shared shells
+    public/_headers       CSP and other headers for Cloudflare
+  packages/codecs/        own C/C++ codecs built to WASM (mozjpeg, v1.x, D-022)
+  packages/engine/        plain TypeScript, no React, no Astro
+    src/pdf/              merge, split, compress, protect, ...
+    src/image/            compress, resize, convert, ...
+    src/worker/           Worker entry and message protocol
+    fixtures/             real sample files for tests
+    test/
+  docs/                   plans/, research/, mockups/, DECISIONS.md, DESIGN.md, PRODUCT.md
+```
+
+The engine's `package.json` lists no React or Astro, so importing them fails. That enforces the boundary.
+
+## 3. Engine design
+
+### Shape
+
+Every tool is one plain async function: bytes and options in, bytes out. No DOM and no framework, so Bun tests can run it directly.
+
+```ts
+export async function mergePdf(files: Uint8Array[]): Promise<Uint8Array>
+export async function compressPdf(file: Uint8Array, options: CompressPdfOptions): Promise<CompressResult>
+```
+
+- **Parse, don't validate** (global rule 23). The input is parsed once at the boundary into a strict type. For example, the file type comes from magic bytes, not the file name, and a wrong type fails fast with a typed error.
+- **No `as` casts** (global rule 6). Narrow with real checks, for example `instanceof PDFRawStream`.
+- Errors are typed values (`WrongFileType`, `PasswordRequired`, `TooLarge`, ...), so the UI can show a clear message.
+
+### Worker protocol
+
+- One Worker per tool page. It loads lazily on the first file drop.
+- Messages: `run` (job id, tool, options, transferable buffers), `progress` (job id, 0 to 1), `done` (job id, output buffers), `error` (job id, typed error), `cancel` (job id).
+- Buffers are **transferred**, not copied, to save memory on phones.
+- Cancel terminates the Worker and starts a new one.
+
+### Libraries per tool
+
+Versions read from npm on 10 December 2026 **[Fact]**. Pin exact versions at setup and check each release's age (global rule 22).
+
+| Tool | Library | License | Note |
+|---|---|---|---|
+| Merge, split, organize, image to PDF, watermark, page numbers and stamps, remove metadata, crop/resize/margins, inspector | `@cantoo/pdf-lib` 2.11.1 | MIT | A maintained pdf-lib fork. One PDF library for everything. |
+| Protect, unlock | `@cantoo/pdf-lib` 2.11.1 | MIT | `encrypt()`, AES-256. See the unlock gotcha below. |
+| Compress PDF | `@cantoo/pdf-lib` + Canvas JPEG encoder (v1.0), own mozjpeg (v1.x) | MIT, BSD-style | Re-encode `DCTDecode` images |
+| PDF to image, thumbnails, PDF to text | PDF.js (`pdfjs-dist` 6.5.438) | Apache-2.0 | `getTextContent` for text [Fact, spike] |
+| Image compress (JPEG) | Canvas `convertToBlob` with quality (v1.0). **Own mozjpeg build** (v1.x, D-022) | Browser, BSD-style | Quality changes size as expected in Chromium and Firefox [Fact, browser test] |
+| AVIF encode and decode (v1.x) | `@jsquash/avif` 2.1.1 | Apache-2.0 | Canvas returned PNG when asked for AVIF in Chromium and Firefox [Fact, browser test] |
+| HEIC input (v1.x) | `libheif-js` 1.23.7, a separate unmodified WASM file | **LGPL-3.0** [Fact] | D-023. Never bundled into our code. Notice on the credits page. The only license exception. |
+| Resize, crop, rotate, blur, watermark, convert, add text, border, rounded corners, stitch | Canvas / `OffscreenCanvas` | Browser | Jellykit does the same [Fact]. `fillText` and `roundRect` work in a Worker [Fact, browser test] |
+| Filters | Own pixel loops on `ImageData` | | Not `ctx.filter`: Safari lacks it, especially on `OffscreenCanvas` [Claim] |
+| Favicon and ICO | Own ICO writer (PNG entries) | | About 30 lines. `file` and Pillow read it [Fact, spike] |
+| WebP output on Safari | `@jsquash/webp` 1.5.0, loaded only when Canvas cannot encode WebP | Apache-2.0 | D-028. Safari returns PNG for WebP [Claim] |
+| Remove metadata | Own segment walker: delete EXIF, XMP and IPTC segments from JPEG, PNG and WebP. Lossless, no re-encode | | About 150 lines with tests [Estimate]. D-020 |
+| OCR (v1.x) | Tesseract.js 7.0.0 | Apache-2.0 | Engine about 3.5 MB + 3 MB English data [Fact, N09] |
+| Remove background (v1.x, gated) | `@huggingface/transformers` 4.3.2 or `onnxruntime-web` 1.31.1, u2netp (4.6 MB) + SlimSAM (13.8 MB) | Apache-2.0, MIT | Quality test first |
+| ZIP output | `fflate` 0.8.4 | MIT | |
+| High-quality resize | `@jsquash/resize` 2.1.1 | Apache-2.0 | Lanczos and similar filters. Sharper than Canvas when downscaling a lot [Claim] |
+| Read EXIF (to show it before removing) | `exif-reader` 2.0.3 | MIT | Parses the EXIF bytes the segment walker finds. Used by `sharp`. `exifr` dropped (no release since 2021). D-020 |
+
+**Banned:** Ghostscript (AGPL), MuPDF / `mupdf` (AGPL), `@imgly/background-removal` (AGPL), RMBG models (non-commercial), the onnx-community ISNet copy (tagged AGPL). [D-008]
+
+### Spike learnings to keep
+
+1. **Compress PDF** [Fact, spike]: find `PDFRawStream` objects with `/Subtype /Image` and `/Filter /DCTDecode`. Decode, downscale, re-encode, then update `/Width` and `/Height`. Skip the image if the new one is not smaller. Save with `useObjectStreams: true`. Result: 14.09 MB to 0.82 MB at 150 dpi, quality 70.
+2. **Unlock PDF** [Fact, spike]: load with `{ password, ignoreEncryption: true }`. Before saving, delete every `PDFInvalidObject` (the old encrypted cross-reference stream) and the `/Filter /Standard` dictionary. Otherwise the output keeps a stale `/Encrypt` and pdf-lib refuses to reopen it.
+3. **Remove PDF metadata** [Fact, spike]: delete the Info dictionary (and clear `trailerInfo.Info`), and delete the XMP **object itself**, not just the catalog's `/Metadata` link. Otherwise pdf-lib still writes the orphaned XMP block and the author's name stays in the file. Load with `updateMetadata: false`, or pdf-lib adds its own Producer.
+4. **Image metadata segment walker** [Fact, spike]: walk the JPEG markers up to Start of Scan, drop APP1 (EXIF, XMP), APP13 (IPTC) and COM, keep APP0 and APP2 (ICC colour profile), copy the rest. Result: no EXIF or GPS, identical pixels, colour profile kept. PNG (`eXIf`, `tEXt`, `iTXt`, `zTXt` chunks) and WebP (`EXIF`, `XMP ` chunks) follow the same idea and still need building.
+5. **Crop, resize, margins** [Fact, spike]: `setCropBox` for crop, `page.scale` for a new size with scaled content, `setSize` plus `translateContent` for margins. `pdfinfo -box` confirms the boxes.
+6. **Browser encoders** [Fact, browser test]: check `blob.type` after every `convertToBlob`, because browsers silently return PNG for types they cannot encode.
+
+### Own WASM codecs (D-022, v1.x)
+
+- **Where:** `packages/codecs/mozjpeg/` as a third workspace package. It has its own small C wrapper (`encode(rgba, width, height, quality) -> jpeg bytes`) and a typed TypeScript loader. The engine imports it like any other package.
+- **Source:** mozjpeg, pinned to a release tag, fetched by the build script. Not vendored into git [Guess].
+- **Build:** Emscripten in a pinned Docker image (`emscripten/emsdk:<version>`), so CI and laptops produce the same `.wasm`. The built `.wasm` and JS glue are committed, so a site build does not need Emscripten. A CI job rebuilds and fails if the output differs.
+- **Lint:** `clang-tidy` and `clang-format` on the C wrapper.
+- **Tests:** the encoder's output decodes. Its size at quality 75 is within 2% of `@jsquash/jpeg` on 5 fixture photos (a regression guard).
+- **Benchmark:** speed and size against Canvas `convertToBlob` and `@jsquash/jpeg`. The numbers go into the README and the write-up.
+- **When:** v1.x, as the upgrade for both compress tools (D-027). v1.0 uses the Canvas encoder.
+- **Effort:** about 15 to 25 hours [Estimate].
+
+### Library plan B
+
+Every library sits behind the engine's own functions (global rule 25), so a swap touches one folder.
+
+| Current | Plan B | When to switch |
+|---|---|---|
+| `@cantoo/pdf-lib` | `@libpdf/core` (MIT, 0.5.x in December 2026: encryption, PAdES digital signatures, forms, incremental save) | After its 1.0, or if the fork stalls, or for real digital signatures |
+| PDF.js | `@embedpdf/pdfium` (MIT, PDFium in WASM, better rendering) | If PDF.js rendering is not good enough |
+| Own mozjpeg WASM | `@jsquash/jpeg` (Apache-2.0, the same codec, prebuilt) | If our build breaks and blocks a release |
+
+## 4. Site design
+
+- One static page per tool at `/tools/<slug>/`, with a title, a description, a how-to, an FAQ and Schema.org `SoftwareApplication` data. **[Guess]** for the exact content (PRD open question 4).
+- The page HTML holds the text for search. The React island holds the tool.
+- The engine Worker and large WASM files load only after the first file drop.
+- The service worker caches the shell, the islands and the engine after the first visit. Large models are cached only once used.
+
+## 5. Privacy enforcement
+
+The CSP comes from **two places**, and the browser enforces both:
+
+1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, stable since Astro 6 [Claim]). Add `'wasm-unsafe-eval'` and the analytics script host through Astro's CSP config.
+2. **Cloudflare `_headers` sends the rest.** A meta tag cannot set `frame-ancestors`, and the header has no access to Astro's hashes.
+
+```
+/*
+  Content-Security-Policy: connect-src 'self' https://cloudflareinsights.com https://cdn.jsdelivr.net; img-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Content-Type-Options: nosniff
+```
+
+**[Fact, spike 10 December 2026]** Tested in headless Chromium against an Astro 7.4 build with a React island:
+
+| Setup | Island works | `fetch` POST to another site |
+|---|---|---|
+| The first draft (`script-src 'self'` in the header) | **No.** Astro's inline hydration scripts are blocked | Blocked |
+| The split above (Astro meta + header without `script-src`/`default-src`) | Yes | **Blocked** |
+
+- **Rule:** never put `script-src`, `style-src` or `default-src` in the header. Each would override Astro's hashes and break every island.
+- `connect-src` names every host the page may contact. A Playwright test checks that a tool run makes no request outside that list, and that a test upload is blocked.
+- [Claim] Cloudflare Workers static assets read a `_headers` file. Confirm at deploy (M0.6).
+- **COOP/COEP** (needed for multi-threaded WASM) are **not set at launch**. No launch tool needs them, and they block cross-origin files without CORP headers. Revisit for video tools.
+
+## 6. Hosting
+
+- **[Fact, D-006]** Cloudflare Workers static assets. The build output is a plain `dist/` folder, so a move to Render or Pages stays easy.
+- **[Fact]** Cloudflare's per-file limit is 25 MB. The large files (ffmpeg core, big models) go to jsDelivr or R2.
+- Deploy from CI on a push to `main`, after the pre-push gate passes (global rule 14).
+
+## 7. Testing
+
+**[Fact, D-013]**
+
+| Layer | Tool | What it checks |
+|---|---|---|
+| Engine | `bun test` on `packages/engine/fixtures/` | The output is valid (reopens, page count, size, encryption flag). Spike checks become tests. |
+| Browser | Playwright: Chromium, Firefox, WebKit | Per tool: drop a file, run, check the download. Plus the "no request outside the CSP list" check. |
+| Speed | Lighthouse CI | Tool page JS under 100 KB **gzipped** before the engine loads, score 90+. A pull request fails over budget. React alone uses about 69 KB of it [Fact, spike]. |
+| Licenses | A license check in CI | Fails on GPL, AGPL or unknown licenses in the dependency tree |
+
+Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
+
+## 8. Code quality tooling
+
+**[Fact, D-019]** ESLint 10 + `typescript-eslint` (type-aware) + `eslint-plugin-astro`, and Prettier + `prettier-plugin-astro` + `prettier-plugin-tailwindcss`.
+
+- **Pin TypeScript 6.0.3.** [Fact, npm] TypeScript 7 is `latest`, but `typescript-eslint` 8.75 needs TypeScript below 6.1, and `@astrojs/check` needs 5 or 6.
+- `knip` for unused files, exports and dependencies.
+- `lefthook` for the pre-push hook (format, lint, typecheck, test). `husky` has had no release since 2024.
+- Renovate for updates, with a 7-day minimum release age.
+- CI needs Node next to Bun: [Claim] Playwright's test runner and Lighthouse CI run on Node officially.
+
+### CI (GitHub Actions)
+
+- **Pull request:** frozen install, format check, lint, typecheck (`astro check` + `tsc`), `bun test`, build, Playwright (3 browsers), Lighthouse CI, license check, knip, em dash check.
+- **Push to `main`:** the same, then `wrangler deploy`.
+
+## 9. Supply chain
+
+- Commit `bun.lock` (global rule 21).
+- New packages must be at least 7 days old (global rule 22). **[Fact, Bun docs]** Set it in the repo's `bunfig.toml`, in seconds:
+
+```toml
+[install]
+minimumReleaseAge = 604800  # 7 days
+```
+- Pin exact versions, with no `^`.
+
+## 10. Later, not now
+
+- Preact instead of React was measured (12 KB vs 69 KB gzipped) and declined in D-017. Revisit only if the page budget becomes a problem.
+
+- Custom WASM for 1 or 2 hot paths, after a benchmark. Language by research (C++, Rust or Python) [D-007].
+- Publish `packages/engine` to npm as `@jontro/engine` [D-014], if wanted.
+- Video tools (WebCodecs, Mediabunny MPL-2.0, ffmpeg.wasm), with COOP/COEP.
