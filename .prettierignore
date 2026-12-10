@@ -1,0 +1,5 @@
+bun.lock
+docs/mockups/
+.impeccable/
+# Docs are hand-written. Table padding would rewrite every row of DECISIONS.md on each new line.
+*.md

@@ -9,6 +9,21 @@
   ],
   "scripts": {
     "dev": "bun run --filter @jontro/site dev",
-    "build": "bun run --filter @jontro/site build"
+    "build": "bun run --filter @jontro/site build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "bun run --filter \"*\" typecheck"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-astro": "3.2.3",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "prettier-plugin-astro": "1.1.2",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
   }
 }

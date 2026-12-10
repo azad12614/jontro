@@ -6,10 +6,17 @@ export function HelloIsland() {
   const [clicks, setClicks] = useState(0);
   return (
     <div className="flex items-center gap-4">
-      <Button type="button" onClick={() => setClicks((count) => count + 1)}>
+      <Button
+        type="button"
+        onClick={() => {
+          setClicks((count) => count + 1);
+        }}
+      >
         Say hello
       </Button>
-      <output data-testid="hello-output">{clicks === 0 ? "No hello yet" : `Hello x${clicks}`}</output>
+      <output data-testid="hello-output">
+        {clicks === 0 ? "No hello yet" : `Hello x${String(clicks)}`}
+      </output>
     </div>
   );
 }

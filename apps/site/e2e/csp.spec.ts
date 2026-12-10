@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const OTHER_HOST = "http://127.0.0.1:4399";
+const VIOLATION_PREFIX = "csp-violation:";
 const PROBED_DIRECTIVES = ["connect-src", "img-src", "media-src", "frame-src", "font-src"];
 
 async function otherHostHits(page: Page): Promise<number> {
@@ -41,19 +42,23 @@ test("the island hydrates under the meta CSP", async ({ page }) => {
   await expect(page.getByTestId("hello-output")).toHaveText("Hello x1");
 });
 
-test("the CSP blocks fetch, image, audio, iframe and font loads to another host", async ({ page }) => {
-  await page.addInitScript(() => {
-    const violations: string[] = [];
-    Object.assign(window, { cspViolations: violations });
-    document.addEventListener("securitypolicyviolation", (event) => {
-      violations.push(event.effectiveDirective);
-    });
+test("the CSP blocks fetch, image, audio, iframe and font loads to another host", async ({
+  page,
+}) => {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    const directive = message.text().split(VIOLATION_PREFIX)[1];
+    if (directive !== undefined) violations.push(directive);
   });
+  await page.addInitScript((prefix) => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      console.info(prefix + event.effectiveDirective);
+    });
+  }, VIOLATION_PREFIX);
   await page.goto("/tools/hello/");
   await probeOtherHost(page);
 
   expect(await otherHostHits(page)).toBe(0);
-  const violations = await page.evaluate(() => Reflect.get(window, "cspViolations"));
   for (const directive of PROBED_DIRECTIVES) {
     expect(violations).toContain(directive);
   }
