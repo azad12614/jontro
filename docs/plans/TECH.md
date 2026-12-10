@@ -23,7 +23,7 @@ Tags as in `PRD.md`: **[Fact]**, **[Claim]**, **[Estimate]**, **[Guess]**.
 
 **[Fact, spike]** JS on a page with one tiny React island: **about 69 KB gzipped** (React runtime 65.6 KB, Astro glue 3 KB, island 0.4 KB). The same page with Preact in compat mode: **about 12 KB gzipped**. See section 10 and D-017.
 
-### What each tool is for (as of M0 step 11)
+### What each tool is for (as of M0 step 12)
 
 Versions are exact pins. The source of truth is each `package.json` and `bun.lock`.
 
@@ -87,7 +87,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 |---|---|
 | GitHub Actions (`.github/workflows/ci.yml`) | Runs the same gates and Playwright on every push and pull request |
 | `actions/checkout`, `oven-sh/setup-bun`, `actions/upload-artifact` | Get the code, install the pinned Bun, keep the test report on failure. Pinned to commit SHAs |
-| `wrangler` (comes in step 12) | Deploys the built site to Cloudflare |
+| `wrangler` (`apps/site` dev dependency) | Deploys `dist/` to Cloudflare from CI. Its usage metrics are off (`WRANGLER_SEND_METRICS=false`) |
 
 **Config files:**
 
@@ -99,7 +99,8 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `.prettierrc.json`, `.prettierignore` | Format rules, and what Prettier skips |
 | `knip.json` | Where knip starts looking, and what it skips |
 | `lefthook.yml` | The pre-push hook |
-| `apps/site/astro.config.ts` | Astro, React, Tailwind and the meta CSP |
+| `apps/site/astro.config.ts` | Astro, React, Tailwind, the meta CSP, and no Markdown highlighting (Shiki adds inline styles the CSP blocks) |
+| `apps/site/wrangler.jsonc` | The Cloudflare Worker: name `jontro`, static files from `dist/` only, `workers.dev` on, preview URLs off |
 | `apps/site/components.json` | Where shadcn/ui parts and helpers live |
 | `apps/site/playwright.config.ts` | Browsers, the test port 4329, the test servers |
 | `apps/site/public/_headers` | Cloudflare response headers, including the rest of the CSP |

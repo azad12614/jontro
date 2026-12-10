@@ -1,0 +1,14 @@
+// Cloudflare Worker that serves only the static build in dist/. No server code (M0 step 12).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "jontro",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+  // The site lives at jontro.<subdomain>.workers.dev until the domain decision (D-024).
+  "workers_dev": true,
+  // No per-version preview URLs: fewer public addresses to watch.
+  "preview_urls": false,
+}

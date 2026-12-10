@@ -5,6 +5,8 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   output: "static",
   integrations: [react()],
+  // No Markdown pages. Shiki would add inline styles that the CSP blocks, and Astro warns on every build.
+  markdown: { syntaxHighlight: false },
   vite: {
     plugins: [tailwindcss()],
   },

@@ -24,13 +24,15 @@
     "@types/react-dom": "19.3.0",
     "astro": "7.4.14",
     "tailwindcss": "4.3.5",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "wrangler": "4.170.0"
   },
   "scripts": {
     "dev": "bun --bun astro dev",
     "build": "bun --bun astro build",
     "preview": "bun --bun astro preview",
     "typecheck": "astro check",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "deploy": "WRANGLER_SEND_METRICS=false wrangler deploy"
   }
 }
