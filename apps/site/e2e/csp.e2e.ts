@@ -53,7 +53,7 @@ test("the CSP allows only the Cloudflare analytics hosts besides the site itself
   page.on("request", (request) => {
     if (request.url().startsWith(ANALYTICS_SCRIPT_HOST)) beaconRequests.push(request.url());
   });
-  await page.goto("/tools/hello/");
+  await page.goto("/");
   const policy = await page
     .locator('meta[http-equiv="content-security-policy"]')
     .getAttribute("content");
@@ -69,13 +69,14 @@ test("the CSP allows only the Cloudflare analytics hosts besides the site itself
 });
 
 test("the island hydrates under the meta CSP", async ({ page }) => {
-  await page.goto("/tools/hello/");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
   await expect(page.locator('meta[http-equiv="content-security-policy"]')).toHaveAttribute(
     "content",
     /default-src 'self'/,
   );
-  await page.getByRole("button", { name: "Say hello" }).click();
-  await expect(page.getByTestId("hello-output")).toHaveText("Hello x1");
+  await page.getByRole("button", { name: "Theme: follows your system. Switch theme" }).click();
+  await expect(page.getByRole("button", { name: "Theme: light. Switch theme" })).toBeVisible();
 });
 
 test("the CSP blocks fetch, image, audio, iframe and font loads to another host", async ({
@@ -91,7 +92,7 @@ test("the CSP blocks fetch, image, audio, iframe and font loads to another host"
       console.info(prefix + event.effectiveDirective);
     });
   }, VIOLATION_PREFIX);
-  await page.goto("/tools/hello/");
+  await page.goto("/");
   await probeOtherHost(page);
 
   expect(await otherHostHits(page)).toBe(0);
@@ -104,7 +105,7 @@ test.describe("control: without the CSP", () => {
   test.use({ bypassCSP: true });
 
   test("the same probes reach the other host", async ({ page }) => {
-    await page.goto("/tools/hello/");
+    await page.goto("/");
     await probeOtherHost(page);
     expect(await otherHostHits(page)).toBeGreaterThanOrEqual(PROBED_DIRECTIVES.length);
   });

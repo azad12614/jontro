@@ -17,7 +17,7 @@ export default defineConfig({
   webServer: [
     {
       command: "bun run build && bun run preview -- --port 4329 --ignore-lock",
-      url: "http://localhost:4329/tools/hello/",
+      url: "http://localhost:4329/",
       reuseExistingServer: false,
     },
     {

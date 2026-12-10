@@ -8,10 +8,10 @@ Version 2, 10 December 2026. Milestones are in order, with no dates (team and ho
 
 Local work first. The GitHub and Cloudflare setup waits until step 10, because only CI and deploy need it.
 
-**Progress:** steps 1 to 11 done (11 December 2026). The check scripts have unit tests (D-045). CI is green on GitHub: check, Playwright in 3 browsers, deploy. Step 12: the site is live at https://jontro.azad-jishan2003.workers.dev, deployed by CI from `main`. The deploy token needed only Workers Scripts Edit (D-043 holds). Step 12.5 is written: the Cloudflare Web Analytics beacon on the page, and a CSP that allows only its two hosts, proven by a test. Next: deploy it and check that page views arrive.
+**Progress:** steps 1 to 11 done (11 December 2026). The check scripts have unit tests (D-045). CI is green on GitHub: check, Playwright in 3 browsers, deploy. Step 12: the site is live at https://jontro.azad-jishan2003.workers.dev, deployed by CI from `main`. The deploy token needed only Workers Scripts Edit (D-043 holds). Step 12.5 is written: the Cloudflare Web Analytics beacon on the page, and a CSP that allows only its two hosts, proven by a test. The hello page is replaced by an "under construction" home page with the theme switch island, plus a branded 404 page (D-046). Next: deploy, check the live site and that page views arrive, then mark M0 done (12.6).
 
 1. Bun workspace (`apps/site`, `packages/engine`), the MIT `LICENSE` file (D-008), the Bun version pinned in `packageManager`, and `bunfig.toml` with `minimumReleaseAge` (7 days). Commit the lockfile.
-2. Astro with React, Tailwind v4 and shadcn/ui (Radix), and a "hello" tool page. The Astro build on Bun already passed a spike (`TECH.md` section 1).
+2. Astro with React, Tailwind v4 and shadcn/ui (Radix), and a "hello" tool page (replaced by the home page, D-046). The Astro build on Bun already passed a spike (`TECH.md` section 1).
 3. **CSP spike (D-033).** Astro's meta CSP with `default-src 'self'`, plus `_headers` as in `TECH.md` section 5 (no `script-src`, `style-src` or `default-src` in the header). A Playwright test checks that the island works, and that fetch, image, audio, iframe and font loads to another host are blocked. **Stop rule:** if the island breaks or a load gets through, stop and log a decision before going on.
 4. Strict TypeScript (pinned 6.0.3), ESLint and Prettier with the rules in `AGENTS.md`.
 5. Engine skeleton: one `bun test` on a fixture file, the fixtures folder, and the network ban lint (`no-restricted-globals`).
@@ -31,7 +31,7 @@ Local work first. The GitHub and Cloudflare setup waits until step 10, because o
 11. CI on GitHub Actions: the step 6 gates, `bun test`, the build, and Playwright in 3 browsers. Actions pinned to commit SHAs. No update bot (D-044).
 12. Deploy from `main` with `wrangler` (static assets config). Then create the Web Analytics site for the new `workers.dev` hostname (it needs a hostname, so it moved here from step 10) and add its beacon (manual snippet, `TECH.md` section 5) and confirm the CSP allows only it.
 
-**Done when:** a "hello" tool page deploys from `main`, CI is green in all 3 browsers, DevTools shows the CSP, and the CSP test passes: islands still work with `default-src 'self'` in the meta policy, and fetch, image, audio, iframe and font loads to another host are all blocked (D-033).
+**Done when:** the "under construction" home page (D-046) deploys from `main`, CI is green in all 3 browsers, DevTools shows the CSP, and the CSP test passes: islands still work with `default-src 'self'` in the meta policy, and fetch, image, audio, iframe and font loads to another host are all blocked (D-033).
 
 ## M1. Tool shell (about 25 h)
 

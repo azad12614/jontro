@@ -112,9 +112,10 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 ```
 jontro/
   apps/site/              Astro + React islands + shadcn/ui
-    src/pages/tools/      one page per tool (static HTML)
-    src/components/ui/    shadcn parts, copied in
-    src/islands/          one React island per tool, plus shared shells
+    src/pages/            index.astro (home), 404.astro, tools/ (one page per tool, static HTML)
+    src/layouts/          BaseLayout.astro: the rail header, the footer, the theme script
+    src/components/       CloudflareAnalytics.astro (the beacon), ui/ (shadcn parts, copied in)
+    src/islands/          React islands: ThemeSwitch now, one per tool later, plus shared shells
     src/lib/              small shared helpers (cn)
     src/styles/           global.css (Tailwind theme), tokens.css (copy of the design tokens)
     public/_headers       CSP and other headers for Cloudflare
@@ -316,8 +317,8 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | File | What it checks |
 |---|---|
 | `packages/engine/test/file-type.test.ts` | `detectFileType` on a real PDF fixture, PNG and JPEG signatures, and the typed error for unknown, short and empty input |
-| `apps/site/e2e/csp.e2e.ts` | The island works under the meta CSP. Fetch, image, audio, iframe and font loads to another origin are blocked. A control run without the CSP reaches that origin. The CSP allows exactly two outside hosts, both for Cloudflare Web Analytics. Tests block the real beacon, so they send no page views |
-| `apps/site/e2e/design.e2e.ts` | All five self-hosted fonts load under the CSP. Colours follow the system scheme, and `data-theme` overrides it |
+| `apps/site/e2e/csp.e2e.ts` | The theme switch island works under the meta CSP. Fetch, image, audio, iframe and font loads to another origin are blocked. A control run without the CSP reaches that origin. The CSP allows exactly two outside hosts, both for Cloudflare Web Analytics. Tests block the real beacon, so they send no page views |
+| `apps/site/e2e/design.e2e.ts` | All five self-hosted fonts load under the CSP. Colours follow the system scheme, and `data-theme` overrides it. An unknown address returns 404 with the branded page and a link home. The theme switch cycles system, light and dark, and a saved choice survives a reload |
 | `scripts/check-licenses.test.ts` | License expressions: single IDs, OR, AND, the build-only licenses kept out of shipped code, GPL and AGPL rejected, unknown shapes rejected. Reading `license` and the old `licenses` forms |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |

@@ -1,0 +1,84 @@
+---
+// The page frame from DESIGN.md: the black rail header, the face, and the rail footer.
+import CloudflareAnalytics from "@/components/CloudflareAnalytics.astro";
+import { ThemeSwitch } from "@/islands/ThemeSwitch";
+import "@/styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Keeps the page out of search results (the 404 page). */
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{title}</title>
+    <!-- Applies a saved theme choice before first paint. Astro adds this script's hash to the CSP. -->
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem("jontro-theme");
+        if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+    <CloudflareAnalytics />
+  </head>
+  <body class="flex min-h-screen flex-col font-body">
+    <header class="border-b border-log-line bg-header-bg text-header-fg">
+      <div class="mx-auto flex min-h-16 max-w-[1240px] items-center gap-6 px-6">
+        <a
+          href="/"
+          class="flex items-center gap-2.5 text-header-fg no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus-on-dark"
+        >
+          <svg
+            aria-hidden="true"
+            width="28"
+            height="28"
+            viewBox="0 0 30 30"
+            fill="none"
+            class="stroke-key"
+            stroke-width="2.2"
+          >
+            <circle cx="15" cy="15" r="11"></circle>
+            <circle cx="15" cy="15" r="4"></circle>
+            <path d="M15 1v5M15 24v5M1 15h5M24 15h5"></path>
+          </svg>
+          <b class="font-display text-[1.5625rem] font-bold tracking-[0.12em] uppercase">Jontro</b>
+          <span lang="bn" class="font-bangla text-xl font-semibold text-key">
+            যন্ত্র
+          </span>
+        </a>
+        <div class="ml-auto">
+          <ThemeSwitch client:load />
+        </div>
+      </div>
+    </header>
+    <main class="mx-auto w-full max-w-[1240px] flex-1 px-6 py-12">
+      <slot />
+    </main>
+    <footer class="bg-header-bg text-header-muted">
+      <div class="mx-auto flex max-w-[1240px] flex-wrap items-center gap-6 px-6 py-6 text-sm">
+        <p>
+          <span lang="bn" class="font-bangla text-header-fg">
+            যন্ত্র
+          </span>{" "}
+          (jontro) means machine.
+        </p>
+        <a
+          href="https://github.com/azad12614/jontro"
+          class="ml-auto text-header-fg underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus-on-dark"
+        >
+          Source code
+        </a>
+      </div>
+    </footer>
+  </body>
+</html>
