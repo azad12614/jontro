@@ -179,7 +179,7 @@ Every library sits behind the engine's own functions (global rule 25), so a swap
 
 The CSP comes from **two places**, and the browser enforces both:
 
-1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, stable since Astro 6 [Claim]). Add `'wasm-unsafe-eval'` and the analytics script host through Astro's CSP config. **Also set `default-src 'self'` in this meta policy** (D-033). Without any `default-src`, the directives nobody names (`font-src`, `media-src`, `frame-src`, `manifest-src`) allow every host, so an audio, iframe or font load could carry data out. In the meta policy it is safe: that policy has its own `script-src` with Astro's hashes. **[Fact, M0 spike 10 December 2026]** Astro 7.4.14, Chromium and Firefox: the island hydrates, and fetch, image, audio, iframe and font loads to another origin are all blocked (`apps/site/e2e/csp.spec.ts`). A control run with the CSP bypassed reaches the other origin, so the probes are real. WebKit follows in M0 step 7.
+1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, stable since Astro 6 [Claim]). Add `'wasm-unsafe-eval'` and the analytics script host through Astro's CSP config. **Also set `default-src 'self'` in this meta policy** (D-033). Without any `default-src`, the directives nobody names (`font-src`, `media-src`, `frame-src`, `manifest-src`) allow every host, so an audio, iframe or font load could carry data out. In the meta policy it is safe: that policy has its own `script-src` with Astro's hashes. **[Fact, M0 spike 10 December 2026]** Astro 7.4.14, Chromium and Firefox: the island hydrates, and fetch, image, audio, iframe and font loads to another origin are all blocked (`apps/site/e2e/csp.spec.ts`). A control run with the CSP bypassed reaches the other origin, so the probes are real. WebKit passed the same test in M0 step 7 (D-042).
 2. **Cloudflare `_headers` sends the rest.** A meta tag cannot set `frame-ancestors`, and the header has no access to Astro's hashes.
 
 ```
@@ -200,7 +200,7 @@ The CSP comes from **two places**, and the browser enforces both:
 - **Rule:** never put `script-src`, `style-src` or `default-src` in the header. Each would override Astro's hashes and break every island.
 - `connect-src` names every host the page may contact. A Playwright test checks that a tool run makes no request outside that list. A second test tries to reach another host by `fetch`, an image, an audio element, an iframe and a font, and checks that each one is blocked (D-033).
 - **Limit of the proof** [Fact, CSP spec]: no CSP can block top-level navigation (`navigate-to` was removed from the spec), so a page could still leave with data in a URL. The CSP stops background requests, not our own code. The privacy page says exactly this and tells the reader to watch the network tab.
-- [Claim] Cloudflare Workers static assets read a `_headers` file. Confirm at deploy (M0.6).
+- [Claim] Cloudflare Workers static assets read a `_headers` file. Confirm at deploy (M0 step 12).
 - **PDF.js under the CSP** [Claim, PDF.js docs]: set `isEvalSupported: false`, so it needs no `unsafe-eval`. Self-host its worker file, `cmaps` and `standard_fonts` under `'self'`. If they are missing, rendering breaks quietly.
 - **Cloudflare Web Analytics** [Claim, Cloudflare docs]: add the manual beacon snippet, not the dashboard's auto-inject. An injected script has no Astro hash, so the CSP blocks it. The script loads from `static.cloudflareinsights.com`, which goes in `script-src` through Astro's CSP config. The beacon posts to `cloudflareinsights.com` (`connect-src`).
 - **COOP/COEP** (needed for multi-threaded WASM) are **not set at launch**. No launch tool needs them, and they block cross-origin files without CORP headers. Revisit for video tools.
@@ -249,6 +249,15 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 minimumReleaseAge = 604800  # 7 days
 ```
 - Pin exact versions, with no `^`.
+
+### License check (D-038 to D-041)
+
+`scripts/check-licenses.ts` reads the `license` field of every installed package. Packages reached from the `dependencies` of `apps/site` and `packages/engine` use the shipped list. Everything else uses the dev list. So build tools (Astro, Tailwind) belong in `devDependencies`.
+
+**Limits.** It cannot see what is not an npm license field:
+- Files added by hand (a font, a committed `.wasm`). Fonts therefore come from `@fontsource` packages (D-041).
+- Code bundled inside a package under another license. **[Claim]** `@jsquash/webp` (Apache-2.0) contains `libwebp` (BSD-3-Clause). **[Claim, verify in M2]** PDF.js `standard_fonts` carry their own font licenses (Foxit, Liberation).
+- **Follow-up:** one credits page that lists all bundled third-party code and its notices, including `libheif-js` (D-023). Own mozjpeg (v1.x) adds the IJG license, which is not on the shipped list and needs its own decision.
 
 ## 10. Later, not now
 

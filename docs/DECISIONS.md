@@ -44,6 +44,8 @@ One line per decision. Newest at the bottom.
 | D-038 | 2026-12-10 | **Two license allowlists, by SPDX ID.** Shipped code: `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `Zlib`, `0BSD`, and `OFL-1.1` for fonts. Dev tools also allow `CC0-1.0`, `CC-BY-4.0`, `BlueOak-1.0.0`, `Python-2.0`. GPL and AGPL stay banned in both. Refines the D-008 allowlist. | The self-hosted fonts (D-029) are OFL-1.1, and common build tools pull in CC-BY-4.0 (`caniuse-lite`) [Claim], so the old list would fail CI at M0. Data and tool licenses on dev tools never reach the user. |
 | D-039 | 2026-12-11 | **`MPL-2.0` joins the dev and build tools allowlist.** Refines D-038. Shipped code keeps the strict list. | `lightningcss` (MPL-2.0) is required by Tailwind v4 and Vite at build time. It never ships, and MPL adds duties only when its files are changed or shipped, so it leaves the MIT license of this repo untouched. |
 | D-040 | 2026-12-11 | **`LGPL-3.0-or-later` joins the dev and build tools allowlist.** Refines D-038, same reasoning as D-039. GPL and AGPL stay banned. | `sharp` (an optional Astro image tool) bundles `libvips` under LGPL. It runs only at build time, unmodified, and never ships. |
+| D-041 | 2026-12-11 | **Fonts come from exact-pinned `@fontsource` packages**, self-hosted, not hand-copied files. New M0 step 8. Refines D-029. | The license check reads npm license fields only. Hand-copied font files would sit outside it. |
+| D-042 | 2026-12-11 | **WebKit runs natively on this machine, not in Docker.** Replaces part (2) of D-032. All three browsers run with `bun run test:e2e`. | The only missing piece was the system library `libavif16`. Native runs are faster, need no 2 GB image or wrapper script, and match the GitHub Ubuntu runners. |
 
 ## Notes
 

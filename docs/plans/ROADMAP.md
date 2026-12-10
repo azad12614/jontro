@@ -57,7 +57,7 @@ Desktop first (D-018). No models, no own WASM, no new decoders. Every tool below
 - **Always check `blob.type`** after `convertToBlob`. Browsers silently fall back to PNG (AVIF did in both tested browsers [Fact, B]).
 - **Filters:** write them as own pixel loops, not `ctx.filter`. Safari does not support it, especially on `OffscreenCanvas` [Claim, caniuse, WebKit bug 275436]. Own code also gives the same result in every browser.
 - **Stitch:** Safari's canvas area limit is lower, reported between 16 MP and 268 MP depending on version [Claim, conflicting sources]. Test the limit at runtime and split very long outputs into parts, or cap them.
-- **WebKit was not tested.** Its test browser needs system libraries this machine lacks. CI (M0) must run WebKit.
+- **WebKit was not tested in this research.** It runs locally since M0 step 7 (D-042), so each tool is now tested in WebKit.
 
 ## v1.x: the rest of PDF and image
 

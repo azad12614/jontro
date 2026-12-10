@@ -129,7 +129,7 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 | JS budget (100 KB gzipped) is tight | **[Fact, spike]** React alone is about 69 KB. **[Estimate]** One Radix Dialog or Popover adds about 10 to 15 KB. Measured at the end of M1, before the tools are built (D-032). |
 | The hour estimate is optimistic | **[Estimate]** About 190 to 220 h, not 140 to 150 h. No dates are set, so this moves the finish, not the scope. |
 | Compress PDF only helps scanned (JPEG) PDFs | **[Fact, spike]** 94% cut on a synthetic scan. Screenshot-type and text-only PDFs are not handled yet. |
-| WebKit (Safari) not tested yet | The test browser would not run on this machine. CI must run it from M0, and the Playwright Docker image runs it locally (D-032). Known Safari gaps: WebP encoding, `ctx.filter`, a lower canvas size limit [Claim]. |
+| WebKit (Safari) gaps | WebKit runs locally and in CI from M0 (D-042). Known Safari gaps: WebP encoding, `ctx.filter`, a lower canvas size limit [Claim]. |
 | The pdf-lib fork for encryption stops being maintained | **[Fact, spike]** Works today. Backup: qpdf as WASM (Apache-2.0). |
 | Background removal quality | Moved to v1.x. Gated by the 10-photo test there. |
 | A crowded market, a new domain | **[Guess]** Search traffic will be slow. Accepted under D-002 and D-015. |

@@ -6,7 +6,7 @@ Version 2, 10 December 2026. Milestones are in order, with no dates (team and ho
 
 ## M0. Foundation (about 20 h)
 
-Local work first. The GitHub and Cloudflare setup waits until step 9, because only CI and deploy need it.
+Local work first. The GitHub and Cloudflare setup waits until step 10, because only CI and deploy need it.
 
 1. Bun workspace (`apps/site`, `packages/engine`), the MIT `LICENSE` file (D-008), the Bun version pinned in `packageManager`, and `bunfig.toml` with `minimumReleaseAge` (7 days). Commit the lockfile.
 2. Astro with React, Tailwind v4 and shadcn/ui (Radix), and a "hello" tool page. The Astro build on Bun already passed a spike (`TECH.md` section 1).
@@ -14,11 +14,12 @@ Local work first. The GitHub and Cloudflare setup waits until step 9, because on
 4. Strict TypeScript (pinned 6.0.3), ESLint and Prettier with the rules in `AGENTS.md`.
 5. Engine skeleton: one `bun test` on a fixture file, the fixtures folder, and the network ban lint (`no-restricted-globals`).
 6. Local gates: `bun run check`, the `lefthook` pre-push hook, `knip`, the em dash check, the license check with the two allowlists (D-038), and the JS size check (gzipped JS per page in `dist/`, 100 KB limit, D-034).
-7. Playwright in Chromium, Firefox and **WebKit**. WebKit cannot run natively on this machine, so add a script that runs the tests in the official Playwright Docker image (D-032).
-8. Design tokens from `docs/DESIGN.md` (see `docs/mockups/tokens.css`) in the Tailwind theme, light and dark. Self-host Barlow, Barlow Condensed, Chivo Mono and Hind Siliguri, because the CSP allows no font host (D-029).
-9. **The user:** create the public GitHub repo, a Cloudflare API token scoped to Workers deploy only (least privilege), and a Web Analytics site token. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as GitHub secrets.
-10. CI on GitHub Actions: the step 6 gates, `bun test`, the build, and Playwright in 3 browsers. Renovate with a 7-day minimum release age.
-11. Deploy from `main` with `wrangler` (static assets config). Add the Cloudflare Web Analytics beacon (manual snippet, `TECH.md` section 5) and confirm the CSP allows only it.
+7. Playwright in Chromium, Firefox and **WebKit**, all three native. WebKit needed one system library on this machine (`libavif16`), so no Docker image (D-042).
+8. **Fonts (D-041).** Barlow, Barlow Condensed, Chivo Mono and Hind Siliguri from exact-pinned `@fontsource` packages, served from our own domain, because the CSP allows no font host (D-029). The license check then covers them (OFL-1.1).
+9. Design tokens from `docs/DESIGN.md` (see `docs/mockups/tokens.css`) in the Tailwind theme, light and dark, using the step 8 fonts.
+10. **The user:** create the public GitHub repo, a Cloudflare API token scoped to Workers deploy only (least privilege), and a Web Analytics site token. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as GitHub secrets.
+11. CI on GitHub Actions: the step 6 gates, `bun test`, the build, and Playwright in 3 browsers. Renovate with a 7-day minimum release age.
+12. Deploy from `main` with `wrangler` (static assets config). Add the Cloudflare Web Analytics beacon (manual snippet, `TECH.md` section 5) and confirm the CSP allows only it.
 
 **Done when:** a "hello" tool page deploys from `main`, CI is green in all 3 browsers, DevTools shows the CSP, and the CSP test passes: islands still work with `default-src 'self'` in the meta policy, and fetch, image, audio, iframe and font loads to another host are all blocked (D-033).
 
