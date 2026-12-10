@@ -8,7 +8,7 @@ Feature numbers in brackets refer to `Profile/ideas/N09_free_browser_tools.md`.
 
 ## v0.x: build (not public)
 
-Milestones M0 to M5 in `PLAN.md`. Deployed only to the free `workers.dev` address.
+Milestones M0 to M4 in `PLAN.md`. Deployed only to the free `workers.dev` address.
 
 ## v1.0: easy PDF and image tools (27)
 
@@ -63,6 +63,20 @@ Desktop first (D-018). No models, no own WASM, no new decoders. Every tool below
 
 Order to be set after launch. Each line is one minor release or part of one.
 
+### Fix before v2 (D-035)
+
+These four gaps come from the devil's advocate review. All of them ship in v1.x, before any v2 work starts.
+
+| Item | Why | Plan |
+|---|---|---|
+| Compress PDF v2: works on text, mixed and screenshot PDFs, not only scans | The most-searched PDF tool. v1.0 re-encodes JPEG images only, so most text PDFs barely shrink [Guess] | `TECH.md`, "Compress PDF v2" |
+| Unicode text in PDF watermark, page numbers and stamps | pdf-lib's standard fonts are WinAnsi only, so Bangla and other non-Latin text fails [Claim] | v1.0 shows a clear "Latin text only for now" error (D-036). v1.x embeds a font with `@pdf-lib/fontkit`, subset. Self-hosted Noto or Hind Siliguri (OFL) |
+| Mobile pass on the v1.0 tools | Searches such as "compress image to 20kb" are often made on phones [Guess] | Test and tune on a mid-range phone: memory limits, touch targets, file pickers. Moved here from "Later" |
+| Service worker update path | A bad service worker can keep visitors on a broken old version | The kill switch ships in v1.0 (D-036). v1.x adds versioned caches and an "update ready" prompt |
+
+### Other v1.x work
+
+
 | Item | N09 | Why it waits |
 |---|---|---|
 | Own mozjpeg (C to WASM), upgrading both compress tools | | D-022. Own build pipeline |
@@ -92,7 +106,7 @@ PDF to Word, Excel, PowerPoint, and the reverse. The highest search demand in th
 
 ## Later (no order)
 
-- Mobile version (D-018)
+- Full mobile version beyond the v1.x mobile pass (D-018)
 - Video and audio tools (WebCodecs, COOP/COEP)
 - More own codecs (AVIF, PNG optimizer)
 - Publish `@jontro/engine` on npm (D-014)

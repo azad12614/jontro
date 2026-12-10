@@ -1,6 +1,6 @@
 # Jontro: Product Requirements
 
-Version 1, 10 December 2026. Source idea: `../../../Profile/ideas/N09_free_browser_tools.md`. Decisions: D-001 to D-016 in `../DECISIONS.md`. How it is built: `TECH.md`. Build order: `PLAN.md`.
+Version 1, 10 December 2026. Source idea: `../../../Profile/ideas/N09_free_browser_tools.md`. Decisions: `../DECISIONS.md`. How it is built: `TECH.md`. Build order: `PLAN.md`.
 
 ## Tags
 
@@ -13,7 +13,7 @@ Version 1, 10 December 2026. Source idea: `../../../Profile/ideas/N09_free_brows
 
 Jontro (যন্ত্র, "machine") is a free website of PDF and image tools that run inside the browser. A visitor drops in a file, and the result is made on their own device. No sign-up, no upload, no server.
 
-The promise is **"your file never leaves your device"**, and the site proves it: the browser itself blocks uploads (a strict Content Security Policy), and the tools work with Wi-Fi off.
+The promise is **"your file never leaves your device"**, and the site proves it: a strict Content Security Policy makes the browser block background requests to any other site, anyone can watch the network tab, and the tools work with Wi-Fi off. The claim stays this narrow on purpose: no CSP can block a page navigating away, so we never say "the browser makes an upload impossible" (D-033).
 
 ## 2. Goal
 
@@ -52,10 +52,10 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 
 | # | Tool | N09 | Done when |
 |---|---|---|---|
-| 1 | Merge | 93 | Many PDFs in, reorder them, one PDF out. Page count equals the sum. |
-| 2 | Split | 94, 95, 139 | By ranges, every N pages, or odd/even. Extract chosen pages. Files or a ZIP out. |
+| 1 | Merge | 93 | Many PDFs in, reorder them, one PDF out. Page count equals the sum. Says before the run if form fields, bookmarks or a signature will be lost. |
+| 2 | Split | 94, 95, 139 | By ranges, every N pages, or odd/even. Extract chosen pages. Files or a ZIP out. Says before the run if form fields, bookmarks or a signature will be lost. |
 | 3 | Organize pages | 96 to 101 | Thumbnail grid: rotate, delete, reorder, reverse, duplicate. |
-| 4 | Image to PDF | 25 | JPG, PNG, WebP, BMP, GIF in. Page size, margins and order adjustable. |
+| 4 | Image to PDF | 25 | JPG, PNG, WebP, BMP, GIF in. Page size, margins and order adjustable. Phone photos come out the right way up (EXIF orientation). |
 | 5 | PDF to image | 104, 136 to 138 | Every page or chosen pages to JPG, PNG or WebP at a chosen DPI. ZIP for many pages. |
 | 6 | Watermark | 109 | Text or image, opacity, angle, position, page range. |
 | 7 | Page numbers and stamps | 110, 116 to 118 | Page numbers, header and footer, date, Bates numbers. Position, format, start number, page range. |
@@ -63,7 +63,7 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 | 9 | Unlock | 140 | The user gives the known password. The output opens with no password. No cracking. |
 | 10 | Compress | 92 | Re-encodes JPEG images at a chosen level. Shows the size before and after. Says "already small" when it cannot help. |
 | 11 | PDF to text | 105 | Text from every page, copy or download as `.txt`. Says "no text found, this looks scanned" for image-only PDFs. |
-| 12 | Remove PDF metadata | 107 | Shows, then removes, the Info fields and the XMP block. The output has no title, author, creator or producer. |
+| 12 | Remove PDF metadata | 107 | Shows, then removes, the Info fields, the XMP block, annotation authors (`/T`), embedded files and the document ID. The output has no title, author, creator or producer, and no old saved version inside it. |
 | 13 | Crop, resize, margins | 146 to 148 | Crop by margins, change page size (content scaled), or add margins. Per page or all pages. |
 | 14 | PDF inspector | 106, 120 to 126 | Shows version, page count, page sizes, fonts, encryption, file size. Read only. |
 
@@ -71,11 +71,11 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 
 | # | Tool | N09 | Done when |
 |---|---|---|---|
-| 15 | Compress | 3, 10, 14, 578 | Quality slider, or a **target size** (for example 20 KB). Batch. Before and after preview. |
+| 15 | Compress | 3, 10, 14, 578 | Quality slider, or a **target size** (for example 20 KB). Batch. Before and after preview. Transparent areas become white (or a chosen colour) in JPEG. |
 | 16 | Resize | 5, 12 | By pixels, percent or preset. Keeps the aspect ratio. Batch. |
-| 17 | Convert | 4, 13, 63 to 68, 71, 72 | JPG, PNG, WebP out (WebP on Safari through a fallback encoder, D-028). JPG, PNG, WebP, BMP, GIF in. Batch. |
+| 17 | Convert | 4, 13, 63 to 68, 71, 72 | JPG, PNG, WebP out (WebP on Safari through a fallback encoder, D-028). JPG, PNG, WebP, BMP, GIF in. Batch. Transparent areas become white (or a chosen colour) in JPEG. Animated GIF and WebP: says only the first frame is used. |
 | 18 | Crop, rotate, flip | 6, 7, 49, 50, 55 | Free crop, ratio presets, circle crop, rotate, flip. |
-| 19 | Remove metadata | 9 | Shows EXIF and GPS data, then removes it **without re-encoding** (pixels unchanged). Keeps the colour profile. Batch. |
+| 19 | Remove metadata | 9 | Shows EXIF and GPS data, then removes it **without re-encoding** (pixels unchanged). Keeps the colour profile and the orientation, so the photo stays the right way up. Removes the PNG `tIME` chunk too. Batch. |
 | 20 | Watermark | 24 | Text or image, opacity, position, tile. Batch. |
 | 21 | Blur and pixelate | 15, 16, 42 | Draw boxes to blur, pixelate or black out. The original pixels are gone in the output. |
 | 22 | Filters | 26 to 46 | Grayscale, sepia, invert, brightness, contrast, saturation, and more. Live preview. Same result in every browser. |
@@ -89,7 +89,10 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 
 - Drag and drop, file picker, and paste.
 - Processing runs in a Web Worker, so the page never freezes. A progress bar and a cancel button.
-- A clear error for a broken, wrong-type or password-protected file.
+- A clear error for a broken or wrong-type file. A password-protected PDF asks for its password in the tool. A PDF that opens without a password but limits editing (an owner password) is decrypted first and works like any other (D-037).
+- **Never a bigger file.** If a compress or convert output is not smaller than the input where size is the goal, the tool keeps the original and says so (D-037).
+- **File names:** the original name plus a suffix (`scan-compressed.jpg`). Names inside a ZIP are unique (`scan.jpg`, `scan-2.jpg`) and stored as UTF-8 (D-037).
+- File type comes from magic bytes. A PDF header is accepted anywhere in the first 1024 bytes (D-037).
 - Output downloads at once. Several outputs come as a ZIP.
 - The tool works offline after the first visit.
 
@@ -112,7 +115,7 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 |---|---|
 | Privacy | A strict CSP. `connect-src` allows only the site itself, the analytics endpoint, and the model/WASM file host. No cookies. [D-011] |
 | Analytics | Cloudflare Web Analytics, page views only. [D-011] |
-| Speed | Each tool page: JS under 100 KB gzipped before the engine loads. Lighthouse 90+ in CI. [D-013] |
+| Speed | Each tool page: JS under 100 KB gzipped before the engine loads. Lighthouse 90+ in CI from M4. [D-013, D-034] |
 | Browsers | Last 2 versions of Chrome, Edge, Firefox and Safari, **on desktop** [D-018]. Mobile is a later version: pages must render on a phone, but tools are not tuned there. |
 | Large files | Large files show a warning instead of crashing. Limits are set on a mid-range laptop (8 GB RAM) [Guess]. |
 | Accessibility | Keyboard use and screen reader labels on every control (Radix handles the hard parts). [D-012] |
@@ -123,12 +126,14 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 
 | Risk | Status |
 |---|---|
+| JS budget (100 KB gzipped) is tight | **[Fact, spike]** React alone is about 69 KB. **[Estimate]** One Radix Dialog or Popover adds about 10 to 15 KB. Measured at the end of M1, before the tools are built (D-032). |
+| The hour estimate is optimistic | **[Estimate]** About 190 to 220 h, not 140 to 150 h. No dates are set, so this moves the finish, not the scope. |
 | Compress PDF only helps scanned (JPEG) PDFs | **[Fact, spike]** 94% cut on a synthetic scan. Screenshot-type and text-only PDFs are not handled yet. |
-| WebKit (Safari) not tested yet | The test browser would not run on this machine. CI must run it from M0. Known Safari gaps: WebP encoding, `ctx.filter`, a lower canvas size limit [Claim]. |
+| WebKit (Safari) not tested yet | The test browser would not run on this machine. CI must run it from M0, and the Playwright Docker image runs it locally (D-032). Known Safari gaps: WebP encoding, `ctx.filter`, a lower canvas size limit [Claim]. |
 | The pdf-lib fork for encryption stops being maintained | **[Fact, spike]** Works today. Backup: qpdf as WASM (Apache-2.0). |
 | Background removal quality | Moved to v1.x. Gated by the 10-photo test there. |
 | A crowded market, a new domain | **[Guess]** Search traffic will be slow. Accepted under D-002 and D-015. |
-| Memory limits with large PDFs or photos | Open. To test on a mid-range laptop in milestone M6 of `PLAN.md`. |
+| Memory limits with large PDFs or photos | Open. To test on a mid-range laptop in milestone M4 (step 3) of `PLAN.md`. |
 
 ## 10. Open questions
 

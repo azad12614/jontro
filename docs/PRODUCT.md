@@ -22,7 +22,7 @@ Free PDF and image tools that run entirely in the browser. v1.0 has 27 tools (14
 
 ## Positioning
 
-**The file never leaves the device, and the site proves it.** A strict Content Security Policy makes the browser block uploads, anyone can check it in DevTools, and the tools work with Wi-Fi off (D-011). Competitors that upload (iLovePDF, TinyWow) cannot claim this. Competitors that run locally (Jellykit, PicConv) do not prove it, and PicConv loads ads and trackers.
+**The file never leaves the device, and the site proves it.** A strict Content Security Policy makes the browser block background requests to any other site, anyone can watch the network tab in DevTools, and the tools work with Wi-Fi off (D-011). Competitors that upload (iLovePDF, TinyWow) cannot claim this. Competitors that run locally (Jellykit, PicConv) do not prove it, and PicConv loads ads and trackers.
 
 ## Operating Context
 

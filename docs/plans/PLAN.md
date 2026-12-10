@@ -2,20 +2,25 @@
 
 Version 2, 10 December 2026. Milestones are in order, with no dates (team and hours are left open on purpose). What: `PRD.md`. How: `TECH.md`. Versions after v1.0: `ROADMAP.md`.
 
-**[Estimate]** v1.0 (27 tools, D-027) takes about 140 to 150 hours in total. The hours per milestone below are rough.
+**[Estimate]** v1.0 (27 tools, D-027) takes about 140 to 150 hours in total. The hours per milestone below are rough. A feasibility review (10 December 2026) expects 1.3 to 1.5 times this, about 190 to 220 hours [Estimate], because each tool also needs a fixture, an engine test and Playwright tests in 3 browsers.
 
 ## M0. Foundation (about 20 h)
 
-1. Create the Bun workspace: `apps/site`, `packages/engine`.
-2. Set up Astro with React, Tailwind v4 and shadcn/ui (Radix). The Astro build on Bun already passed a spike (`TECH.md` section 1).
-3. Turn on strict TypeScript (pinned 6.0.3), ESLint and Prettier with the rules in `AGENTS.md`.
-4. Commit the lockfile. Set `minimumReleaseAge` in `bunfig.toml`.
-5. CI: format, lint, typecheck, `bun test`, Playwright (Chromium, Firefox, **WebKit**), Lighthouse CI, license check, knip, em dash check.
-6. Deploy an empty site to Cloudflare from CI. Turn on Astro's CSP and add `_headers` as in `TECH.md` section 5 (no `script-src` in the header).
-7. Add Cloudflare Web Analytics. Confirm the CSP allows only it.
-8. Load the design tokens from `docs/DESIGN.md` (see `docs/mockups/tokens.css`) into the Tailwind theme, light and dark. Self-host Barlow, Barlow Condensed, Chivo Mono and Hind Siliguri, because the CSP allows no font host (D-029).
+Local work first. The GitHub and Cloudflare setup waits until step 9, because only CI and deploy need it.
 
-**Done when:** a "hello" tool page deploys from `main`, CI is green in all 3 browsers, and DevTools shows the CSP.
+1. Bun workspace (`apps/site`, `packages/engine`), the MIT `LICENSE` file (D-008), the Bun version pinned in `packageManager`, and `bunfig.toml` with `minimumReleaseAge` (7 days). Commit the lockfile.
+2. Astro with React, Tailwind v4 and shadcn/ui (Radix), and a "hello" tool page. The Astro build on Bun already passed a spike (`TECH.md` section 1).
+3. **CSP spike (D-033).** Astro's meta CSP with `default-src 'self'`, plus `_headers` as in `TECH.md` section 5 (no `script-src`, `style-src` or `default-src` in the header). A Playwright test checks that the island works, and that fetch, image, audio, iframe and font loads to another host are blocked. **Stop rule:** if the island breaks or a load gets through, stop and log a decision before going on.
+4. Strict TypeScript (pinned 6.0.3), ESLint and Prettier with the rules in `AGENTS.md`.
+5. Engine skeleton: one `bun test` on a fixture file, the fixtures folder, and the network ban lint (`no-restricted-globals`).
+6. Local gates: `bun run check`, the `lefthook` pre-push hook, `knip`, the em dash check, the license check with the two allowlists (D-038), and the JS size check (gzipped JS per page in `dist/`, 100 KB limit, D-034).
+7. Playwright in Chromium, Firefox and **WebKit**. WebKit cannot run natively on this machine, so add a script that runs the tests in the official Playwright Docker image (D-032).
+8. Design tokens from `docs/DESIGN.md` (see `docs/mockups/tokens.css`) in the Tailwind theme, light and dark. Self-host Barlow, Barlow Condensed, Chivo Mono and Hind Siliguri, because the CSP allows no font host (D-029).
+9. **The user:** create the public GitHub repo, a Cloudflare API token scoped to Workers deploy only (least privilege), and a Web Analytics site token. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as GitHub secrets.
+10. CI on GitHub Actions: the step 6 gates, `bun test`, the build, and Playwright in 3 browsers. Renovate with a 7-day minimum release age.
+11. Deploy from `main` with `wrangler` (static assets config). Add the Cloudflare Web Analytics beacon (manual snippet, `TECH.md` section 5) and confirm the CSP allows only it.
+
+**Done when:** a "hello" tool page deploys from `main`, CI is green in all 3 browsers, DevTools shows the CSP, and the CSP test passes: islands still work with `default-src 'self'` in the meta policy, and fetch, image, audio, iframe and font loads to another host are all blocked (D-033).
 
 ## M1. Tool shell (about 25 h)
 
@@ -24,9 +29,9 @@ Version 2, 10 December 2026. Milestones are in order, with no dates (team and ho
 3. Shared tool page template: title, how-to, FAQ, Schema.org data, a "stays on your device" box.
 4. File type parsing by magic bytes, with typed errors.
 5. Encoder helper: wraps `convertToBlob` and **fails if `blob.type` is not the type asked for** (browsers silently fall back to PNG).
-6. Service worker for offline use.
+6. Service worker for offline use, with a kill switch from day one: a no-op service worker that clears every cache, ready to deploy if a release breaks (D-036). The full update path comes in v1.x (D-035).
 
-**Done when:** a dummy tool ("reverse the bytes") works end to end, offline, in all 3 browsers.
+**Done when:** a dummy tool ("reverse the bytes") works end to end, offline, in all 3 browsers, and its page, with the full header and shell, measures under the JS budget (100 KB gzipped before the engine loads). If it is over, decide before M2: a plain non-React header, fewer Radix parts, or a new budget (D-032).
 
 ## M2. PDF set (about 35 h)
 
@@ -34,6 +39,8 @@ Merge, split, organize pages, image to PDF, PDF to image, watermark, page number
 
 - Turn the spike learnings (`TECH.md` section 3) into tests first: compress, unlock, and metadata removal (delete the XMP object itself, not just its link).
 - Compress: add real scanned PDFs to the fixtures and measure the cut.
+- Fixtures and tests for the file format rules (D-037): an owner-password (restricted) PDF through every tool, a user-password PDF that asks for its password, a signed PDF and a form PDF through merge and split (warning shown), a PDF with its header after byte 0, and metadata removal that also clears annotation authors, embedded files, the document ID and old saved versions.
+- Watermark, page numbers and stamps: text outside WinAnsi (for example Bangla) fails before the run with a typed error and the message "Latin text only for now". It never crashes or writes broken glyphs (D-036). Unicode support comes in v1.x (D-035).
 
 **Done when:** all 14 pass their engine and Playwright tests. Unlock output reopens with no password in pdf-lib and poppler. Cleaned PDFs show no Info fields in `pdfinfo`.
 
@@ -43,17 +50,18 @@ Compress (with target size), resize, convert, crop/rotate/flip, remove metadata 
 
 - WebP on Safari: the `@jsquash/webp` fallback (D-028), tested in WebKit CI.
 - Stitch: detect the canvas limit at runtime.
+- Fixtures and tests for the file format rules (D-037): a phone JPEG with EXIF orientation 6 through remove metadata and image to PDF (right way up), a transparent PNG to JPEG (white, not black), an animated GIF (first-frame notice), a PNG with a `tIME` chunk, and a compress run that would grow the file (original kept).
 
 **Done when:** all 13 pass their engine and Playwright tests. A JPEG with GPS data comes out with no EXIF, the same pixels, and its colour profile kept.
 
 ## M4. Launch (about 20 h)
 
 1. Home page: the 27 tools, the privacy promise, the "try it with Wi-Fi off" demo.
-2. Privacy page: how the CSP works, and how to check it in DevTools. Credits page: every third-party license.
+2. Privacy page: how the CSP works, what it does not block (navigation, D-033), and how to watch the network tab in DevTools. Credits page: every third-party license.
 3. Test on a mid-range laptop (8 GB RAM). Set file size limits from what breaks. Check that pages still render on a phone.
 4. Sitemap, robots.txt, Open Graph images.
 5. Choose and connect the domain (D-024).
-6. Every tool page passes the Lighthouse budget.
+6. Add Lighthouse CI (D-034). Every tool page scores 90+ and stays under the JS budget.
 7. Tag `v1.0.0` and write `CHANGELOG.md`.
 
 **Done when:** the site is live on its domain.

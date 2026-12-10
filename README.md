@@ -10,7 +10,7 @@ Free PDF and image tools that run inside your browser. Your file never leaves yo
 
 Most free tool sites upload your file to their server. Jontro does all the work on your device, and it proves it:
 
-- **The browser blocks uploads.** A strict Content Security Policy allows the page to contact only its own site and one cookieless analytics endpoint. You can check it in DevTools.
+- **The browser blocks background uploads.** A strict Content Security Policy lets the page load from and send to only its own site and one cookieless analytics endpoint. You can watch the network tab in DevTools while a tool runs.
 - **It works offline.** After the first visit, turn Wi-Fi off and the tools still work.
 
 ## v1.0 tools (27)

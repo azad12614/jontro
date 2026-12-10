@@ -14,7 +14,7 @@ Tags as in `PRD.md`: **[Fact]**, **[Claim]**, **[Estimate]**, **[Guess]**.
 | Styling and UI parts | Tailwind v4 + shadcn/ui on Radix | D-012 |
 | Processing | Framework-free TypeScript engine in Web Workers | D-005, D-007 |
 | Hosting | Cloudflare Workers static assets | D-006 |
-| Large files (WASM, models over 25 MB) | jsDelivr or Cloudflare R2 | D-006 |
+| Large files (WASM, models over 25 MB) | jsDelivr or Cloudflare R2, from v1.x only. Not in the v1.0 CSP | D-006, D-031 |
 | Analytics | Cloudflare Web Analytics | D-011 |
 | Tests | Bun test, Playwright, Lighthouse CI | D-013 |
 | License | MIT | D-008 |
@@ -99,9 +99,24 @@ Versions read from npm on 10 December 2026 **[Fact]**. Pin exact versions at set
 1. **Compress PDF** [Fact, spike]: find `PDFRawStream` objects with `/Subtype /Image` and `/Filter /DCTDecode`. Decode, downscale, re-encode, then update `/Width` and `/Height`. Skip the image if the new one is not smaller. Save with `useObjectStreams: true`. Result: 14.09 MB to 0.82 MB at 150 dpi, quality 70.
 2. **Unlock PDF** [Fact, spike]: load with `{ password, ignoreEncryption: true }`. Before saving, delete every `PDFInvalidObject` (the old encrypted cross-reference stream) and the `/Filter /Standard` dictionary. Otherwise the output keeps a stale `/Encrypt` and pdf-lib refuses to reopen it.
 3. **Remove PDF metadata** [Fact, spike]: delete the Info dictionary (and clear `trailerInfo.Info`), and delete the XMP **object itself**, not just the catalog's `/Metadata` link. Otherwise pdf-lib still writes the orphaned XMP block and the author's name stays in the file. Load with `updateMetadata: false`, or pdf-lib adds its own Producer.
-4. **Image metadata segment walker** [Fact, spike]: walk the JPEG markers up to Start of Scan, drop APP1 (EXIF, XMP), APP13 (IPTC) and COM, keep APP0 and APP2 (ICC colour profile), copy the rest. Result: no EXIF or GPS, identical pixels, colour profile kept. PNG (`eXIf`, `tEXt`, `iTXt`, `zTXt` chunks) and WebP (`EXIF`, `XMP ` chunks) follow the same idea and still need building.
+4. **Image metadata segment walker** [Fact, spike]: walk the JPEG markers up to Start of Scan, drop APP1 (EXIF, XMP), APP13 (IPTC) and COM, keep APP0 and APP2 (ICC colour profile), copy the rest. **Then write back a minimal APP1 with only the Orientation tag** when the original had one, or the photo shows sideways (D-037). Result: no EXIF or GPS, identical pixels, colour profile kept. PNG (`eXIf`, `tEXt`, `iTXt`, `zTXt`, `tIME` chunks) and WebP (`EXIF`, `XMP ` chunks) follow the same idea and still need building.
 5. **Crop, resize, margins** [Fact, spike]: `setCropBox` for crop, `page.scale` for a new size with scaled content, `setSize` plus `translateContent` for margins. `pdfinfo -box` confirms the boxes.
 6. **Browser encoders** [Fact, browser test]: check `blob.type` after every `convertToBlob`, because browsers silently return PNG for types they cannot encode.
+
+### File format claims to verify (D-037)
+
+Each one is a [Claim] until a spike or a test confirms it. Confirm it in the milestone that builds the tool.
+
+| Claim | Check | Milestone |
+|---|---|---|
+| pdf-lib `embedJpg` ignores EXIF orientation, so image to PDF needs its own rotation | Embed an orientation-6 JPEG, render with PDF.js | M2 |
+| Many bank PDFs carry an owner password, which pdf-lib refuses; `@cantoo/pdf-lib` can decrypt them with an empty user password | A restricted fixture through merge, then reopen in poppler | M2 |
+| `copyPages` drops form fields, bookmarks and links | Merge a form PDF and a bookmarked PDF, inspect the output | M2 |
+| A full rewrite by pdf-lib drops old saved versions (incremental updates) | Save a PDF with an incremental update that holds old metadata, clean it, grep the bytes | M2 |
+| Readers accept `%PDF-` within the first 1024 bytes | Open a fixture with 100 junk bytes first in PDF.js and poppler | M1 (magic bytes) |
+| Canvas fills transparent pixels with black when encoding JPEG | Encode a transparent PNG to JPEG in all 3 browsers | M1 (encoder helper) |
+| `createImageBitmap` applies EXIF orientation by default in all 3 browsers | Decode an orientation-6 JPEG and check the width and height | M1 |
+| `fflate` stores UTF-8 file names readable by Windows and macOS unzip | Zip a file named in Bangla, open it on both | M1 (ZIP download) |
 
 ### Own WASM codecs (D-022, v1.x)
 
@@ -113,6 +128,35 @@ Versions read from npm on 10 December 2026 **[Fact]**. Pin exact versions at set
 - **Benchmark:** speed and size against Canvas `convertToBlob` and `@jsquash/jpeg`. The numbers go into the README and the write-up.
 - **When:** v1.x, as the upgrade for both compress tools (D-027). v1.0 uses the Canvas encoder.
 - **Effort:** about 15 to 25 hours [Estimate].
+
+### Compress PDF v2 (v1.x, D-035)
+
+**Problem.** **[Fact, spike]** v1.0 re-encodes only `DCTDecode` (JPEG) images: 94% cut on a synthetic scan. Text PDFs, slide exports and screenshot PDFs gain little or nothing. Ghostscript, the usual tool, is AGPL and banned (D-008).
+
+**Steps, in order of value per hour.** Each step ships alone, and each one passes the gate below.
+
+1. **Size breakdown first.** Reuse the PDF inspector: bytes taken by images, fonts, page content, metadata and the rest. Show it before compressing, with what can shrink. If nothing can, say "already small" instead of producing a 0% file. Low effort.
+2. **Lossless pass, for every PDF.**
+   - Save with object streams (`useObjectStreams: true`).
+   - Flate-compress streams that have no filter, with `fflate` at level 9. Re-compress weak Flate streams and keep the result only if it is smaller.
+   - Deduplicate identical objects by hash. Merged PDFs often hold the same font or logo many times.
+   - Drop unused objects, page thumbnails (`/Thumb`), `/PieceInfo`, document JavaScript and metadata (reuse remove-metadata).
+   - Keep the structure tree (accessibility), form fields, links and bookmarks.
+   - Plan B: qpdf as WASM (Apache-2.0) with `--object-streams=generate --recompress-flate` [Claim].
+3. **More image types.**
+   - Flate images that look like photos (screenshots, PNG exports) become JPEG when that is smaller. Keep a soft mask (`/SMask`) as its own Flate stream.
+   - Downsample by **placed size**, not pixel size: work out each image's effective DPI from its transform on the page. PDF.js's operator list gives the transforms [Claim].
+   - JPEG 2000 (`JPXDecode`) images: decode with PDF.js, re-encode as JPEG [Claim, to spike].
+   - Option: convert to grayscale.
+4. **Font subsetting.** Fully embedded fonts can be most of a text PDF. Subset with HarfBuzz `hb-subset` as WASM (`harfbuzzjs`, MIT [Claim]). It needs the glyphs each font actually uses, read from the page content streams. The highest effort and the highest risk: spike first, and skip it if the spike fails.
+5. **Strong mode (opt-in only).** Render each page with PDF.js to JPEG at a chosen DPI and rebuild the PDF. The text is no longer selectable, and the tool says so before it runs. Once OCR exists (v1.x), add an invisible text layer back.
+6. **Presets and target size.** Low, medium and high (for example 72, 150 and 220 DPI), plus "target size", which searches the quality like the image compress tool.
+
+**Benchmark corpus.** Five kinds of PDF, with no personal data: a text report, a slide export, a screenshot or mixed PDF, a scan, and a form. Record the cut per kind for every step. Ghostscript `/ebook` serves as a reference number only: run it by hand outside the repo, never as a dependency.
+
+**Gate per step.** The step cuts at least one kind measurably, never makes a file bigger (the original is kept if so), and the output reopens in pdf-lib, PDF.js and poppler with the same page count and text.
+
+**Effort.** Steps 1 to 3: about 15 to 20 h. Step 4: about 10 to 15 h, after its spike. Steps 5 and 6: about 5 to 8 h [Estimate]. Own mozjpeg (D-022) makes every JPEG step smaller again.
 
 ### Library plan B
 
@@ -135,12 +179,12 @@ Every library sits behind the engine's own functions (global rule 25), so a swap
 
 The CSP comes from **two places**, and the browser enforces both:
 
-1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, stable since Astro 6 [Claim]). Add `'wasm-unsafe-eval'` and the analytics script host through Astro's CSP config.
+1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, stable since Astro 6 [Claim]). Add `'wasm-unsafe-eval'` and the analytics script host through Astro's CSP config. **Also set `default-src 'self'` in this meta policy** (D-033). Without any `default-src`, the directives nobody names (`font-src`, `media-src`, `frame-src`, `manifest-src`) allow every host, so an audio, iframe or font load could carry data out. In the meta policy it is safe: that policy has its own `script-src` with Astro's hashes [Claim, to confirm in the M0 spike].
 2. **Cloudflare `_headers` sends the rest.** A meta tag cannot set `frame-ancestors`, and the header has no access to Astro's hashes.
 
 ```
 /*
-  Content-Security-Policy: connect-src 'self' https://cloudflareinsights.com https://cdn.jsdelivr.net; img-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: connect-src 'self' https://cloudflareinsights.com; img-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Content-Type-Options: nosniff
@@ -154,14 +198,17 @@ The CSP comes from **two places**, and the browser enforces both:
 | The split above (Astro meta + header without `script-src`/`default-src`) | Yes | **Blocked** |
 
 - **Rule:** never put `script-src`, `style-src` or `default-src` in the header. Each would override Astro's hashes and break every island.
-- `connect-src` names every host the page may contact. A Playwright test checks that a tool run makes no request outside that list, and that a test upload is blocked.
+- `connect-src` names every host the page may contact. A Playwright test checks that a tool run makes no request outside that list. A second test tries to reach another host by `fetch`, an image, an audio element, an iframe and a font, and checks that each one is blocked (D-033).
+- **Limit of the proof** [Fact, CSP spec]: no CSP can block top-level navigation (`navigate-to` was removed from the spec), so a page could still leave with data in a URL. The CSP stops background requests, not our own code. The privacy page says exactly this and tells the reader to watch the network tab.
 - [Claim] Cloudflare Workers static assets read a `_headers` file. Confirm at deploy (M0.6).
+- **PDF.js under the CSP** [Claim, PDF.js docs]: set `isEvalSupported: false`, so it needs no `unsafe-eval`. Self-host its worker file, `cmaps` and `standard_fonts` under `'self'`. If they are missing, rendering breaks quietly.
+- **Cloudflare Web Analytics** [Claim, Cloudflare docs]: add the manual beacon snippet, not the dashboard's auto-inject. An injected script has no Astro hash, so the CSP blocks it. The script loads from `static.cloudflareinsights.com`, which goes in `script-src` through Astro's CSP config. The beacon posts to `cloudflareinsights.com` (`connect-src`).
 - **COOP/COEP** (needed for multi-threaded WASM) are **not set at launch**. No launch tool needs them, and they block cross-origin files without CORP headers. Revisit for video tools.
 
 ## 6. Hosting
 
 - **[Fact, D-006]** Cloudflare Workers static assets. The build output is a plain `dist/` folder, so a move to Render or Pages stays easy.
-- **[Fact]** Cloudflare's per-file limit is 25 MB. The large files (ffmpeg core, big models) go to jsDelivr or R2.
+- **[Fact]** Cloudflare's per-file limit is 25 MB. The large files (ffmpeg core, big models) go to jsDelivr or R2 from v1.x. Add that host to `connect-src` only then (D-031).
 - Deploy from CI on a push to `main`, after the pre-push gate passes (global rule 14).
 
 ## 7. Testing
@@ -172,8 +219,8 @@ The CSP comes from **two places**, and the browser enforces both:
 |---|---|---|
 | Engine | `bun test` on `packages/engine/fixtures/` | The output is valid (reopens, page count, size, encryption flag). Spike checks become tests. |
 | Browser | Playwright: Chromium, Firefox, WebKit | Per tool: drop a file, run, check the download. Plus the "no request outside the CSP list" check. |
-| Speed | Lighthouse CI | Tool page JS under 100 KB **gzipped** before the engine loads, score 90+. A pull request fails over budget. React alone uses about 69 KB of it [Fact, spike]. |
-| Licenses | A license check in CI | Fails on GPL, AGPL or unknown licenses in the dependency tree |
+| Speed | JS size check from M0, Lighthouse CI from M4 (D-034) | Tool page JS under 100 KB **gzipped** before the engine loads (size check), score 90+ (Lighthouse). A pull request fails over budget. React alone uses about 69 KB of it [Fact, spike]. |
+| Licenses | A license check in CI | Two SPDX allowlists (D-038): a strict one for code shipped to the browser (plus `OFL-1.1` for fonts) and a wider one for dev tools. Fails on GPL, AGPL or any license on neither list |
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
@@ -189,7 +236,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 
 ### CI (GitHub Actions)
 
-- **Pull request:** frozen install, format check, lint, typecheck (`astro check` + `tsc`), `bun test`, build, Playwright (3 browsers), Lighthouse CI, license check, knip, em dash check.
+- **Pull request:** frozen install, format check, lint, typecheck (`astro check` + `tsc`), `bun test`, build, Playwright (3 browsers), JS size check (Lighthouse CI from M4, D-034), license check, knip, em dash check.
 - **Push to `main`:** the same, then `wrangler deploy`.
 
 ## 9. Supply chain
