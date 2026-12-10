@@ -8,6 +8,8 @@ Version 2, 10 December 2026. Milestones are in order, with no dates (team and ho
 
 Local work first. The GitHub and Cloudflare setup waits until step 10, because only CI and deploy need it.
 
+**Progress:** steps 1 to 10 done (11 December 2026). Step 11 is written (`.github/workflows/ci.yml`) and passes in a clean local copy. It counts as done after the first push turns CI green. Before step 12, the three check scripts got unit tests (D-045).
+
 1. Bun workspace (`apps/site`, `packages/engine`), the MIT `LICENSE` file (D-008), the Bun version pinned in `packageManager`, and `bunfig.toml` with `minimumReleaseAge` (7 days). Commit the lockfile.
 2. Astro with React, Tailwind v4 and shadcn/ui (Radix), and a "hello" tool page. The Astro build on Bun already passed a spike (`TECH.md` section 1).
 3. **CSP spike (D-033).** Astro's meta CSP with `default-src 'self'`, plus `_headers` as in `TECH.md` section 5 (no `script-src`, `style-src` or `default-src` in the header). A Playwright test checks that the island works, and that fetch, image, audio, iframe and font loads to another host are blocked. **Stop rule:** if the island breaks or a load gets through, stop and log a decision before going on.
@@ -17,9 +19,17 @@ Local work first. The GitHub and Cloudflare setup waits until step 10, because o
 7. Playwright in Chromium, Firefox and **WebKit**, all three native. WebKit needed one system library on this machine (`libavif16`), so no Docker image (D-042).
 8. **Fonts (D-041).** Barlow, Barlow Condensed, Chivo Mono and Hind Siliguri from exact-pinned `@fontsource` packages, served from our own domain, because the CSP allows no font host (D-029). The license check then covers them (OFL-1.1).
 9. Design tokens from `docs/DESIGN.md` (see `docs/mockups/tokens.css`) in the Tailwind theme, light and dark, using the step 8 fonts.
-10. **The user:** create the public GitHub repo, a Cloudflare API token scoped to Workers deploy only (least privilege), and a Web Analytics site token. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as GitHub secrets.
-11. CI on GitHub Actions: the step 6 gates, `bun test`, the build, and Playwright in 3 browsers. Renovate with a 7-day minimum release age.
-12. Deploy from `main` with `wrangler` (static assets config). Add the Cloudflare Web Analytics beacon (manual snippet, `TECH.md` section 5) and confirm the CSP allows only it.
+10. **The user: GitHub and Cloudflare setup (D-043).**
+    1. Public GitHub repo `azad12614/jontro`, linked locally as `origin`. **Done.**
+    2. Cloudflare **account** API token (Account settings, Account API tokens, Create token, Start from scratch). **Done**, expires 11 December 2027:
+       - Name `jontro-deploy`.
+       - Permission: **Workers Scripts, Edit**, nothing else. **[Fact, Cloudflare permissions reference]** it "grants write access to Cloudflare Workers scripts". Ignore its "Legacy" label: the docs do not yet say what the new "Workers" levels (Editor, Admin) allow.
+       - Resources: the one account. Expiry: 1 year. No IP filter (GitHub runner IPs change).
+       - If the step 12 deploy fails for a missing right, add only that right. Cloudflare's GitHub guide uses the "Edit Cloudflare Workers" template (11 permissions). Use it only as a last resort, with a decision line.
+    3. GitHub secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (the names in Cloudflare's GitHub Actions guide). Set them in tmux with `gh secret set <NAME>`, so the values stay out of chat and shell history. **Done.**
+    4. Check: `gh secret list` shows both names. **Done.**
+11. CI on GitHub Actions: the step 6 gates, `bun test`, the build, and Playwright in 3 browsers. Actions pinned to commit SHAs. No update bot (D-044).
+12. Deploy from `main` with `wrangler` (static assets config). Then create the Web Analytics site for the new `workers.dev` hostname (it needs a hostname, so it moved here from step 10) and add its beacon (manual snippet, `TECH.md` section 5) and confirm the CSP allows only it.
 
 **Done when:** a "hello" tool page deploys from `main`, CI is green in all 3 browsers, DevTools shows the CSP, and the CSP test passes: islands still work with `default-src 'self'` in the meta policy, and fetch, image, audio, iframe and font loads to another host are all blocked (D-033).
 
