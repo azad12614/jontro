@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/* Placeholder colours. Step 8 of M0 replaces them with the tokens in docs/DESIGN.md. */
+@theme {
+  --color-primary: oklch(0.2 0 0);
+  --color-primary-foreground: oklch(0.98 0 0);
+}

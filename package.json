@@ -6,5 +6,9 @@
   "workspaces": [
     "apps/*",
     "packages/*"
-  ]
+  ],
+  "scripts": {
+    "dev": "bun run --filter @jontro/site dev",
+    "build": "bun run --filter @jontro/site build"
+  }
 }
