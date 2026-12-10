@@ -3,6 +3,11 @@ import { expect, test } from "@playwright/test";
 const LIGHT_GROUND = "rgb(228, 231, 226)"; // #E4E7E2
 const DARK_GROUND = "rgb(18, 21, 19)"; // #121513
 
+test.beforeEach(async ({ page }) => {
+  // Tests never send page views to Cloudflare: the real beacon is blocked.
+  await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
+});
+
 test("the self-hosted fonts load under the CSP", async ({ page }) => {
   await page.goto("/tools/hello/");
   const loaded = await page.evaluate(async () => {

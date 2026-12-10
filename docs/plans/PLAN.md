@@ -8,7 +8,7 @@ Version 2, 10 December 2026. Milestones are in order, with no dates (team and ho
 
 Local work first. The GitHub and Cloudflare setup waits until step 10, because only CI and deploy need it.
 
-**Progress:** steps 1 to 10 done (11 December 2026). Step 11 is written (`.github/workflows/ci.yml`) and passes in a clean local copy. It counts as done after the first push turns CI green. Before step 12, the three check scripts got unit tests (D-045). Step 12.1 and 12.2 are written: `apps/site/wrangler.jsonc` (dry run passes) and the CI `deploy` job. Next: the first push.
+**Progress:** steps 1 to 11 done (11 December 2026). The check scripts have unit tests (D-045). CI is green on GitHub: check, Playwright in 3 browsers, deploy. Step 12: the site is live at https://jontro.azad-jishan2003.workers.dev, deployed by CI from `main`. The deploy token needed only Workers Scripts Edit (D-043 holds). Step 12.5 is written: the Cloudflare Web Analytics beacon on the page, and a CSP that allows only its two hosts, proven by a test. Next: deploy it and check that page views arrive.
 
 1. Bun workspace (`apps/site`, `packages/engine`), the MIT `LICENSE` file (D-008), the Bun version pinned in `packageManager`, and `bunfig.toml` with `minimumReleaseAge` (7 days). Commit the lockfile.
 2. Astro with React, Tailwind v4 and shadcn/ui (Radix), and a "hello" tool page. The Astro build on Bun already passed a spike (`TECH.md` section 1).

@@ -1,0 +1,13 @@
+---
+// Cloudflare Web Analytics beacon, manual snippet (D-011, TECH.md section 5). Cookieless, page views only.
+// The token is public by design. The CSP allows only static.cloudflareinsights.com (script)
+// and cloudflareinsights.com (connect) for it.
+const BEACON = JSON.stringify({ token: "12179dbd657f4c20b5c85d6137df213a" });
+---
+
+<script
+  is:inline
+  type="module"
+  src="https://static.cloudflareinsights.com/beacon.min.js"
+  data-cf-beacon={BEACON}
+></script>

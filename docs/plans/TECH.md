@@ -71,7 +71,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `lefthook` | Git hook manager: runs `bun run check` before every push |
 | `scripts/check-em-dash.ts` | Fails on any em dash in a tracked file |
 | `scripts/check-licenses.ts` | Checks every installed package against the two license lists (section 9) |
-| `scripts/check-js-size.ts` | Fails when a page loads over 100 KB gzipped JS (D-034) |
+| `scripts/check-js-size.ts` | Fails when a page loads over 100 KB gzipped JS (D-034). It counts only files from our own site, so the Cloudflare analytics beacon is not in the total |
 
 **Tests:**
 
@@ -287,7 +287,7 @@ The CSP comes from **two places**, and the browser enforces both:
 - **Rule:** never put `script-src`, `style-src` or `default-src` in the header. Each would override Astro's hashes and break every island.
 - `connect-src` names every host the page may contact. A Playwright test checks that a tool run makes no request outside that list. A second test tries to reach another host by `fetch`, an image, an audio element, an iframe and a font, and checks that each one is blocked (D-033).
 - **Limit of the proof** [Fact, CSP spec]: no CSP can block top-level navigation (`navigate-to` was removed from the spec), so a page could still leave with data in a URL. The CSP stops background requests, not our own code. The privacy page says exactly this and tells the reader to watch the network tab.
-- [Claim] Cloudflare Workers static assets read a `_headers` file. Confirm at deploy (M0 step 12).
+- **[Fact, live site, M0 step 12]** Cloudflare Workers static assets read `_headers`: the live page returns the header CSP, `Referrer-Policy`, `Permissions-Policy` and `X-Content-Type-Options`, next to the meta CSP. The island works and fonts load in Chromium, Firefox and WebKit with 0 CSP violations.
 - **PDF.js under the CSP** [Claim, PDF.js docs]: set `isEvalSupported: false`, so it needs no `unsafe-eval`. Self-host its worker file, `cmaps` and `standard_fonts` under `'self'`. If they are missing, rendering breaks quietly.
 - **Cloudflare Web Analytics** [Claim, Cloudflare docs]: add the manual beacon snippet, not the dashboard's auto-inject. An injected script has no Astro hash, so the CSP blocks it. The script loads from `static.cloudflareinsights.com`, which goes in `script-src` through Astro's CSP config. The beacon posts to `cloudflareinsights.com` (`connect-src`).
 - **COOP/COEP** (needed for multi-threaded WASM) are **not set at launch**. No launch tool needs them, and they block cross-origin files without CORP headers. Revisit for video tools.
@@ -316,7 +316,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | File | What it checks |
 |---|---|
 | `packages/engine/test/file-type.test.ts` | `detectFileType` on a real PDF fixture, PNG and JPEG signatures, and the typed error for unknown, short and empty input |
-| `apps/site/e2e/csp.e2e.ts` | The island works under the meta CSP. Fetch, image, audio, iframe and font loads to another origin are blocked. A control run without the CSP reaches that origin |
+| `apps/site/e2e/csp.e2e.ts` | The island works under the meta CSP. Fetch, image, audio, iframe and font loads to another origin are blocked. A control run without the CSP reaches that origin. The CSP allows exactly two outside hosts, both for Cloudflare Web Analytics. Tests block the real beacon, so they send no page views |
 | `apps/site/e2e/design.e2e.ts` | All five self-hosted fonts load under the CSP. Colours follow the system scheme, and `data-theme` overrides it |
 | `scripts/check-licenses.test.ts` | License expressions: single IDs, OR, AND, the build-only licenses kept out of shipped code, GPL and AGPL rejected, unknown shapes rejected. Reading `license` and the old `licenses` forms |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
