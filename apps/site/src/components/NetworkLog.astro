@@ -1,0 +1,52 @@
+---
+// The network log strip (DESIGN.md, "Network Log"). It looks the same in both themes. The rows and
+// counts are filled in live by a plain script, no React (D-051).
+---
+
+<details
+  id="network-log"
+  aria-label="Network log for this page"
+  class="group border-3 border-line bg-log-bg font-data text-[0.8125rem] text-log-text"
+>
+  <summary class="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-6 px-4 py-2.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus-on-dark [&::-webkit-details-marker]:hidden">
+    <span class="inline-flex items-center gap-2 font-semibold text-log-strong">
+      <i aria-hidden="true" class="size-2 rounded-full bg-log-ok"></i>Network log
+    </span>
+    <span>
+      After you added a file:{" "}
+      <b id="network-log-after-file" class="font-semibold text-log-ok">
+        0 requests, 0 B sent
+      </b>
+    </span>
+    <span id="network-log-page-load">Page load: counting requests</span>
+    <span class="ml-auto text-log-link">
+      <span class="group-open:hidden">Show all</span>
+      <span class="hidden group-open:inline">Hide</span>
+    </span>
+  </summary>
+  <table class="w-full border-collapse border-t border-log-line">
+    <thead>
+      <tr class="text-left text-log-muted">
+        <th scope="col" class="px-4 py-1.5 font-normal">
+          Method
+        </th>
+        <th scope="col" class="px-4 py-1.5 font-normal">
+          Address
+        </th>
+        <th scope="col" class="px-4 py-1.5 font-normal">
+          Owner
+        </th>
+        <th scope="col" class="px-4 py-1.5 font-normal">
+          What
+        </th>
+      </tr>
+    </thead>
+    <tbody id="network-log-rows"></tbody>
+  </table>
+</details>
+
+<script>
+  import { startNetworkLog } from "@/scripts/network-log";
+
+  startNetworkLog();
+</script>

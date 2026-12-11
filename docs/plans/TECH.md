@@ -115,9 +115,9 @@ jontro/
     src/pages/            index.astro (home), 404.astro, tools/ (one page per tool, static HTML)
     src/layouts/          BaseLayout.astro: the page frame (SiteHeader, the footer, the theme script)
     src/islands/          React islands: ThemeSwitch now, one per tool later, plus shared shells
-    src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), ui/ (shadcn parts, copied in)
-    src/lib/              small shared helpers (cn), tools.ts (the tool registry, M1 step 2), search.ts (header search)
-    src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour)
+    src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), ui/ (shadcn parts, copied in)
+    src/lib/              small shared helpers (cn), tools.ts (the tool registry, M1 step 2), search.ts (header search), network-log.ts (log rows and summary text)
+    src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour), network-log.ts (fills the log live)
     src/styles/           global.css (Tailwind theme), tokens.css (copy of the design tokens)
     public/_headers       CSP and other headers for Cloudflare
     e2e/                  Playwright tests
@@ -153,7 +153,7 @@ export async function compressPdf(file: Uint8Array, options: CompressPdfOptions)
 
 ### Worker protocol
 
-- One Worker per tool page. It loads lazily on the first file drop.
+- One Worker per tool page. It starts loading when the page is idle, before any file is added, so no request happens after a file arrives and the network log can show 0 (D-052).
 - Messages: `run` (job id, tool, options, transferable buffers), `progress` (job id, 0 to 1), `done` (job id, output buffers), `error` (job id, typed error). Both sides parse every message and reject what does not match (`src/worker/protocol.ts`).
 - Buffers are **transferred**, not copied, to save memory on phones.
 - Cancel is not a message: the runner terminates the Worker, and the next run starts a new one (`src/worker/runner.ts`).
@@ -264,7 +264,7 @@ Every library sits behind the engine's own functions (global rule 25), so a swap
 
 - One static page per tool at `/tools/<slug>/`, with a title, a description, a how-to, an FAQ and Schema.org `SoftwareApplication` data. **[Guess]** for the exact content (PRD open question 4).
 - The page HTML holds the text for search. The React island holds the tool.
-- The engine Worker and large WASM files load only after the first file drop.
+- The engine Worker and its WASM files load when the page is idle, after first paint and before any file is added (D-052). The JS budget counts only what loads before the engine.
 - The service worker caches the shell, the islands and the engine after the first visit. Large models are cached only once used.
 
 ## 5. Privacy enforcement

@@ -35,21 +35,25 @@ Local work first. The GitHub and Cloudflare setup waits until step 10, because o
 
 ## M1. Tool shell (about 25 h)
 
-**Progress:** step 1 done (11 December 2026): the Worker protocol and runner, and the reverse-bytes dummy tool, tested in Bun with a real Worker. Step 2 done: the tool registry, with tests. Step 3a done: the header menu and full search, no React. The home page JS is 84.2 KB of 100 KB.
+**Progress:** step 1 done (11 December 2026): the Worker protocol and runner, and the reverse-bytes dummy tool, tested in Bun with a real Worker. Step 2 done: the tool registry, with tests. Step 3a done: the header menu and full search, no React. The home page JS is 84.2 KB of 100 KB. Step 3b done: the network log, live from Resource Timing (D-051).
 
 1. Worker runner and message protocol (run, progress, done, error). Cancel terminates the Worker.
 2. Tool registry: one list of the 27 tools (slug, name, category, one-line description) in `apps/site/src/lib/tools.ts`. The menu, search, home page, category pages and sitemap all read from it.
 3. Shared page parts, as drawn in `docs/mockups/` and specified in `docs/DESIGN.md`. M0 already built the page frame (`BaseLayout.astro`: rail, brand, footer) and the theme switch (D-046). Three parts, one commit each, each under about 400 changed lines (PR size rule):
    - **3a. Header:** the All tools menu and the search, both reading the registry from step 2. Plain scripts, no React (D-047). Search is the full version from `DESIGN.md`: results grouped by category with a count, arrow keys, Enter, Esc, and "/" to focus (D-050). The menu hides its "All N" links until the category pages exist in M4 (D-049). Measure the JS budget after this part.
    - **3b. Network log:** the collapsible strip that lists every request the page makes, analytics included.
-   - **3c. Tool parts (React islands):** drop zone (drag and drop, file picker and paste), file list, options panel, progress bar, download (single file or ZIP), error messages. They drive the runner from step 1.
+   - **3c. Tool parts (React islands).** Built in this order, one commit each (D-053):
+     - **3c-1. Input:** drop zone (drag and drop, file picker and paste), file list, and the `jontro:file-added` event for the network log. Also a bare reverse-bytes test page (test build only, D-048) to test the parts on. Step 5 later wraps it in the full template.
+     - **3c-2. Run:** the Worker loaded in a page and preloaded when the page is idle (D-052), the Run button, progress bar, cancel, and the Working, Done and Error panels. They drive the runner from step 1.
+     - **Then step 4** (the output naming rules), because 3c-3 needs them.
+     - **3c-3. Output:** download, single file or ZIP, with the step 4 names.
 4. Shared output rules (D-037): file names with a suffix (`scan-compressed.jpg`), unique UTF-8 names inside a ZIP (`scan-2.jpg`), and "never a bigger file" (keep the original and say so).
 5. Shared tool page template on `BaseLayout.astro`: title, lead, tool frame, limits line, network log, how-to, a "stays on your device" box, and slots for the FAQ and Schema.org data (content in M4, D-047). A large file shows a warning. The limit is a placeholder until M4 step 3. The reverse-bytes dummy tool page uses this template. It builds only with a test build flag, for development and Playwright, never in production. Its offline test and its JS budget check run on that test build (D-048).
 6. File type parsing by magic bytes, with typed errors. PDF, PNG and JPEG exist from M0 step 5. Accept the PDF header anywhere in the first 1024 bytes, not only at byte 0 (D-037). Add WebP, BMP and GIF, the other v1.0 inputs (`PRD.md`).
 7. Encoder helper: wraps `convertToBlob` and **fails if `blob.type` is not the type asked for** (browsers silently fall back to PNG).
 8. Service worker for offline use, with a kill switch from day one: a no-op service worker that clears every cache, ready to deploy if a release breaks (D-036). The full update path comes in v1.x (D-035). A Playwright test loads a tool page, goes offline, and runs the tool in all 3 browsers.
 
-Confirm the four M1 claims in `TECH.md`, "File format claims to verify" (D-037), with tests: the PDF header within 1024 bytes (step 6), black JPEG fill under transparency (step 7), `createImageBitmap` EXIF orientation, and UTF-8 names in a ZIP (steps 3c and 4).
+Confirm the four M1 claims in `TECH.md`, "File format claims to verify" (D-037), with tests: the PDF header within 1024 bytes (step 6), black JPEG fill under transparency (step 7), `createImageBitmap` EXIF orientation, and UTF-8 names in a ZIP (steps 4 and 3c-3).
 
 **Done when:** a dummy tool ("reverse the bytes") works end to end, offline, in all 3 browsers, and its page, with the full header and shell, measures under the JS budget (100 KB gzipped before the engine loads). If it is over, decide before M2: a plain non-React header, fewer Radix parts, or a new budget (D-032).
 
