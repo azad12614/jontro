@@ -4,7 +4,7 @@
 
 Free PDF and image tools that run inside your browser. Your file never leaves your device: no sign-up, no upload, no server.
 
-> Status: **milestone M0 (foundation) done, M1 (tool shell) in progress.** CI deploys `main` to https://jontro.azad-jishan2003.workers.dev, which shows an "under construction" page for now. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
+> Status: **milestones M0 (foundation) and M1 (tool shell) done, M2 (PDF set) next.** CI deploys `main` to https://jontro.azad-jishan2003.workers.dev, which shows an "under construction" page for now. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
 
 ## Why Jontro
 
@@ -48,7 +48,7 @@ docs/PRODUCT.md     product context for design work
 
 ## Getting started
 
-The code does not exist yet. Once milestone M0 is done:
+Run it locally:
 
 ```bash
 bun install
@@ -67,4 +67,4 @@ bun run dev
 
 ## License
 
-MIT (the LICENSE file is added in milestone M0). No GPL or AGPL code or dependencies. See D-008 in `docs/DECISIONS.md`.
+MIT (see `LICENSE`). No GPL or AGPL code or dependencies. See D-008 in `docs/DECISIONS.md`.

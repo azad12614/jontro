@@ -105,7 +105,9 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `apps/site/wrangler.jsonc` | The Cloudflare Worker: name `jontro`, static files from `dist/` only, `workers.dev` on, preview URLs off |
 | `apps/site/components.json` | Where shadcn/ui parts and helpers live |
 | `apps/site/playwright.config.ts` | Browsers, the test port 4329, the test servers |
-| `apps/site/public/_headers` | Cloudflare response headers, including the rest of the CSP |
+| `apps/site/public/_headers` | Cloudflare response headers, including the rest of the CSP, and `no-cache` for `sw.js` |
+| `apps/site/public/sw.js` | The service worker: offline use after one visit (D-054) |
+| `apps/site/public/sw-kill-switch.js` | The kill switch: copy it over `sw.js` and deploy to clear every cache (D-036, D-054) |
 
 ## 2. Repo layout
 
@@ -123,9 +125,11 @@ jontro/
     src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), ui/ (shadcn parts, copied in)
     src/lib/              small shared helpers (cn), tools.ts (the tool registry, M1 step 2), search.ts (header search), network-log.ts (log rows and summary text), download.ts, zip.ts
                           (loads the ZIP code on idle), limits.ts (the large file warning placeholder)
-    src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour), network-log.ts (fills the log live)
+    src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour), network-log.ts (fills the log live),
+                          offline.ts (registers the service worker, D-054)
     src/styles/           global.css (Tailwind theme), tokens.css (copy of the design tokens)
     public/_headers       CSP and other headers for Cloudflare
+    public/sw.js          the service worker, and sw-kill-switch.js (D-054)
     e2e/                  Playwright tests
   packages/codecs/        own C/C++ codecs built to WASM (mozjpeg, v1.x, D-022)
   packages/engine/        plain TypeScript, no React, no Astro
