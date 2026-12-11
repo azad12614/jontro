@@ -64,6 +64,11 @@ export interface ToolRunner {
   ): Promise<RunResult>;
   /** Stops the running job by terminating the Worker. The next run starts a new one. */
   cancel(): void;
+  /**
+   * Starts the Worker now, so its code loads before any file arrives (D-052). Call it when the page
+   * is idle. A run starts the Worker anyway if this was not called.
+   */
+  prepare(): void;
 }
 
 interface ActiveJob {
@@ -131,6 +136,9 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
           finish({ ok: false, error: { kind: "internal" } });
         }
       });
+    },
+    prepare() {
+      worker ??= spawn({ onMessage, onCrash });
     },
     cancel() {
       if (active === undefined) return;

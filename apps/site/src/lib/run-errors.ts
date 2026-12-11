@@ -1,0 +1,23 @@
+import type { RunError } from "@jontro/engine";
+
+const RELOAD = "Reload the page and try again.";
+
+/**
+ * One plain message per typed error. The `Record` makes the build fail when the engine adds an error
+ * kind without a message. "cancelled" is not an error for the user: the panel goes back to ready.
+ */
+const MESSAGES: Record<RunError["kind"], string> = {
+  "unknown-file-type": "This tool cannot read this type of file.",
+  "invalid-options": `The tool got a setting it does not know. ${RELOAD}`,
+  "malformed-message": `Something went wrong inside the tool. ${RELOAD}`,
+  "unknown-tool": `Something went wrong inside the tool. ${RELOAD}`,
+  internal: `Something went wrong inside the tool. ${RELOAD}`,
+  "worker-crashed":
+    "The tool stopped. This often happens when a file is too large for the memory of this device. Try a smaller file.",
+  busy: "A job is already running. Wait for it to finish, or cancel it.",
+  cancelled: "The job was cancelled.",
+};
+
+export function runErrorMessage(error: RunError): string {
+  return MESSAGES[error.kind];
+}

@@ -226,3 +226,29 @@ describe("a real Worker", () => {
     for (const worker of workers) worker.terminate();
   });
 });
+
+describe("prepare and the reverse-bytes options", () => {
+  test("prepare starts the Worker before any run, and a run reuses it", async () => {
+    const { spawn, state } = inProcessWorker();
+    const runner = createToolRunner(spawn);
+    runner.prepare();
+    expect(state.spawned).toBe(1);
+    await runner.run("reverse-bytes", {}, [bytes(1)]);
+    expect(state.spawned).toBe(1);
+  });
+
+  test("reverse-bytes accepts a bounded pauseMs and rejects anything else", async () => {
+    const run = (options: unknown) => reverseBytesTool.run([bytes(1, 2)], options, () => undefined);
+    expect((await run({ pauseMs: 1 })).ok).toBe(true);
+    for (const bad of [
+      { pauseMs: -1 },
+      { pauseMs: 1.5 },
+      { pauseMs: 60_000 },
+      { pause: 1 },
+      [],
+      null,
+    ]) {
+      expect(await run(bad)).toEqual({ ok: false, error: { kind: "invalid-options" } });
+    }
+  });
+});

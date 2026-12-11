@@ -116,7 +116,7 @@ jontro/
                           test/ (tool shell test pages, built only with JONTRO_TEST_PAGES=1, D-048)
     src/layouts/          BaseLayout.astro: the page frame (SiteHeader, the footer, the theme script)
     src/islands/          React islands: ThemeSwitch, one per tool (ReverseBytesTool is the test tool),
-                          shell/ (shared tool parts: InputTray)
+                          shell/ (shared tool parts: InputTray, RunPanel, useToolRunner)
     src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), ui/ (shadcn parts, copied in)
     src/lib/              small shared helpers (cn), tools.ts (the tool registry, M1 step 2), search.ts (header search), network-log.ts (log rows and summary text)
     src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour), network-log.ts (fills the log live)
@@ -161,6 +161,7 @@ export async function compressPdf(file: Uint8Array, options: CompressPdfOptions)
 - Cancel is not a message: the runner terminates the Worker, and the next run starts a new one (`src/worker/runner.ts`).
 - Each tool has its own worker file that serves only that tool (`src/<tool>/worker.ts`), so a page loads only its own code.
 - The runner runs one job at a time. A second run while one is active gets a `busy` error.
+- `prepare()` starts the Worker early. The page calls it when idle (D-052). The site loads a tool's worker file with a Vite `?worker` import of its package export, for example `@jontro/engine/reverse-bytes/worker`.
 
 ### Libraries per tool
 

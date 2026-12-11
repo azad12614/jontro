@@ -1,0 +1,93 @@
+import type { ReactNode } from "react";
+
+import { formatFileSize } from "@/lib/file-size";
+import { runErrorMessage } from "@/lib/run-errors";
+
+import type { RunState } from "./useToolRunner";
+
+const panelTitle = "font-display text-[1.375rem] leading-none font-bold uppercase";
+const secondaryButton =
+  "inline-flex h-11 items-center border-2 border-line bg-sunk px-4 text-[0.9375rem] font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+interface RunPanelProps {
+  readonly state: RunState;
+  /** The key's label, for example "Merge PDFs". */
+  readonly runLabel: string;
+  readonly canRun: boolean;
+  readonly onRun: () => void;
+  readonly onCancel: () => void;
+  /** Shown in the Done panel under the result, for example the download (step 3c-3). */
+  readonly doneDetail?: ReactNode;
+}
+
+/**
+ * The state panels and the amber key (DESIGN.md, "State panels" and "Key"). Working, Done and Error
+ * share one frame size and slot. The key is the one amber control on the screen.
+ */
+export function RunPanel({ state, runLabel, canRun, onRun, onCancel, doneDetail }: RunPanelProps) {
+  return (
+    <div className="flex flex-col gap-4">
+      {state.phase === "working" && (
+        <section aria-label="Working" className="border-3 border-line bg-panel p-5 text-ink">
+          <h2 className={panelTitle}>Working</h2>
+          <progress
+            aria-label="Progress"
+            max={1}
+            value={state.fraction}
+            className="mt-4 block h-3 w-full appearance-none border border-line bg-sunk [&::-moz-progress-bar]:bg-ink [&::-webkit-progress-bar]:bg-sunk [&::-webkit-progress-value]:bg-ink"
+          />
+          <button type="button" onClick={onCancel} className={`${secondaryButton} mt-4`}>
+            Cancel
+          </button>
+        </section>
+      )}
+
+      {state.phase === "done" && (
+        <section aria-label="Done" className="border-3 border-line bg-panel p-5 text-ink">
+          <h2 className={panelTitle}>Done</h2>
+          <p className="mt-3 font-display text-[4rem] leading-none font-bold text-ok">
+            {formatFileSize(state.outputs.reduce((total, output) => total + output.byteLength, 0))}
+          </p>
+          <p className="mt-2 text-muted">
+            {state.outputs.length} {state.outputs.length === 1 ? "file" : "files"} ready.
+          </p>
+          {doneDetail}
+        </section>
+      )}
+
+      {state.phase === "error" && (
+        <section
+          aria-label="Error"
+          role="alert"
+          className="border-3 border-error bg-error-bg p-5 text-ink"
+        >
+          <h2 className={`${panelTitle} flex items-center gap-2.5 text-error`}>
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M10 2l8 15H2L10 2zM10 8v4M10 14.5v.5" />
+            </svg>
+            Error
+          </h2>
+          <p className="mt-3">{runErrorMessage(state.error)}</p>
+        </section>
+      )}
+
+      <button
+        type="button"
+        disabled={!canRun || state.phase === "working"}
+        onClick={onRun}
+        className="h-14 border-2 border-b-6 border-line border-b-key-edge bg-key px-6 font-display text-[1.3125rem] font-bold text-on-key uppercase hover:bg-key-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus active:border-b-2 disabled:border-line-soft disabled:bg-panel disabled:text-disabled"
+      >
+        {runLabel}
+      </button>
+    </div>
+  );
+}
