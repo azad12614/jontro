@@ -128,6 +128,7 @@ jontro/
     src/pdf/              merge, split, compress, protect, ...
     src/image/            compress, resize, convert, ...
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
+    src/output/           shared output rules: file names (suffix, unique, safe in a ZIP) and preferSmaller (D-037)
     src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool)
     fixtures/             real sample files for tests
     test/

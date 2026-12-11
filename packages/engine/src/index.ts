@@ -12,3 +12,5 @@ export {
   type RunResult,
   type ToolRunner,
 } from "./worker/runner";
+export { outputName, safeFileName, uniqueNames } from "./output/file-names";
+export { preferSmaller, type SizeChoice } from "./output/prefer-smaller";
