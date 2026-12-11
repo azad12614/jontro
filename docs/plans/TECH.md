@@ -88,6 +88,8 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | GitHub Actions (`.github/workflows/ci.yml`) | Runs the same gates and Playwright on every push and pull request |
 | `actions/checkout`, `oven-sh/setup-bun`, `actions/upload-artifact` | Get the code, install the pinned Bun, keep the test report on failure. Pinned to commit SHAs |
 | `wrangler` (`apps/site` dev dependency) | Deploys `dist/` to Cloudflare from CI. Its usage metrics are off (`WRANGLER_SEND_METRICS=false`) |
+| `fflate` (engine dependency, and `apps/site` dev dependency for tests) | Writes the ZIP of several outputs, wrapped by `zipFiles` in the engine. The site reads ZIPs with it in Playwright tests. MIT. 0.8.3, because 0.8.4 was under 7 days old when added |
+| `@jontro/engine` (`apps/site` dependency, `workspace:*`) | The engine package. The site imports the runner, the output rules and each tool's worker file from it |
 
 **Config files:**
 
@@ -128,7 +130,7 @@ jontro/
     src/pdf/              merge, split, compress, protect, ...
     src/image/            compress, resize, convert, ...
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
-    src/output/           shared output rules: file names (suffix, unique, safe in a ZIP) and preferSmaller (D-037)
+    src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037), zipFiles
     src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool)
     fixtures/             real sample files for tests
     test/
@@ -184,7 +186,7 @@ Versions read from npm on 10 December 2026 **[Fact]**. Pin exact versions at set
 | Remove metadata | Own segment walker: delete EXIF, XMP and IPTC segments from JPEG, PNG and WebP. Lossless, no re-encode | | About 150 lines with tests [Estimate]. D-020 |
 | OCR (v1.x) | Tesseract.js 7.0.0 | Apache-2.0 | Engine about 3.5 MB + 3 MB English data [Fact, N09] |
 | Remove background (v1.x, gated) | `@huggingface/transformers` 4.3.2 or `onnxruntime-web` 1.31.1, u2netp (4.6 MB) + SlimSAM (13.8 MB) | Apache-2.0, MIT | Quality test first |
-| ZIP output | `fflate` 0.8.4 | MIT | |
+| ZIP output | `fflate` 0.8.3 | MIT | 0.8.4 was under 7 days old in M1 (global rule 22) |
 | High-quality resize | `@jsquash/resize` 2.1.1 | Apache-2.0 | Lanczos and similar filters. Sharper than Canvas when downscaling a lot [Claim] |
 | Read EXIF (to show it before removing) | `exif-reader` 2.0.3 | MIT | Parses the EXIF bytes the segment walker finds. Used by `sharp`. `exifr` dropped (no release since 2021). D-020 |
 
@@ -212,7 +214,7 @@ Each one is a [Claim] until a spike or a test confirms it. Confirm it in the mil
 | Readers accept `%PDF-` within the first 1024 bytes | Open a fixture with 100 junk bytes first in PDF.js and poppler | M1 (magic bytes) |
 | Canvas fills transparent pixels with black when encoding JPEG | Encode a transparent PNG to JPEG in all 3 browsers | M1 (encoder helper) |
 | `createImageBitmap` applies EXIF orientation by default in all 3 browsers | Decode an orientation-6 JPEG and check the width and height | M1 |
-| `fflate` stores UTF-8 file names readable by Windows and macOS unzip | Zip a file named in Bangla, open it on both | M1 (ZIP download) |
+| `fflate` stores UTF-8 file names readable by Windows and macOS unzip | Zip a file named in Bangla, open it on both | M1 (ZIP download). **Partly confirmed:** fflate sets the UTF-8 flag (bit 11) for every non-ASCII name (its source, and an engine test), and a Bangla name round-trips in Playwright. Not yet opened in Windows or macOS unzip |
 
 ### Own WASM codecs (D-022, v1.x)
 

@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 import { formatFileSize } from "@/lib/file-size";
 import { runErrorMessage } from "@/lib/run-errors";
 
@@ -16,15 +14,32 @@ interface RunPanelProps {
   readonly canRun: boolean;
   readonly onRun: () => void;
   readonly onCancel: () => void;
-  /** Shown in the Done panel under the result, for example the download (step 3c-3). */
-  readonly doneDetail?: ReactNode;
+  /** The Done key, for example "Download PDF". */
+  readonly downloadLabel: string;
+  readonly onDownload: () => void;
+  /** The secondary Done button, for example "Compress another file". It goes back to ready. */
+  readonly againLabel: string;
+  readonly onAgain: () => void;
 }
+
+const keyButton =
+  "h-14 border-2 border-b-6 border-line border-b-key-edge bg-key px-6 font-display font-bold text-on-key uppercase hover:bg-key-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus active:border-b-2 disabled:border-line-soft disabled:bg-panel disabled:text-disabled";
 
 /**
  * The state panels and the amber key (DESIGN.md, "State panels" and "Key"). Working, Done and Error
- * share one frame size and slot. The key is the one amber control on the screen.
+ * share one frame size and slot. One amber key per screen state: Run, or Download when done.
  */
-export function RunPanel({ state, runLabel, canRun, onRun, onCancel, doneDetail }: RunPanelProps) {
+export function RunPanel({
+  state,
+  runLabel,
+  canRun,
+  onRun,
+  onCancel,
+  downloadLabel,
+  onDownload,
+  againLabel,
+  onAgain,
+}: RunPanelProps) {
   return (
     <div className="flex flex-col gap-4">
       {state.phase === "working" && (
@@ -51,7 +66,14 @@ export function RunPanel({ state, runLabel, canRun, onRun, onCancel, doneDetail 
           <p className="mt-2 text-muted">
             {state.outputs.length} {state.outputs.length === 1 ? "file" : "files"} ready.
           </p>
-          {doneDetail}
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button type="button" onClick={onDownload} className={`${keyButton} text-[1.1875rem]`}>
+              {downloadLabel}
+            </button>
+            <button type="button" onClick={onAgain} className={`${secondaryButton} h-14`}>
+              {againLabel}
+            </button>
+          </div>
         </section>
       )}
 
@@ -80,14 +102,16 @@ export function RunPanel({ state, runLabel, canRun, onRun, onCancel, doneDetail 
         </section>
       )}
 
-      <button
-        type="button"
-        disabled={!canRun || state.phase === "working"}
-        onClick={onRun}
-        className="h-14 border-2 border-b-6 border-line border-b-key-edge bg-key px-6 font-display text-[1.3125rem] font-bold text-on-key uppercase hover:bg-key-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus active:border-b-2 disabled:border-line-soft disabled:bg-panel disabled:text-disabled"
-      >
-        {runLabel}
-      </button>
+      {state.phase !== "done" && (
+        <button
+          type="button"
+          disabled={!canRun || state.phase === "working"}
+          onClick={onRun}
+          className={`${keyButton} text-[1.3125rem]`}
+        >
+          {runLabel}
+        </button>
+      )}
     </div>
   );
 }

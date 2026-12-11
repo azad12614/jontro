@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import { unzipSync } from "fflate";
 
 import { outputName, safeFileName, uniqueNames } from "../src/output/file-names";
 import { preferSmaller } from "../src/output/prefer-smaller";
+import { zipFiles } from "../src/output/zip";
 
 describe("outputName", () => {
   test("adds the suffix before the extension", () => {
@@ -76,5 +78,31 @@ describe("preferSmaller", () => {
       kept: "original",
       bytes: original,
     });
+  });
+});
+
+describe("zipFiles", () => {
+  const text = (value: string) => new TextEncoder().encode(value);
+
+  test("packs files under unique names that unzip back to the same bytes", () => {
+    const zip = zipFiles([
+      { name: "scan.jpg", bytes: text("one") },
+      { name: "scan.jpg", bytes: text("two") },
+      { name: "__proto__", bytes: text("three") },
+    ]);
+    const unpacked = unzipSync(zip);
+    // "__proto__" would crash fflate, so it is renamed.
+    expect(Object.keys(unpacked)).toEqual(["scan.jpg", "scan-2.jpg", "_proto_"]);
+    expect(new TextDecoder().decode(unpacked["scan-2.jpg"])).toBe("two");
+  });
+
+  test("marks a non-Latin name as UTF-8 (flag bit 11) and stores its UTF-8 bytes", () => {
+    const zip = zipFiles([{ name: "রসিদ.pdf", bytes: text("x") }]);
+    // Local file header: general purpose flags at offset 6, name length at 26, the name at 30.
+    const view = new DataView(zip.buffer, zip.byteOffset);
+    expect(view.getUint16(6, true) & 0x0800).toBe(0x0800);
+    const nameLength = view.getUint16(26, true);
+    expect(new TextDecoder().decode(zip.subarray(30, 30 + nameLength))).toBe("রসিদ.pdf");
+    expect(Object.keys(unzipSync(zip))).toEqual(["রসিদ.pdf"]);
   });
 });

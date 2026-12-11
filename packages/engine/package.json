@@ -13,5 +13,8 @@
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc"
+  },
+  "dependencies": {
+    "fflate": "0.8.3"
   }
 }
