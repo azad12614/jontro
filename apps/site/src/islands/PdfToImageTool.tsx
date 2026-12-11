@@ -130,7 +130,8 @@ export function PdfToImageTool() {
         )}
         <CopyLossNote message={shrunk === undefined ? undefined : shrunkMessage(shrunk, dpi)} />
         <RunPanel
-          state={state}
+          // The last output is the shrunk report, not a file to count or download.
+          state={state.phase === "done" ? { ...state, outputs: images } : state}
           runLabel="Make images"
           canRun={file !== undefined && info !== undefined && isValidPageRange(pages, pageCount)}
           onRun={() => {

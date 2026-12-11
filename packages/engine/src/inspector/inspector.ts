@@ -1,7 +1,7 @@
 import { PDFArray, PDFDict, PDFDocument, PDFName, type PDFPage } from "@cantoo/pdf-lib";
 
 import type { WorkerTool } from "../worker/serve-tool";
-import { pdfVersion, readEncryption, readHiddenData } from "./read-pdf";
+import { hiddenDataRows, kilobytes, pdfVersion, readEncryption } from "./read-pdf";
 
 /** One report section: a title and its rows of label and value, all plain text. */
 export interface ReportSection {
@@ -63,12 +63,6 @@ export function readFonts(pdf: PDFDocument): { name: string; embedded: boolean }
 const count = (n: number, one: string, many: string): string =>
   `${String(n)} ${n === 1 ? one : many}`;
 
-function kilobytes(bytes: number): string {
-  return bytes < 1024 * 1024
-    ? `${String(Math.max(1, Math.round(bytes / 1024)))} KB`
-    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-}
-
 /** The whole report. A protected PDF gets File and Security only: its content stays closed (D-066). */
 export async function inspectReport(
   bytes: Uint8Array,
@@ -109,7 +103,6 @@ export async function inspectReport(
     sizes.set(name, (sizes.get(name) ?? 0) + 1);
   }
   const fonts = readFonts(pdf);
-  const hidden = readHiddenData(pdf, bytes);
   return [
     file,
     {
@@ -126,17 +119,7 @@ export async function inspectReport(
     security,
     {
       title: "Hidden data",
-      rows: [
-        ...hidden.info.map(({ field, value }): [string, string] => [field, value]),
-        ["XMP metadata", hidden.xmpBytes === null ? "None" : kilobytes(hidden.xmpBytes)],
-        ["Document ID", hidden.documentId === null ? "None" : "Yes"],
-        ["Embedded files", String(hidden.embeddedFiles)],
-        [
-          "Comment authors",
-          hidden.annotationAuthors.length === 0 ? "None" : hidden.annotationAuthors.join(", "),
-        ],
-        ["Old saved versions", String(hidden.oldVersions)],
-      ],
+      rows: hiddenDataRows(pdf, bytes),
     },
   ];
 }

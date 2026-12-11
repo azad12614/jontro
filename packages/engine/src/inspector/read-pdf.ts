@@ -18,7 +18,7 @@ export interface Encryption {
   readonly limits: readonly string[];
 }
 
-export interface HiddenData {
+interface HiddenData {
   /** Info dictionary fields that are set, in a fixed order. */
   readonly info: readonly { readonly field: string; readonly value: string }[];
   /** The XMP metadata block's size in bytes, or null when there is none. */
@@ -139,7 +139,7 @@ function readInfo(pdf: PDFDocument): { field: string; value: string }[] {
 }
 
 /** Metadata and other hidden data of an open (unencrypted) PDF. */
-export function readHiddenData(pdf: PDFDocument, bytes: Uint8Array): HiddenData {
+function readHiddenData(pdf: PDFDocument, bytes: Uint8Array): HiddenData {
   const info = readInfo(pdf);
   const xmp = pdf.catalog.lookup(PDFName.of("Metadata"));
   const id = pdf.context.lookupMaybe(pdf.context.trailerInfo.ID, PDFArray)?.get(0);
@@ -180,4 +180,27 @@ function countNames(pdf: PDFDocument, node: PDFDict, depth = 0): number {
     const child = pdf.context.lookupMaybe(kid, PDFDict);
     return sum + (child === undefined ? 0 : countNames(pdf, child, depth + 1));
   }, Math.floor(own));
+}
+
+/** File sizes as people read them: whole KB, or MB with one decimal. */
+export function kilobytes(bytes: number): string {
+  return bytes < 1024 * 1024
+    ? `${String(Math.max(1, Math.round(bytes / 1024)))} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+/** The inspector's Hidden data rows, also shown by Remove metadata before and after its run. */
+export function hiddenDataRows(pdf: PDFDocument, bytes: Uint8Array): [string, string][] {
+  const hidden = readHiddenData(pdf, bytes);
+  return [
+    ...hidden.info.map(({ field, value }): [string, string] => [field, value]),
+    ["XMP metadata", hidden.xmpBytes === null ? "None" : kilobytes(hidden.xmpBytes)],
+    ["Document ID", hidden.documentId === null ? "None" : "Yes"],
+    ["Embedded files", String(hidden.embeddedFiles)],
+    [
+      "Comment authors",
+      hidden.annotationAuthors.length === 0 ? "None" : hidden.annotationAuthors.join(", "),
+    ],
+    ["Old saved versions", String(hidden.oldVersions)],
+  ];
 }

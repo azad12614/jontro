@@ -44,6 +44,8 @@ const COPY_LOSSES = ["form-fields", "bookmarks", "signature", "animation"] as co
 export interface FileInfo {
   readonly pageCount: number;
   readonly losses: readonly CopyLoss[];
+  /** Remove metadata only (D-083): the hidden data rows, label and value, as the inspector shows them. */
+  readonly hiddenData?: readonly (readonly [string, string])[];
 }
 
 /**
@@ -106,7 +108,19 @@ function parseFileInfo(value: unknown): Parsed<FileInfo> {
     if (loss === undefined) return { ok: false };
     losses.push(loss);
   }
-  return { ok: true, value: { pageCount, losses } };
+  if (!("hiddenData" in value) || value.hiddenData === undefined) {
+    return { ok: true, value: { pageCount, losses } };
+  }
+  if (!Array.isArray(value.hiddenData)) return { ok: false };
+  const hiddenData: [string, string][] = [];
+  for (const row of value.hiddenData) {
+    if (!Array.isArray(row) || row.length !== 2) return { ok: false };
+    const label: unknown = row[0];
+    const text: unknown = row[1];
+    if (typeof label !== "string" || typeof text !== "string") return { ok: false };
+    hiddenData.push([label, text]);
+  }
+  return { ok: true, value: { pageCount, losses, hiddenData } };
 }
 
 const REQUEST_TYPES = ["run", "inspect", "render"] as const;

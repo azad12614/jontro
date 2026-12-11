@@ -1,0 +1,20 @@
+---
+// Remove PDF metadata (PRD tool 12, M2 step 10b, D-083). Live on merge, with no noindex (D-060).
+import { RemoveMetadataTool } from "@/islands/RemoveMetadataTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Remove PDF metadata"
+  description="Remove the author, title, dates, XMP, comment authors, attached files and old saved versions from a PDF. Free, and it runs in your browser: your files are never uploaded."
+  lead="See the hidden data in a PDF, then remove it. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="PDF tools"
+  limits="one PDF at a time. A protected PDF is refused: unlock it first. The pages, comments and form stay; a digital signature breaks. Text and pictures on the pages are not touched, so a name printed on a page stays."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Read the hidden data it holds.",
+    "Press Remove metadata, check what is left, and download the PDF.",
+  ]}
+>
+  <RemoveMetadataTool client:load />
+</ToolLayout>
