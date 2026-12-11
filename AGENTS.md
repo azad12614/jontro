@@ -18,7 +18,7 @@ Status: the current milestone and its "done when" line are in `docs/plans/PLAN.m
 
 ## Layout
 
-- `apps/site/`: Astro pages, React islands, shadcn parts, styles and design tokens, Playwright tests (`e2e/`).
+- `apps/site/`: Astro pages, React islands, shadcn parts (only when a tool needs one, D-056), styles and design tokens, Playwright tests (`e2e/`).
 - `packages/codecs/` (from v1.x): own C/C++ codecs built to WASM with Emscripten in Docker (mozjpeg first). Built `.wasm` files are committed.
 - `packages/engine/`: plain TypeScript processing. One folder per tool. Fixtures and tests live here.
 - `scripts/`: the repo check scripts (em dash, licenses, JS size).

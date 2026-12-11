@@ -35,7 +35,7 @@ Next versions: [`docs/plans/ROADMAP.md`](docs/plans/ROADMAP.md) (v1.x more PDF a
 ## Repo layout (planned)
 
 ```
-apps/site/          Astro site, React islands, shadcn/ui parts
+apps/site/          Astro site, React islands, shadcn/ui parts (when a tool needs one)
 packages/codecs/    own C/C++ codecs built to WASM (mozjpeg, from v1.x)
 packages/engine/    plain TypeScript processing, Workers, fixtures, tests
 docs/plans/         PRD, technical design, build plan

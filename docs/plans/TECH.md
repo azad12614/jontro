@@ -23,7 +23,7 @@ Tags as in `PRD.md`: **[Fact]**, **[Claim]**, **[Estimate]**, **[Guess]**.
 
 **[Fact, spike]** JS on a page with one tiny React island: **about 69 KB gzipped** (React runtime 65.6 KB, Astro glue 3 KB, island 0.4 KB). The same page with Preact in compat mode: **about 12 KB gzipped**. See section 10 and D-017.
 
-### What each tool is for (as of M0 step 12)
+### What each tool is for (kept current)
 
 Versions are exact pins. The source of truth is each `package.json` and `bun.lock`.
 
@@ -77,6 +77,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `bun test` (built into Bun) | Unit tests (`*.test.ts`): the engine on real fixture files, and the check scripts |
 | `@playwright/test` | Browser tests in Chromium, Firefox and WebKit (native, D-042) |
 | Ghostscript (system program, not a dependency) | Made the `hello.pdf` fixture once. No code is copied |
+| `qpdf` 11.9.0 (system program from apt, not a dependency, M2) | Makes the encrypted PDF fixtures, so pdf-lib is not tested only against its own output (D-059) |
 
 **CI and hosting:**
 
@@ -120,7 +121,7 @@ jontro/
                           ToolLayout.astro: the shared tool page (M1 step 5)
     src/islands/          React islands: ThemeSwitch, one per tool (ReverseBytesTool is the test tool),
                           shell/ (shared tool parts: InputTray, RunPanel, useToolRunner)
-    src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), ui/ (shadcn parts, copied in)
+    src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), ui/ (shadcn parts, copied in only when a tool needs one, D-056; none yet)
     src/lib/              small shared helpers: tools.ts (the tool registry, M1 step 2), search.ts (header search), network-log.ts (log rows and summary text), download.ts, zip.ts
                           (loads the ZIP code on idle), limits.ts (the large file warning placeholder)
     src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour), network-log.ts (fills the log live),
@@ -180,7 +181,7 @@ Versions read from npm on 10 December 2026 **[Fact]**. Pin exact versions at set
 | Merge, split, organize, image to PDF, watermark, page numbers and stamps, remove metadata, crop/resize/margins, inspector | `@cantoo/pdf-lib` 2.11.1 | MIT | A maintained pdf-lib fork. One PDF library for everything. |
 | Protect, unlock | `@cantoo/pdf-lib` 2.11.1 | MIT | `encrypt()`, AES-256. See the unlock gotcha below. |
 | Compress PDF | `@cantoo/pdf-lib` + Canvas JPEG encoder (v1.0), own mozjpeg (v1.x) | MIT, BSD-style | Re-encode `DCTDecode` images |
-| PDF to image, thumbnails, PDF to text | PDF.js (`pdfjs-dist` 6.5.438) | Apache-2.0 | `getTextContent` for text [Fact, spike] |
+| PDF to image, thumbnails, PDF to text | PDF.js (`pdfjs-dist` 6.5.438) | Apache-2.0 | `getTextContent` for text [Fact, spike]. WebP output waits for the M3 fallback (D-058) |
 | Image compress (JPEG) | Canvas `convertToBlob` with quality (v1.0). **Own mozjpeg build** (v1.x, D-022) | Browser, BSD-style | Quality changes size as expected in Chromium and Firefox [Fact, browser test] |
 | AVIF encode and decode (v1.x) | `@jsquash/avif` 2.1.1 | Apache-2.0 | Canvas returned PNG when asked for AVIF in Chromium and Firefox [Fact, browser test] |
 | HEIC input (v1.x) | `libheif-js` 1.23.7, a separate unmodified WASM file | **LGPL-3.0** [Fact] | D-023. Never bundled into our code. Notice on the credits page. The only license exception. |
@@ -212,6 +213,8 @@ Each one is a [Claim] until a spike or a test confirms it. Confirm it in the mil
 
 | Claim | Check | Milestone |
 |---|---|---|
+| PDF.js renders a page and reads its text inside our own Worker, with `OffscreenCanvas`, in all 3 browsers | Render `hello.pdf` page 1 and read its text from the engine Worker in Playwright | M2 step 1 (stop rule) |
+| PDF.js loads WASM decoders (JPX, JBIG2), so the CSP needs `'wasm-unsafe-eval'` | Render a JPX page under the CSP in all 3 browsers | M2 step 1 |
 | pdf-lib `embedJpg` ignores EXIF orientation, so image to PDF needs its own rotation | Embed an orientation-6 JPEG, render with PDF.js | M2 |
 | Many bank PDFs carry an owner password, which pdf-lib refuses; `@cantoo/pdf-lib` can decrypt them with an empty user password | A restricted fixture through merge, then reopen in poppler | M2 |
 | `copyPages` drops form fields, bookmarks and links | Merge a form PDF and a bookmarked PDF, inspect the output | M2 |
@@ -283,7 +286,7 @@ Every library sits behind the engine's own functions (global rule 25), so a swap
 
 The CSP comes from **two places**, and the browser enforces both:
 
-1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, **[Fact, Astro 7.4.14, M0 step 3]**). Add `'wasm-unsafe-eval'` and the analytics script host through Astro's CSP config. **Also set `default-src 'self'` in this meta policy** (D-033). Without any `default-src`, the directives nobody names (`font-src`, `media-src`, `frame-src`, `manifest-src`) allow every host, so an audio, iframe or font load could carry data out. In the meta policy it is safe: that policy has its own `script-src` with Astro's hashes. **[Fact, M0 spike 10 December 2026]** Astro 7.4.14, Chromium and Firefox: the island hydrates, and fetch, image, audio, iframe and font loads to another origin are all blocked (`apps/site/e2e/csp.e2e.ts`). A control run with the CSP bypassed reaches the other origin, so the probes are real. WebKit passed the same test in M0 step 7 (D-042).
+1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, **[Fact, Astro 7.4.14, M0 step 3]**). Add the analytics script host (done, M0 step 12) and, once a tool loads WASM, `'wasm-unsafe-eval'` (not added yet: first needed by PDF.js in M2 or `@jsquash` in M3) through Astro's CSP config. **Also set `default-src 'self'` in this meta policy** (D-033). Without any `default-src`, the directives nobody names (`font-src`, `media-src`, `frame-src`, `manifest-src`) allow every host, so an audio, iframe or font load could carry data out. In the meta policy it is safe: that policy has its own `script-src` with Astro's hashes. **[Fact, M0 spike 10 December 2026]** Astro 7.4.14, Chromium and Firefox: the island hydrates, and fetch, image, audio, iframe and font loads to another origin are all blocked (`apps/site/e2e/csp.e2e.ts`). A control run with the CSP bypassed reaches the other origin, so the probes are real. WebKit passed the same test in M0 step 7 (D-042).
 2. **Cloudflare `_headers` sends the rest.** A meta tag cannot set `frame-ancestors`, and the header has no access to Astro's hashes.
 
 ```

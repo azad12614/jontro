@@ -126,7 +126,7 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 
 | Risk | Status |
 |---|---|
-| JS budget (100 KB gzipped) is tight | **[Fact, spike]** React alone is about 69 KB. **[Estimate]** One Radix Dialog or Popover adds about 10 to 15 KB. Measured at the end of M1, before the tools are built (D-032). |
+| JS budget (100 KB gzipped) is tight | **[Fact, spike]** React alone is about 69 KB. **[Estimate]** One Radix Dialog or Popover adds about 10 to 15 KB. Measured at the end of M1, before the tools are built (D-032). **[Fact, M1]** The test tool page is 80.9 KB, the home page 75.5 KB, with no Radix part yet (D-056). |
 | The hour estimate is optimistic | **[Estimate]** About 190 to 220 h, not 140 to 150 h. No dates are set, so this moves the finish, not the scope. |
 | Compress PDF only helps scanned (JPEG) PDFs | **[Fact, spike]** 94% cut on a synthetic scan. Screenshot-type and text-only PDFs are not handled yet. |
 | WebKit (Safari) gaps | WebKit runs locally and in CI from M0 (D-042). Known Safari gaps: WebP encoding, `ctx.filter`, a lower canvas size limit [Claim]. |
