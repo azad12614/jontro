@@ -17,7 +17,7 @@ function testPauseMs(): number {
 /** The M1 dummy tool (PLAN.md, M1 "done when"). It exists only in the test build (D-048). */
 export function ReverseBytesTool() {
   const [files, setFiles] = useState<readonly TrayFile[]>([]);
-  const { state, run, cancel, reset } = useToolRunner(() => new ReverseBytesWorker());
+  const { state, run, reset } = useToolRunner(() => new ReverseBytesWorker());
 
   return (
     // DESIGN.md: the tool frame splits into a work area and a control column, which wrap below 900px.
@@ -51,7 +51,7 @@ export function ReverseBytesTool() {
               files.map(({ file }) => file),
             );
           }}
-          onCancel={cancel}
+          onCancel={reset}
           downloadLabel="Download"
           onDownload={() => {
             if (state.phase !== "done") return;

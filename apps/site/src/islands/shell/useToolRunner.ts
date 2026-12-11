@@ -39,31 +39,38 @@ export function useToolRunner(createWorker: () => Worker) {
     };
   }, [runner]);
 
+  /** Bumped by every run and reset. A run that sees it change was stopped, and stays quiet. */
+  const generation = useRef(0);
+
   const run = useCallback(
     async (tool: string, options: unknown, files: readonly File[]): Promise<void> => {
+      const mine = ++generation.current;
+      const isCurrent = (): boolean => generation.current === mine;
       setState({ phase: "working", fraction: 0 });
       const inputs = await Promise.all(
         files.map(async (file) => new Uint8Array(await file.arrayBuffer())),
       );
+      // A reset during the read happened before the job existed, so there was nothing to cancel.
+      if (!isCurrent()) return;
       const result = await runner.run(tool, options, inputs, (fraction) => {
-        setState({ phase: "working", fraction });
+        if (isCurrent()) setState({ phase: "working", fraction });
       });
-      if (result.ok) setState({ phase: "done", outputs: result.outputs });
-      else if (result.error.kind === "cancelled") setState({ phase: "ready" });
-      else setState({ phase: "error", error: result.error });
+      if (!isCurrent()) return;
+      setState(
+        result.ok
+          ? { phase: "done", outputs: result.outputs }
+          : { phase: "error", error: result.error },
+      );
     },
     [runner],
   );
 
-  const cancel = useCallback(() => {
-    runner.cancel();
-  }, [runner]);
-
-  /** Back to ready. A running job is stopped, so its result never shows for other files. */
+  /** Cancel, a new file or "again": back to ready. A running job stops, and its result never shows. */
   const reset = useCallback(() => {
+    generation.current++;
     runner.cancel();
     setState({ phase: "ready" });
   }, [runner]);
 
-  return { state, run, cancel, reset };
+  return { state, run, reset };
 }

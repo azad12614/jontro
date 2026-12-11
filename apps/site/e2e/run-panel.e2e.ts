@@ -73,6 +73,14 @@ test("a typed error from the Worker shows the Error panel with a plain message",
 });
 
 test("adding a file while a job runs stops that job, and the next run works", async ({ page }) => {
+  // A slow file read, so the second file arrives while the first run still reads its files,
+  // before its job exists. CI hit that gap by chance.
+  await page.addInitScript(() => {
+    File.prototype.arrayBuffer = async function (this: File) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return new Response(this).arrayBuffer();
+    };
+  });
   await open(page, "/test/reverse-bytes/?pause=2000");
   await addFile(page);
   const key = page.getByRole("button", { name: "Reverse bytes" });
