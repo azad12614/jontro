@@ -5,7 +5,24 @@
  * search terms (`docs/research/launch-tools.md`, "Slug check").
  */
 
-type ToolCategory = "pdf" | "image";
+export type ToolCategory = "pdf" | "image";
+
+/** Live categories, in roadmap order. */
+export const CATEGORIES: readonly { readonly id: ToolCategory; readonly label: string }[] = [
+  { id: "pdf", label: "PDF tools" },
+  { id: "image", label: "Image tools" },
+];
+
+/** Categories not built yet (ROADMAP.md). Shown as "Coming in vN" in the menu. */
+export const UPCOMING_CATEGORIES = [
+  { id: "dev", label: "Developer tools", version: "v2" },
+  { id: "math", label: "Math and utilities", version: "v3" },
+  { id: "office", label: "Office conversion", version: "v4" },
+] as const;
+
+export function toolPath(slug: string): string {
+  return `/tools/${slug}/`;
+}
 
 export interface Tool {
   /** The page lives at `/tools/<slug>/`. Lowercase words joined by hyphens. */

@@ -68,3 +68,8 @@ body {
   background-color: var(--ground);
   color: var(--ink);
 }
+
+/* The header search draws its own field (DESIGN.md). Hide the browser's clear button. */
+#tool-search::-webkit-search-cancel-button {
+  appearance: none;
+}

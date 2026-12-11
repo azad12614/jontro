@@ -35,7 +35,7 @@ Local work first. The GitHub and Cloudflare setup waits until step 10, because o
 
 ## M1. Tool shell (about 25 h)
 
-**Progress:** step 1 done (11 December 2026): the Worker protocol and runner, and the reverse-bytes dummy tool, tested in Bun with a real Worker. Step 2 done: the tool registry, with tests.
+**Progress:** step 1 done (11 December 2026): the Worker protocol and runner, and the reverse-bytes dummy tool, tested in Bun with a real Worker. Step 2 done: the tool registry, with tests. Step 3a done: the header menu and full search, no React. The home page JS is 84.2 KB of 100 KB.
 
 1. Worker runner and message protocol (run, progress, done, error). Cancel terminates the Worker.
 2. Tool registry: one list of the 27 tools (slug, name, category, one-line description) in `apps/site/src/lib/tools.ts`. The menu, search, home page, category pages and sitemap all read from it.

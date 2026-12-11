@@ -1,7 +1,7 @@
 ---
 // The page frame from DESIGN.md: the black rail header, the face, and the rail footer.
 import CloudflareAnalytics from "@/components/CloudflareAnalytics.astro";
-import { ThemeSwitch } from "@/islands/ThemeSwitch";
+import SiteHeader from "@/components/SiteHeader.astro";
 import "@/styles/global.css";
 
 interface Props {
@@ -32,35 +32,7 @@ const { title, description, noindex = false } = Astro.props;
     <CloudflareAnalytics />
   </head>
   <body class="flex min-h-screen flex-col font-body">
-    <header class="border-b border-log-line bg-header-bg text-header-fg">
-      <div class="mx-auto flex min-h-16 max-w-[1240px] items-center gap-6 px-6">
-        <a
-          href="/"
-          class="flex items-center gap-2.5 text-header-fg no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus-on-dark"
-        >
-          <svg
-            aria-hidden="true"
-            width="28"
-            height="28"
-            viewBox="0 0 30 30"
-            fill="none"
-            class="stroke-key"
-            stroke-width="2.2"
-          >
-            <circle cx="15" cy="15" r="11"></circle>
-            <circle cx="15" cy="15" r="4"></circle>
-            <path d="M15 1v5M15 24v5M1 15h5M24 15h5"></path>
-          </svg>
-          <b class="font-display text-[1.5625rem] font-bold tracking-[0.12em] uppercase">Jontro</b>
-          <span lang="bn" class="font-bangla text-xl font-semibold text-key">
-            যন্ত্র
-          </span>
-        </a>
-        <div class="ml-auto">
-          <ThemeSwitch client:load />
-        </div>
-      </div>
-    </header>
+    <SiteHeader />
     <main class="mx-auto w-full max-w-[1240px] flex-1 px-6 py-12">
       <slot />
     </main>

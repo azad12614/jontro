@@ -113,10 +113,11 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 jontro/
   apps/site/              Astro + React islands + shadcn/ui
     src/pages/            index.astro (home), 404.astro, tools/ (one page per tool, static HTML)
-    src/layouts/          BaseLayout.astro: the rail header, the footer, the theme script
-    src/components/       CloudflareAnalytics.astro (the beacon), ui/ (shadcn parts, copied in)
+    src/layouts/          BaseLayout.astro: the page frame (SiteHeader, the footer, the theme script)
     src/islands/          React islands: ThemeSwitch now, one per tool later, plus shared shells
-    src/lib/              small shared helpers (cn), tools.ts (the tool registry, M1 step 2)
+    src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), ui/ (shadcn parts, copied in)
+    src/lib/              small shared helpers (cn), tools.ts (the tool registry, M1 step 2), search.ts (header search)
+    src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour)
     src/styles/           global.css (Tailwind theme), tokens.css (copy of the design tokens)
     public/_headers       CSP and other headers for Cloudflare
     e2e/                  Playwright tests
