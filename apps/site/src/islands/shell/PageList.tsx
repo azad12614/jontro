@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { IconButton } from "@/islands/shell/IconButton";
+
 /** Page width at 100% zoom, in CSS pixels (D-070). */
 const BASE_WIDTH = 440;
 const ZOOM_STEPS = [0.5, 0.75, 1, 1.5] as const;
@@ -135,7 +137,7 @@ export function PageList({
           Pages · {pageCount}
         </span>
         <span className="flex items-center gap-1" role="group" aria-label="Zoom">
-          <ZoomButton
+          <IconButton
             label="Zoom out"
             path="M3 8h10"
             disabled={zoom === 0}
@@ -146,7 +148,7 @@ export function PageList({
           <output className="min-w-[5ch] text-center font-data text-sm font-semibold">
             {Math.round((ZOOM_STEPS[zoom] ?? 1) * 100)}%
           </output>
-          <ZoomButton
+          <IconButton
             label="Zoom in"
             path="M3 8h10M8 3v10"
             disabled={zoom === ZOOM_STEPS.length - 1}
@@ -194,40 +196,5 @@ export function PageList({
         </ol>
       </div>
     </section>
-  );
-}
-
-function ZoomButton({
-  label,
-  path,
-  disabled,
-  onClick,
-}: {
-  readonly label: string;
-  readonly path: string;
-  readonly disabled: boolean;
-  readonly onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="grid size-11 place-items-center border border-line bg-sunk text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:text-disabled"
-    >
-      <svg
-        aria-hidden="true"
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      >
-        <path d={path} />
-      </svg>
-    </button>
   );
 }

@@ -1,7 +1,7 @@
 import { parsePageRanges } from "@jontro/engine";
 import { expect, test } from "bun:test";
 
-import { copyLossMessage, pageRangeMessage } from "./pdf-text";
+import { copyLossMessage, filesLossMessage, pageRangeMessage, pdfFileName } from "./pdf-text";
 
 function messageFor(text: string, pageCount: number): string | undefined {
   const result = parsePageRanges(text, pageCount);
@@ -24,4 +24,24 @@ test("the warning lists what a copy loses, and is absent when nothing is", () =>
   expect(copyLossMessage(["form-fields", "bookmarks", "signature"])).toBe(
     "The new file will not keep its form fields, its bookmarks and its digital signature.",
   );
+});
+
+test("the merge warning names each file that loses something, and only those", () => {
+  expect(
+    filesLossMessage([
+      { name: "lease.pdf", losses: ["form-fields"] },
+      { name: "plain.pdf", losses: [] },
+      { name: "report.pdf", losses: ["bookmarks", "signature"] },
+    ]),
+  ).toBe(
+    "lease.pdf will lose its form fields. report.pdf will lose its bookmarks and its digital signature.",
+  );
+  expect(filesLossMessage([{ name: "plain.pdf", losses: [] }])).toBeUndefined();
+});
+
+test("the output name gets .pdf, falls back when empty, and has no folders", () => {
+  expect(pdfFileName("  lease  ", "merged.pdf")).toBe("lease.pdf");
+  expect(pdfFileName("Report.PDF", "merged.pdf")).toBe("Report.PDF");
+  expect(pdfFileName("   ", "merged.pdf")).toBe("merged.pdf");
+  expect(pdfFileName("a/b\\c", "merged.pdf")).toBe("a-b-c.pdf");
 });

@@ -1,0 +1,20 @@
+---
+// Merge PDF (PRD tool 1, M2 step 6). Live on merge, with no noindex (D-060).
+import { MergeTool } from "@/islands/MergeTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Merge PDF"
+  description="Put several PDFs into one, in the order you set. Free, and it runs in your browser: your files are never uploaded."
+  lead="Put several PDFs into one, in the order you set. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="PDF tools"
+  limits="protected PDFs must be unlocked first. Form fields, bookmarks and digital signatures are not kept, and the tool says so before the merge. Very large files depend on your device's memory."
+  howTo={[
+    "Add two or more PDFs with the button, a drop or a paste.",
+    "Put them in order with the up and down buttons.",
+    "Press Merge, then download the new PDF.",
+  ]}
+>
+  <MergeTool client:load />
+</ToolLayout>

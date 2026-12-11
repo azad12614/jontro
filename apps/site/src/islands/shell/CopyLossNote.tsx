@@ -1,10 +1,5 @@
-import type { CopyLoss } from "@jontro/engine";
-
-import { copyLossMessage } from "@/lib/pdf-text";
-
-/** The "will be lost" warning (D-037), shown before the run. Nothing renders when nothing is lost. */
-export function CopyLossNote({ losses }: { readonly losses: readonly CopyLoss[] }) {
-  const message = copyLossMessage(losses);
+/** The "will be lost" warning (D-037), shown before the run. Give it `copyLossMessage` or `filesLossMessage`; nothing renders when nothing is lost. */
+export function CopyLossNote({ message }: { readonly message: string | undefined }) {
   if (message === undefined) return null;
   return (
     <p

@@ -7,7 +7,8 @@ export type RunState =
   | { readonly phase: "ready" }
   | { readonly phase: "working"; readonly fraction: number }
   | { readonly phase: "done"; readonly outputs: readonly Uint8Array<ArrayBuffer>[] }
-  | { readonly phase: "error"; readonly error: RunError };
+  /** `fileName` names the file an inspect refused, when there is one. */
+  | { readonly phase: "error"; readonly error: RunError; readonly fileName?: string };
 
 /**
  * Drives one tool's Worker from a React island. The Worker and the ZIP code load when the page is
@@ -82,7 +83,7 @@ export function useToolRunner(createWorker: () => Worker) {
       const result = await runner.inspect(tool, input);
       if (!isCurrent()) return undefined;
       if (result.ok) return result.info;
-      setState({ phase: "error", error: result.error });
+      setState({ phase: "error", error: result.error, fileName: file.name });
       return undefined;
     },
     [runner],
@@ -117,5 +118,13 @@ export function useToolRunner(createWorker: () => Worker) {
     setState({ phase: "ready" });
   }, [runner]);
 
-  return { state, run, inspect, render, reset };
+  /**
+   * The input changed while nothing runs: clear an old result or error. Unlike `reset`, it leaves
+   * inspects that are still checking added files alone.
+   */
+  const dismiss = useCallback(() => {
+    setState((before) => (before.phase === "working" ? before : { phase: "ready" }));
+  }, []);
+
+  return { state, run, inspect, render, reset, dismiss };
 }

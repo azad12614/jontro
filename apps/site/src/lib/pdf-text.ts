@@ -22,11 +22,35 @@ const LOSS_NAMES: Record<CopyLoss, string> = {
   signature: "its digital signature",
 };
 
-/** The "will be lost" warning (D-037), or undefined when nothing is lost. */
-export function copyLossMessage(losses: readonly CopyLoss[]): string | undefined {
+/** "a", "a and b", "a, b and c"; undefined for none. */
+function lossList(losses: readonly CopyLoss[]): string | undefined {
   const names = losses.map((loss) => LOSS_NAMES[loss]);
   const last = names.pop();
   if (last === undefined) return undefined;
-  const list = names.length === 0 ? last : `${names.join(", ")} and ${last}`;
-  return `The new file will not keep ${list}.`;
+  return names.length === 0 ? last : `${names.join(", ")} and ${last}`;
+}
+
+/** The "will be lost" warning (D-037) for one file, or undefined when nothing is lost. */
+export function copyLossMessage(losses: readonly CopyLoss[]): string | undefined {
+  const list = lossList(losses);
+  return list === undefined ? undefined : `The new file will not keep ${list}.`;
+}
+
+/** The warning for several files (merge): one sentence per file that loses something. */
+export function filesLossMessage(
+  files: readonly { readonly name: string; readonly losses: readonly CopyLoss[] }[],
+): string | undefined {
+  const sentences = files.flatMap(({ name, losses }) => {
+    const list = lossList(losses);
+    return list === undefined ? [] : [`${name} will lose ${list}.`];
+  });
+  return sentences.length === 0 ? undefined : sentences.join(" ");
+}
+
+/** The download name from the output name field: trimmed, the fallback when empty, ".pdf" added. */
+export function pdfFileName(typed: string, fallback: string): string {
+  // Slashes and backslashes would read as folders on some systems.
+  const name = typed.trim().replace(/[/\\]/g, "-");
+  if (name === "") return fallback;
+  return /\.pdf$/i.test(name) ? name : `${name}.pdf`;
 }

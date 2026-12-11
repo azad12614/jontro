@@ -98,7 +98,12 @@ export function RunPanel({
             </svg>
             Error
           </h2>
-          <p className="mt-3">{runErrorMessage(state.error)}</p>
+          <p className="mt-3">
+            {state.fileName !== undefined && (
+              <strong className="font-semibold break-all">{state.fileName}: </strong>
+            )}
+            {runErrorMessage(state.error)}
+          </p>
         </section>
       )}
 

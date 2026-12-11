@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { IconButton } from "@/islands/shell/IconButton";
 import { formatFileSize } from "@/lib/file-size";
 import { LARGE_FILE_WARNING_BYTES } from "@/lib/limits";
 import { FILE_ADDED_EVENT } from "@/lib/network-log";
@@ -85,6 +86,10 @@ interface InputTrayProps {
   readonly multiple?: boolean;
   /** Files bigger than this get a warning. Defaults to the shared placeholder limit. */
   readonly warnAboveBytes?: number;
+  /** Order matters (merge): rows get order numbers and move up and down buttons. */
+  readonly onMove?: (id: number, by: -1 | 1) => void;
+  /** Extra facts shown before the size, for example "12 pages". */
+  readonly describe?: (id: number) => string | undefined;
 }
 
 /** The input tray from the merge mockup: a 3px frame, a label row, the file rows, and Add. */
@@ -96,6 +101,8 @@ export function InputTray({
   accept,
   multiple = true,
   warnAboveBytes = LARGE_FILE_WARNING_BYTES,
+  onMove,
+  describe,
 }: InputTrayProps) {
   const pickerId = useId();
   const { dragging, take } = useFileIntake(onAdd);
@@ -110,17 +117,24 @@ export function InputTray({
       </div>
       {files.length > 0 && (
         <ul>
-          {files.map(({ id, file }) => (
+          {files.map(({ id, file }, index) => (
             <li
               key={id}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 border-b border-line-soft px-4 py-3"
+              className={`grid items-center gap-3.5 border-b border-line-soft px-4 py-3 ${onMove === undefined ? "grid-cols-[minmax(0,1fr)_auto]" : "grid-cols-[56px_minmax(0,1fr)_auto]"}`}
             >
+              {onMove !== undefined && (
+                <span className="font-display text-[2.75rem] leading-none font-bold text-pdf">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              )}
               <span className="min-w-0">
                 <strong className="block truncate text-[1.0625rem] font-semibold">
                   {file.name}
                 </strong>
                 <span className="font-data text-[0.8125rem] text-muted">
-                  {formatFileSize(file.size)}
+                  {[describe?.(id), formatFileSize(file.size)]
+                    .filter((part) => part !== undefined)
+                    .join(" · ")}
                 </span>
                 {file.size > warnAboveBytes && (
                   <span className="mt-1 block text-sm font-semibold">
@@ -128,27 +142,36 @@ export function InputTray({
                   </span>
                 )}
               </span>
-              <button
-                type="button"
-                aria-label={`Remove ${file.name}`}
-                onClick={() => {
-                  onRemove(id);
-                }}
-                className="grid size-11 place-items-center border border-line bg-sunk text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
-                <svg
-                  aria-hidden="true"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                >
-                  <path d="M4 4l8 8M12 4l-8 8" />
-                </svg>
-              </button>
+              <span className="flex gap-1">
+                {onMove !== undefined && (
+                  <>
+                    <IconButton
+                      label={`Move ${file.name} up`}
+                      path="M3 10l5-5 5 5"
+                      disabled={index === 0}
+                      onClick={() => {
+                        onMove(id, -1);
+                      }}
+                    />
+                    <IconButton
+                      label={`Move ${file.name} down`}
+                      path="M3 6l5 5 5-5"
+                      disabled={index === files.length - 1}
+                      onClick={() => {
+                        onMove(id, 1);
+                      }}
+                    />
+                  </>
+                )}
+                <IconButton
+                  label={`Remove ${file.name}`}
+                  path="M4 4l8 8M12 4l-8 8"
+                  disabled={false}
+                  onClick={() => {
+                    onRemove(id);
+                  }}
+                />
+              </span>
             </li>
           ))}
         </ul>
