@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-
 // DESIGN.md Navigation: the theme follows the system by default. The switch overrides it and
 // remembers the choice on this device only (localStorage, never sent anywhere).
 type ThemeChoice = "system" | "light" | "dark";
@@ -73,9 +71,10 @@ export function ThemeSwitch() {
   }, []);
 
   return (
-    <Button
+    // The rail header button (DESIGN.md Navigation). Amber focus ring on the dark rail.
+    <button
       type="button"
-      variant="rail"
+      className="inline-flex h-11 min-w-11 items-center justify-center border border-header-edge bg-transparent px-2.5 text-header-fg transition-colors hover:bg-header-edge-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus-on-dark"
       aria-label={`Theme: ${DESCRIPTION[choice]}. Switch theme`}
       data-theme-choice={choice}
       onClick={() => {
@@ -85,6 +84,6 @@ export function ThemeSwitch() {
       }}
     >
       <ThemeIcon choice={choice} />
-    </Button>
+    </button>
   );
 }

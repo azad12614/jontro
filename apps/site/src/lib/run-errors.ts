@@ -14,8 +14,8 @@ const MESSAGES: Record<RunError["kind"], string> = {
   "malformed-message": `Something went wrong inside the tool. ${RELOAD}`,
   "unknown-tool": `Something went wrong inside the tool. ${RELOAD}`,
   internal: `Something went wrong inside the tool. ${RELOAD}`,
-  "worker-crashed":
-    "The tool stopped. This often happens when a file is too large for the memory of this device. Try a smaller file.",
+  // Also when the Worker cannot load at all, so the message does not only blame the file.
+  "worker-crashed": "The tool stopped. Reload the page. If it happens again, try a smaller file.",
   busy: "A job is already running. Wait for it to finish, or cancel it.",
   cancelled: "The job was cancelled.",
 };
