@@ -1,0 +1,20 @@
+---
+// Watermark (PRD tool 6, M2 step 9b, D-080). Live on merge, with no noindex (D-060).
+import { WatermarkTool } from "@/islands/WatermarkTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Watermark PDF"
+  description="Add a text or image watermark to PDF pages, with opacity, angle and position. Free, and it runs in your browser: your files are never uploaded."
+  lead="Add a text or image watermark to the pages of a PDF. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="PDF tools"
+  limits="one PDF at a time. Protected PDFs must be unlocked first. Text is Latin only for now: letters such as Bangla cannot be written yet. The image is a PNG or JPG. A watermark is added on top of the page, so it can be removed with a PDF editor. A digital signature does not survive."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Type the text or choose an image, then set its look and place.",
+    "Press Add watermark, then download the PDF.",
+  ]}
+>
+  <WatermarkTool client:load />
+</ToolLayout>

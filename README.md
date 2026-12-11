@@ -4,7 +4,7 @@
 
 Free PDF and image tools that run inside your browser. Your file never leaves your device: no sign-up, no upload, no server.
 
-> Status: **milestones M0 (foundation) and M1 (tool shell) done, M2 (PDF set) in progress.** CI deploys `main` to https://jontro.azad-jishan2003.workers.dev, which shows an "under construction" home page for now. Merge PDF, Split PDF, Organize pages, PDF to text, PDF to image, Image to PDF, Unlock PDF, Protect PDF and Crop PDF are live under `/tools/`. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
+> Status: **milestones M0 (foundation) and M1 (tool shell) done, M2 (PDF set) in progress.** CI deploys `main` to https://jontro.azad-jishan2003.workers.dev, which shows an "under construction" home page for now. Merge PDF, Split PDF, Organize pages, PDF to text, PDF to image, Image to PDF, Unlock PDF, Protect PDF, Crop PDF and Watermark PDF are live under `/tools/`. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
 
 ## Why Jontro
 

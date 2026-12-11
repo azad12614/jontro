@@ -16,6 +16,7 @@ export type EngineError =
   | { readonly kind: "broken-pdf" }
   | { readonly kind: "broken-image" }
   | { readonly kind: "not-protected" }
+  | { readonly kind: "non-latin-text" }
   | { readonly kind: "internal" };
 
 const ENGINE_ERROR_KINDS = [
@@ -30,6 +31,7 @@ const ENGINE_ERROR_KINDS = [
   "broken-pdf",
   "broken-image",
   "not-protected",
+  "non-latin-text",
   "internal",
 ] as const;
 

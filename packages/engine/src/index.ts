@@ -11,6 +11,7 @@ export {
   isPdfjsHandshake,
 } from "./worker/protocol";
 export { parsePageRanges, type PageRangeResult } from "./pdf/page-ranges";
+export { firstNonLatin } from "./pdf/win-ansi";
 export {
   createToolRunner,
   fromWorker,
