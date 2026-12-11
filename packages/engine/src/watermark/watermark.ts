@@ -1,9 +1,10 @@
-import { degrees, type PDFPage, rgb, StandardFonts } from "@cantoo/pdf-lib";
+import { type PDFPage, rgb, StandardFonts } from "@cantoo/pdf-lib";
 
 import { detectFileType } from "../file-type";
 import { ownBytes } from "../pdf/copy-pages";
 import { copyLosses, openPdf } from "../pdf/open";
 import { parsePageRanges } from "../pdf/page-ranges";
+import { place, shownSize } from "../pdf/place";
 import { createThumbnailRenderer } from "../pdf/pdfjs";
 import { firstNonLatin } from "../pdf/win-ansi";
 import type { WorkerTool } from "../worker/serve-tool";
@@ -19,8 +20,6 @@ const SCALES = [0.25, 0.5, 0.75] as const;
 /** Grid places: 0 to 8, left to right, top to bottom; 4 is the centre. */
 const PLACES = [0, 1, 2, 3, 4, 5, 6, 7, 8] as const;
 const MAX_TEXT = 100;
-/** The mark keeps half an inch from the page edge and fits inside the rest. */
-const EDGE = 36;
 
 interface Common {
   readonly pages: string;
@@ -123,57 +122,6 @@ export const watermarkTool: WorkerTool = {
 };
 
 const invalidOptions = { ok: false, error: { kind: "invalid-options" } } as const;
-
-/** The page size as shown, its /Rotate applied. */
-function shownSize(page: PDFPage): { readonly width: number; readonly height: number } {
-  const { width, height } = page.getCropBox();
-  return page.getRotation().angle % 180 === 0
-    ? { width, height }
-    : { width: height, height: width };
-}
-
-/**
- * Where to draw a mark of `width` x `height` (before turning) so that, on the page as shown, it is
- * turned by `angle`, sits at its grid place and fits inside the edge. `fit` (at most 1) shrinks it.
- * The origin and the turn are given in the page's own (stored) space.
- */
-export function place(
-  page: PDFPage,
-  width: number,
-  height: number,
-  { angle, place: spot }: Pick<Common, "angle" | "place">,
-): { x: number; y: number; rotate: ReturnType<typeof degrees>; fit: number } {
-  const shown = shownSize(page);
-  const radians = (angle * Math.PI) / 180;
-  const [cos, sin] = [Math.cos(radians), Math.sin(radians)];
-  const boundsWidth = width * cos + height * sin;
-  const boundsHeight = width * sin + height * cos;
-  const fit = Math.min(
-    1,
-    (shown.width - 2 * EDGE) / boundsWidth,
-    (shown.height - 2 * EDGE) / boundsHeight,
-  );
-  const [halfWidth, halfHeight] = [(boundsWidth * fit) / 2, (boundsHeight * fit) / 2];
-  const column = spot % 3;
-  const row = Math.floor(spot / 3);
-  const centreX = [EDGE + halfWidth, shown.width / 2, shown.width - EDGE - halfWidth][column] ?? 0;
-  const centreY = [shown.height - EDGE - halfHeight, shown.height / 2, EDGE + halfHeight][row] ?? 0;
-  // The mark turns about its origin (lower left), so the origin sits half the turned mark away.
-  const [w, h] = [(width * fit) / 2, (height * fit) / 2];
-  const shownX = centreX - (w * cos - h * sin);
-  const shownY = centreY - (w * sin + h * cos);
-  const box = page.getCropBox();
-  const rotation = page.getRotation().angle;
-  const turns = ((Math.round(rotation / 90) % 4) + 4) % 4;
-  const stored = [
-    [box.x + shownX, box.y + shownY],
-    [box.x + box.width - shownY, box.y + shownX],
-    [box.x + box.width - shownX, box.y + box.height - shownY],
-    [box.x + shownY, box.y + box.height - shownX],
-  ][turns] ?? [0, 0];
-  const [x = 0, y = 0] = stored;
-  return { x, y, rotate: degrees(angle + turns * 90), fit };
-}
 
 function parseOptions(options: unknown): Mark | undefined {
   if (typeof options !== "object" || options === null) return undefined;

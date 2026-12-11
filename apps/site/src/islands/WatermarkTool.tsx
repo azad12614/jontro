@@ -6,6 +6,7 @@ import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
+import { PositionGrid } from "@/islands/shell/PositionGrid";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
@@ -265,27 +266,11 @@ export function WatermarkTool() {
               />
             </div>
             <RadioGroup legend="Angle" options={ANGLES} value={angle} onChange={change(setAngle)} />
-            <fieldset>
-              <legend className={label}>Position</legend>
-              <div className="mt-2 grid w-fit grid-cols-3 gap-1">
-                {PLACES.map((name, spot) => (
-                  <button
-                    key={name}
-                    type="button"
-                    aria-label={name}
-                    aria-pressed={place === spot}
-                    onClick={() => {
-                      change(setPlace)(spot);
-                    }}
-                    className="grid size-11 place-items-center border-2 border-line bg-sunk focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:border-pdf"
-                  >
-                    <span
-                      className={`size-3 ${place === spot ? "bg-pdf" : "border-2 border-line-soft"}`}
-                    />
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            <PositionGrid
+              places={PLACES.map((name, spot) => ({ spot, name }))}
+              value={place}
+              onChange={change(setPlace)}
+            />
           </>
         )}
         <RunPanel

@@ -4,7 +4,8 @@ import { degrees, PDFDocument, StandardFonts } from "@cantoo/pdf-lib";
 
 import { openPdfjs, readPageText } from "../src/pdf/pdfjs";
 import { firstNonLatin } from "../src/pdf/win-ansi";
-import { place, watermarkTool } from "../src/watermark/watermark";
+import { place } from "../src/pdf/place";
+import { watermarkTool } from "../src/watermark/watermark";
 
 async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
   return new Uint8Array(
