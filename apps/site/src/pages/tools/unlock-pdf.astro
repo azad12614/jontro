@@ -1,0 +1,20 @@
+---
+// Unlock PDF (PRD tool 9, M2 step 8a, D-077). Live on merge, with no noindex (D-060).
+import { UnlockTool } from "@/islands/UnlockTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Unlock PDF"
+  description="Remove the password from a PDF you can open, so it opens without one. Free, and it runs in your browser: your files and passwords are never uploaded."
+  lead="Remove the password from a PDF, with the password you know. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="PDF tools"
+  limits="one PDF at a time. You need its password, or its owner password for a PDF that only limits printing or copying. This tool never guesses or cracks a password. A digital signature does not survive."
+  howTo={[
+    "Add a protected PDF with the button, a drop or a paste.",
+    "Type its password.",
+    "Press Unlock PDF, then download the PDF. It opens with no password.",
+  ]}
+>
+  <UnlockTool client:load />
+</ToolLayout>

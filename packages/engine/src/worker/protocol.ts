@@ -15,6 +15,7 @@ export type EngineError =
   | { readonly kind: "wrong-password" }
   | { readonly kind: "broken-pdf" }
   | { readonly kind: "broken-image" }
+  | { readonly kind: "not-protected" }
   | { readonly kind: "internal" };
 
 const ENGINE_ERROR_KINDS = [
@@ -28,6 +29,7 @@ const ENGINE_ERROR_KINDS = [
   "wrong-password",
   "broken-pdf",
   "broken-image",
+  "not-protected",
   "internal",
 ] as const;
 
