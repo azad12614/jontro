@@ -59,9 +59,11 @@ export function useToolRunner(createWorker: () => Worker) {
     runner.cancel();
   }, [runner]);
 
+  /** Back to ready. A running job is stopped, so its result never shows for other files. */
   const reset = useCallback(() => {
+    runner.cancel();
     setState({ phase: "ready" });
-  }, []);
+  }, [runner]);
 
   return { state, run, cancel, reset };
 }

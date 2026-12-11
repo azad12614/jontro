@@ -25,8 +25,8 @@ export interface WorkerEvents {
 export type SpawnWorker = (events: WorkerEvents) => WorkerHandle;
 
 /**
- * Wraps a real Worker. The page passes `() => new Worker(new URL(...), { type: "module" })`
- * so the bundler sees the worker file.
+ * Wraps a real Worker. The page passes the constructor from a `?worker` import, for example
+ * `() => new ReverseBytesWorker()`, so the bundler builds the worker file.
  */
 export function fromWorker(create: () => Worker): SpawnWorker {
   return (events) => {

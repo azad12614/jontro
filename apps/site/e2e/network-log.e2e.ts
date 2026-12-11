@@ -10,6 +10,10 @@ test("the log lists the page load, and its count matches the rows", async ({ pag
   const log = page.getByRole("group", { name: "Network log for this page" });
   await expect(log.getByText("Your files have not left this device")).toBeVisible();
 
+  // The offline copy pass adds rows after the load (D-054). Count once it has finished.
+  await expect(page.locator("html")).toHaveAttribute("data-offline-ready", "true", {
+    timeout: 15_000,
+  });
   await log.getByText("Show details").click();
   await expect(log.getByRole("cell", { name: "/ (this page)" })).toBeVisible();
   const rows = log.locator("tbody tr");

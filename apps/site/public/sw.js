@@ -12,11 +12,18 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-/** Stores a good response, and returns it. */
+/**
+ * Stores a good response, and returns it. A failed write (storage full) only skips the cache: it
+ * must never fail the request itself.
+ */
 async function store(request, response) {
   if (response.ok && response.type === "basic") {
-    const cache = await caches.open(CACHE);
-    await cache.put(request, response.clone());
+    try {
+      const cache = await caches.open(CACHE);
+      await cache.put(request, response.clone());
+    } catch {
+      // Not stored, so this file is not available offline. The page still gets it.
+    }
   }
   return response;
 }

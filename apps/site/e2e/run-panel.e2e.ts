@@ -1,5 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { waitForToolPrepared } from "./tool-ready";
+
 test.beforeEach(async ({ page }) => {
   // Tests never send page views to Cloudflare: the real beacon is blocked.
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
@@ -7,8 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 async function open(page: Page, path = "/test/reverse-bytes/"): Promise<void> {
   await page.goto(path);
-  // The Worker loads when the page is idle (D-052). A visitor adds a file after that.
-  await page.waitForLoadState("networkidle");
+  await waitForToolPrepared(page);
 }
 
 async function addFile(page: Page): Promise<void> {
@@ -69,4 +70,22 @@ test("a typed error from the Worker shows the Error panel with a plain message",
   const error = page.getByRole("alert", { name: "Error" });
   await expect(error).toBeVisible();
   await expect(error.getByText("The tool got a setting it does not know.")).toBeVisible();
+});
+
+test("adding a file while a job runs stops that job, and the next run works", async ({ page }) => {
+  await open(page, "/test/reverse-bytes/?pause=2000");
+  await addFile(page);
+  const key = page.getByRole("button", { name: "Reverse bytes" });
+  await key.click();
+  const working = page.getByRole("region", { name: "Working" });
+  await expect(working).toBeVisible();
+
+  await addFile(page);
+  await expect(working).toBeHidden();
+  await key.click();
+
+  // The second run covers both files. The stopped job never shows its old result.
+  const done = page.getByRole("region", { name: "Done" });
+  await expect(done.getByText("2 files ready.")).toBeVisible();
+  await expect(page.getByRole("alert", { name: "Error" })).toBeHidden();
 });

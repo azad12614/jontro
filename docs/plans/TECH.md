@@ -97,6 +97,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 |---|---|
 | `bunfig.toml` | Exact pins, 7-day minimum release age |
 | `tsconfig.base.json` | The strict TypeScript flags shared by every package |
+| `apps/site/src/env.d.ts` | Loads Astro's client types (`?worker` imports) without a build first. `.astro/` is generated and git-ignored, and CI lints before it builds |
 | `eslint.config.js` | Lint rules, including the engine network ban |
 | `.prettierrc.json`, `.prettierignore` | Format rules, and what Prettier skips |
 | `knip.json` | Where knip starts looking, and what it skips |

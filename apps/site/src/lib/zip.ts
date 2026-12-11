@@ -7,7 +7,11 @@ function importZip() {
 
 let loading: ReturnType<typeof importZip> | undefined;
 
+/** A failed load is forgotten, so the next call tries again instead of failing forever. */
 export function loadZip(): ReturnType<typeof importZip> {
-  loading ??= importZip();
+  loading ??= importZip().catch((error: unknown) => {
+    loading = undefined;
+    throw error;
+  });
   return loading;
 }

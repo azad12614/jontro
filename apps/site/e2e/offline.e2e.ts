@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 
 import { expect, type Page, test } from "@playwright/test";
 
+import { waitForToolPrepared } from "./tool-ready";
+
 test.beforeEach(async ({ page }) => {
   // Tests never send page views to Cloudflare: the real beacon is blocked.
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
@@ -12,6 +14,12 @@ test.beforeEach(async ({ page }) => {
 
 async function visitUntilOfflineReady(page: Page): Promise<void> {
   await page.goto("/test/reverse-bytes/");
+  await waitForOfflineReady(page);
+}
+
+/** Offline-ready can come before the Worker loads, so the test waits for both. */
+async function waitForOfflineReady(page: Page): Promise<void> {
+  await waitForToolPrepared(page);
   await expect(page.locator("html")).toHaveAttribute("data-offline-ready", "true", {
     timeout: 15_000,
   });
@@ -71,9 +79,7 @@ test("after one visit, the tool works end to end with the network off", async ({
   const site = await startSiteServer();
   try {
     await page.goto(`${site.origin}/test/reverse-bytes/`);
-    await expect(page.locator("html")).toHaveAttribute("data-offline-ready", "true", {
-      timeout: 15_000,
-    });
+    await waitForOfflineReady(page);
     await site.stop();
     await page.reload();
 

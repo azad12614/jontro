@@ -1,10 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { waitForToolPrepared } from "./tool-ready";
+
 test.beforeEach(async ({ page }) => {
   // Tests never send page views to Cloudflare: the real beacon is blocked.
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
   await page.goto("/test/reverse-bytes/");
-  await page.waitForLoadState("networkidle");
+  await waitForToolPrepared(page);
 });
 
 const tray = (page: Page) => page.getByRole("region", { name: "Input tray" });
