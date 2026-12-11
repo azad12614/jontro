@@ -2,7 +2,9 @@
 // `document`, so canvases come from OffscreenCanvas and fonts are drawn as paths (M2 step 1).
 import "pdfjs-dist/build/pdf.worker.mjs";
 
-import { getDocument, type PDFDocumentLoadingTask } from "pdfjs-dist";
+import { getDocument, type PDFDocumentProxy } from "pdfjs-dist";
+
+import type { EngineError } from "../worker/protocol";
 
 class OffscreenCanvasFactory {
   create(width: number, height: number) {
@@ -58,46 +60,119 @@ class NoFilterFactory {
   }
 }
 
-/** Opens a PDF with PDF.js. PDF.js takes ownership of `bytes`, so pass a copy if you still need them. */
-function openPdf(bytes: Uint8Array<ArrayBuffer>): PDFDocumentLoadingTask {
-  return getDocument({
+/**
+ * Where PDF.js's own files (fonts, cmaps, WASM decoders) live: /pdfjs/ on our domain, copied there by
+ * apps/site/scripts/copy-pdfjs-assets.ts. Bun tests have no location, so PDF.js uses its built-in
+ * fallbacks there.
+ */
+const assetBase =
+  typeof globalThis.location === "undefined" ? undefined : `${globalThis.location.origin}/pdfjs/`;
+
+const ASSET_FOLDERS: Record<string, string | undefined> = {
+  cMapUrl: "cmaps/",
+  standardFontDataUrl: "standard_fonts/",
+  wasmUrl: "wasm/",
+};
+
+/**
+ * Answers PDF.js's requests for its own files (D-068). It fetches only plain file names from /pdfjs/
+ * on our own origin, never user data. The GPL Liberation fonts are not served, so they fail here with
+ * no request and PDF.js falls back to the browser's sans-serif font.
+ */
+class OwnAssetFactory {
+  async fetch({ kind, filename }: { kind: string; filename: string }): Promise<Uint8Array> {
+    const folder = ASSET_FOLDERS[kind];
+    if (assetBase === undefined || folder === undefined || !/^[\w.-]+$/.test(filename)) {
+      throw new Error(`No PDF.js file for ${kind}: ${filename}`);
+    }
+    if (/liberation/i.test(filename)) throw new Error(`Not served (GPL, D-068): ${filename}`);
+    // eslint-disable-next-line no-restricted-globals -- PDF.js's own static files from our origin (D-068)
+    const response = await fetch(`${assetBase}${folder}${filename}`);
+    if (!response.ok) throw new Error(`PDF.js file missing: ${filename}`);
+    return new Uint8Array(await response.arrayBuffer());
+  }
+}
+
+/** A PDF opened with PDF.js. `close` frees it; call it when the PDF is no longer needed. */
+export interface PdfjsDocument {
+  readonly pdf: PDFDocumentProxy;
+  readonly close: () => Promise<void>;
+}
+
+export type PdfjsOpenResult =
+  | { readonly ok: true; readonly document: PdfjsDocument }
+  | {
+      readonly ok: false;
+      readonly error: Extract<EngineError, { kind: "protected-pdf" | "broken-pdf" }>;
+    };
+
+/**
+ * Opens a PDF with PDF.js for drawing and reading. Like `openPdf`, it refuses every encrypted PDF,
+ * restricted ones too, which PDF.js would otherwise open (D-066). PDF.js takes ownership of `bytes`.
+ */
+export async function openPdfjs(bytes: Uint8Array<ArrayBuffer>): Promise<PdfjsOpenResult> {
+  const task = getDocument({
     data: bytes,
     CanvasFactory: OffscreenCanvasFactory,
     FilterFactory: NoFilterFactory,
     disableFontFace: true,
+    ...(assetBase === undefined
+      ? {}
+      : {
+          standardFontDataUrl: `${assetBase}standard_fonts/`,
+          cMapUrl: `${assetBase}cmaps/`,
+          wasmUrl: `${assetBase}wasm/`,
+          // PDF.js's own Worker-side fetch is off, so every file goes through OwnAssetFactory. Set
+          // explicitly: its default reads document.baseURI, which a Worker lacks.
+          useWorkerFetch: false,
+          BinaryDataFactory: OwnAssetFactory,
+        }),
   });
+  const close = (): Promise<void> => task.destroy();
+  try {
+    const pdf = await task.promise;
+    const { info } = await pdf.getMetadata();
+    if (isEncrypted(info)) {
+      await close();
+      return { ok: false, error: { kind: "protected-pdf" } };
+    }
+    return { ok: true, document: { pdf, close } };
+  } catch (error) {
+    await close();
+    // A user-password PDF fails with a PasswordException before any page is read.
+    const kind =
+      error instanceof Error && error.name === "PasswordException" ? "protected-pdf" : "broken-pdf";
+    return { ok: false, error: { kind } };
+  }
+}
+
+function isEncrypted(info: unknown): boolean {
+  return (
+    typeof info === "object" &&
+    info !== null &&
+    "EncryptFilterName" in info &&
+    info.EncryptFilterName !== null &&
+    info.EncryptFilterName !== undefined
+  );
 }
 
 /** Draws one page (numbered from 1) on a new canvas, at `scale` times 72 dpi. */
 export async function renderPage(
-  bytes: Uint8Array<ArrayBuffer>,
+  pdf: PDFDocumentProxy,
   pageNumber: number,
   scale: number,
 ): Promise<OffscreenCanvas> {
-  const task = openPdf(bytes);
-  try {
-    const page = await (await task.promise).getPage(pageNumber);
-    const viewport = page.getViewport({ scale });
-    const canvas = new OffscreenCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("No 2D context");
-    await page.render({ canvas: null, canvasContext: context, viewport }).promise;
-    return canvas;
-  } finally {
-    await task.destroy();
-  }
+  const page = await pdf.getPage(pageNumber);
+  const viewport = page.getViewport({ scale });
+  const canvas = new OffscreenCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("No 2D context");
+  await page.render({ canvas: null, canvasContext: context, viewport }).promise;
+  return canvas;
 }
 
 /** The text of one page (numbered from 1), one string per text run. */
-export async function readPageText(
-  bytes: Uint8Array<ArrayBuffer>,
-  pageNumber: number,
-): Promise<string[]> {
-  const task = openPdf(bytes);
-  try {
-    const content = await (await (await task.promise).getPage(pageNumber)).getTextContent();
-    return content.items.flatMap((item) => ("str" in item ? [item.str] : []));
-  } finally {
-    await task.destroy();
-  }
+export async function readPageText(pdf: PDFDocumentProxy, pageNumber: number): Promise<string[]> {
+  const content = await (await pdf.getPage(pageNumber)).getTextContent();
+  return content.items.flatMap((item) => ("str" in item ? [item.str] : []));
 }

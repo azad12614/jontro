@@ -11,6 +11,8 @@ export default defineConfig(
     "**/test-results/",
     "**/playwright-report/",
     "docs/mockups/",
+    // Copied from pdfjs-dist before dev and build (apps/site/scripts/copy-pdfjs-assets.ts).
+    "apps/site/public/pdfjs/",
   ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,

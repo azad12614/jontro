@@ -26,8 +26,8 @@
     "wrangler": "4.170.0"
   },
   "scripts": {
-    "dev": "bun --bun astro dev",
-    "build": "bun --bun astro build",
+    "dev": "bun scripts/copy-pdfjs-assets.ts && bun --bun astro dev",
+    "build": "bun scripts/copy-pdfjs-assets.ts && bun --bun astro build",
     "preview": "bun --bun astro preview",
     "typecheck": "astro check",
     "test:e2e": "playwright test",

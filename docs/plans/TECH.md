@@ -68,6 +68,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `lefthook` | Git hook manager: runs `bun run check` before every push |
 | `scripts/check-em-dash.ts` | Fails on any em dash in a tracked file |
 | `scripts/check-licenses.ts` | Checks every installed package against the two license lists (section 9) |
+| `apps/site/scripts/copy-pdfjs-assets.ts` | Copies PDF.js's fonts, cmaps and WASM decoders from `pdfjs-dist` to `public/pdfjs/` (git-ignored) before `dev` and `build`, without the GPL Liberation fonts and QuickJS (D-068) |
 | `scripts/check-js-size.ts` | Fails when a page loads over 100 KB gzipped JS (D-034). It counts only files from our own site, so the Cloudflare analytics beacon is not in the total |
 
 **Tests:**
@@ -315,7 +316,7 @@ The CSP comes from **two places**, and the browser enforces both:
 - `connect-src` names every host the page may contact. A Playwright test checks that a tool run makes no request outside that list. A second test tries to reach another host by `fetch`, an image, an audio element, an iframe and a font, and checks that each one is blocked (D-033).
 - **Limit of the proof** [Fact, CSP spec]: no CSP can block top-level navigation (`navigate-to` was removed from the spec), so a page could still leave with data in a URL. The CSP stops background requests, not our own code. The privacy page says exactly this and tells the reader to watch the network tab.
 - **[Fact, live site, M0 step 12]** Cloudflare Workers static assets read `_headers`: the live page returns the header CSP, `Referrer-Policy`, `Permissions-Policy` and `X-Content-Type-Options`, next to the meta CSP. The island works and fonts load in Chromium, Firefox and WebKit with 0 CSP violations.
-- **PDF.js under the CSP** [Fact, `pdfjs-dist` 6.5.438 source, M2 step 1]: it has no `eval` path left (the `isEvalSupported` option is gone), so it needs no `unsafe-eval`. Its worker code is bundled into our tool Worker, not served as a separate file (D-062). Still to self-host under `'self'` in step 5: `standard_fonts` (text in fonts a PDF does not embed), `cmaps` (CJK text) and `wasm/` (`wasmUrl`: the JPX and JBIG2 decoders and their JS fallbacks, D-063). If they are missing, rendering breaks quietly.
+- **PDF.js under the CSP** [Fact, `pdfjs-dist` 6.5.438 source, M2 steps 1 and 5]: it has no `eval` path left (the `isEvalSupported` option is gone), so it needs no `unsafe-eval`. Its worker code is bundled into our tool Worker, not served as a separate file (D-062). Its own files are served from `/pdfjs/` under `'self'` (D-068): `standard_fonts` (text in fonts a PDF does not embed, without the GPL Liberation Sans), `cmaps` (CJK text) and `wasm/` (the JPX, JBIG2 and colour decoders and their JS fallbacks, D-063). `OwnAssetFactory` in `src/pdf/pdfjs.ts` fetches them, because PDF.js's default fetch reads `document.baseURI`, which a Worker lacks. Each file loads only when a PDF needs it, so it can show in the network log after a file is added.
 - **Cloudflare Web Analytics** [Claim, Cloudflare docs]: add the manual beacon snippet, not the dashboard's auto-inject. An injected script has no Astro hash, so the CSP blocks it. The script loads from `static.cloudflareinsights.com`, which goes in `script-src` through Astro's CSP config. The beacon posts to `cloudflareinsights.com` (`connect-src`).
 - **COOP/COEP** (needed for multi-threaded WASM) are **not set at launch**. No launch tool needs them, and they block cross-origin files without CORP headers. Revisit for video tools.
 
@@ -338,7 +339,7 @@ The CSP comes from **two places**, and the browser enforces both:
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
-**Tests that exist (M0 to M2 step 4):**
+**Tests that exist (M0 to M2 step 5a):**
 
 | File | What it checks |
 |---|---|
@@ -351,14 +352,14 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/encode.test.ts` | `encodeImage` fails with a typed error when the browser returns another type |
 | `packages/engine/test/pdf-open.test.ts` | `openPdf` on the fixtures: plain PDFs open, every encrypted one is refused, broken files fail, metadata is left alone. `openWithPassword`: user or owner password, owner only for a restricted PDF, missing and wrong passwords. `copyLosses` finds form fields, bookmarks and a signature |
 | `packages/engine/test/page-ranges.test.ts` | `parsePageRanges`: single pages, ranges, open ranges, order kept, and each typed error |
-| `packages/engine/test/pdfjs.test.ts` | PDF.js reads page text, and opens a PDF whose header comes after junk bytes |
+| `packages/engine/test/pdfjs.test.ts` | PDF.js reads page text, opens a PDF whose header comes after junk bytes, refuses every encrypted PDF (D-066), and fails a non-PDF |
 | `apps/site/src/lib/*.test.ts` | The tool registry, search, network log text, file sizes, run error messages, and the page range and "will be lost" sentences |
 | `apps/site/e2e/header.e2e.ts`, `network-log.e2e.ts` | The menu and search, and the network log (D-051, D-055) |
 | `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, and no request after a file is added |
 | `apps/site/e2e/offline.e2e.ts` | The tool works with the network off after one visit, and the kill switch clears every cache (D-054) |
 | `apps/site/e2e/canvas-claims.e2e.ts` | Browser facts: black JPEG fill under transparency, EXIF orientation in `createImageBitmap`, WebP encoding |
 | `apps/site/e2e/pdf-shell.e2e.ts` | The shared PDF parts on the pdf-shell test page: the "will be lost" warning, the page count, the page range field and its errors, and a protected PDF refused on add (D-066, D-067) |
-| `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063) |
+| `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |
 
@@ -397,7 +398,7 @@ minimumReleaseAge = 604800  # 7 days
 **Limits.** It cannot see what is not an npm license field:
 - Files added by hand (a font, a committed `.wasm`). Fonts therefore come from `@fontsource` packages (D-041).
 - Fixture files from elsewhere. They never ship, but they sit in this public repo: `signed.pdf` (pyHanko test data, MIT, full notice in `fixtures/signed.pdf.LICENSE`, D-061) and `scanned.pdf` (the user's scan of a book's covers, D-064).
-- Code bundled inside a package under another license. **[Claim]** `@jsquash/webp` (Apache-2.0) contains `libwebp` (BSD-3-Clause). **[Claim, verify in M2 step 5]** PDF.js `standard_fonts` carry their own font licenses (Foxit, Liberation), and its `wasm/` files theirs (`LICENSE_OPENJPEG`, `LICENSE_JBIG2`, `LICENSE_QCMS`, `LICENSE_QUICKJS` ship next to them). These files are served to the browser, so they need the shipped-code list.
+- Code bundled inside a package under another license. **[Claim]** `@jsquash/webp` (Apache-2.0) contains `libwebp` (BSD-3-Clause). **[Fact, M2 step 5]** PDF.js files served from `/pdfjs/`: Foxit fonts BSD-3-Clause (PDFium), Adobe cmaps BSD-3-Clause, the JBIG2 decoder BSD-3-Clause and Apache-2.0, OpenJPEG BSD-2-Clause, qcms MIT. Their license files are served next to them. Not served: Liberation Sans (GPLv2 with a font exception, D-068) and QuickJS (not needed). The license check reads npm fields only, so this list is checked by review; the M4 credits page lists them.
 - **Follow-up:** one credits page that lists all bundled third-party code and its notices, including `libheif-js` (D-023). Own mozjpeg (v1.x) adds the IJG license, which is not on the shipped list and needs its own decision.
 
 ## 10. Later, not now
