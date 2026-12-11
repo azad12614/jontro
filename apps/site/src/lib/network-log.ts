@@ -5,6 +5,14 @@
 /** The drop zone sends this event on `window` when the user adds a file (M1 step 3c). */
 export const FILE_ADDED_EVENT = "jontro:file-added";
 
+/**
+ * The offline script sends this on `window`, with the URLs as `detail`, just before it asks again
+ * for the page's own files (M1 step 8). The log counts those requests by when the page asked for
+ * them, because some browsers (WebKit) stamp a request's start when it is sent, which can be after
+ * a file arrived even though the page asked before.
+ */
+export const OFFLINE_PASS_EVENT = "jontro:offline-pass";
+
 /** The fields of a PerformanceResourceTiming or PerformanceNavigationTiming entry the log uses. */
 export interface RequestEntry {
   readonly name: string;

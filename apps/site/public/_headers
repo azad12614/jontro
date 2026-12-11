@@ -4,3 +4,8 @@
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Content-Type-Options: nosniff
+
+# The browser must check for a new service worker on every visit, so a fix or the kill switch
+# reaches visitors at once (D-036).
+/sw.js
+  Cache-Control: no-cache

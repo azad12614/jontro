@@ -275,7 +275,7 @@ Every library sits behind the engine's own functions (global rule 25), so a swap
 - One static page per tool at `/tools/<slug>/`, with a title, a description, a how-to, an FAQ and Schema.org `SoftwareApplication` data. **[Guess]** for the exact content (PRD open question 4).
 - The page HTML holds the text for search. The React island holds the tool.
 - The engine Worker and its WASM files load when the page is idle, after first paint and before any file is added (D-052). The JS budget counts only what loads before the engine.
-- The service worker caches the shell, the islands and the engine after the first visit. Large models are cached only once used.
+- The service worker caches the shell, the islands and the engine after the first visit. Large models are cached only once used. Built in M1 (D-054): `apps/site/public/sw.js`, the kill switch `sw-kill-switch.js`, registration in `src/scripts/offline.ts`, tests in `e2e/offline.e2e.ts`.
 
 ## 5. Privacy enforcement
 

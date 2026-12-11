@@ -52,5 +52,10 @@ const { title, description, noindex = false } = Astro.props;
         </a>
       </div>
     </footer>
+    <script>
+      import { startOffline } from "@/scripts/offline";
+
+      startOffline();
+    </script>
   </body>
 </html>

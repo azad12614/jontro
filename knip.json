@@ -4,7 +4,9 @@
     ".": {
       "entry": ["scripts/*.ts"]
     },
-    "apps/site": {},
+    "apps/site": {
+      "entry": ["public/sw.js", "public/sw-kill-switch.js"]
+    },
     "packages/engine": {
       "entry": ["src/*/worker.ts"]
     }

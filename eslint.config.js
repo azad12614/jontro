@@ -69,4 +69,11 @@ export default defineConfig(
     files: ["**/*.js"],
     extends: [tseslint.configs.disableTypeChecked],
   },
+  {
+    // Service workers are plain files that the browser loads as they are (M1 step 8).
+    files: ["apps/site/public/sw*.js"],
+    languageOptions: {
+      globals: { self: "readonly", caches: "readonly", fetch: "readonly", URL: "readonly" },
+    },
+  },
 );

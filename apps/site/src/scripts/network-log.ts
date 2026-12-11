@@ -4,6 +4,7 @@ import {
   afterFileSummary,
   describeRequest,
   FILE_ADDED_EVENT,
+  OFFLINE_PASS_EVENT,
   pageLoadSummary,
 } from "@/lib/network-log";
 
@@ -21,6 +22,9 @@ export function startNetworkLog(): void {
 
   /** `performance.now()` when the first file was added, or undefined before that. */
   let fileAddedAt: number | undefined;
+  /** The offline copy pass: when the page started it, and the URLs it asked for again. */
+  let offlinePassAt: number | undefined;
+  let offlinePassUrls = new Set<string>();
   let pageLoadCount = 0;
   let afterFileCount = 0;
   /** Chromium and Firefox deliver the page entry twice: buffered while loading, then complete. */
@@ -32,7 +36,14 @@ export function startNetworkLog(): void {
       if (pageRowAdded) return;
       pageRowAdded = true;
     }
-    const isAfterFile = fileAddedAt !== undefined && entry.startTime >= fileAddedAt;
+    const isOfflineCopy =
+      offlinePassAt !== undefined &&
+      offlinePassUrls.has(entry.name) &&
+      entry.startTime >= offlinePassAt;
+    // An offline copy request counts by when the page asked: the pass never starts after a file.
+    const askedAt = isOfflineCopy ? offlinePassAt : entry.startTime;
+    const isAfterFile =
+      fileAddedAt !== undefined && askedAt !== undefined && askedAt >= fileAddedAt;
     if (isAfterFile) afterFileCount++;
     else pageLoadCount++;
 
@@ -41,7 +52,8 @@ export function startNetworkLog(): void {
     tr.className = isAfterFile
       ? "border-t border-log-line font-semibold text-log-strong"
       : "border-t border-log-line";
-    const what = isAfterFile ? `${row.what} (after you added a file)` : row.what;
+    const kind = isOfflineCopy ? "offline copy" : row.what;
+    const what = isAfterFile ? `${kind} (after you added a file)` : kind;
     for (const text of [row.method, row.address, row.owner, what]) {
       const td = document.createElement("td");
       // Hashed file names are long. Only the address may break, so the table fits its frame.
@@ -69,6 +81,12 @@ export function startNetworkLog(): void {
   observer.observe({ type: "navigation", buffered: true });
   observer.observe({ type: "resource", buffered: true });
 
+  addEventListener(OFFLINE_PASS_EVENT, (event) => {
+    if (!(event instanceof CustomEvent) || !Array.isArray(event.detail)) return;
+    const urls: unknown[] = event.detail;
+    offlinePassAt = performance.now();
+    offlinePassUrls = new Set(urls.filter((url) => typeof url === "string"));
+  });
   addEventListener(FILE_ADDED_EVENT, () => {
     fileAddedAt ??= performance.now();
   });
