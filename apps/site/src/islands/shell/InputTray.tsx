@@ -1,0 +1,182 @@
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+
+import { formatFileSize } from "@/lib/file-size";
+import { FILE_ADDED_EVENT } from "@/lib/network-log";
+
+/** One file in the tray. `id` stays the same while the file is in the list. */
+export interface TrayFile {
+  readonly id: number;
+  readonly file: File;
+}
+
+let nextFileId = 1;
+
+export function toTrayFiles(files: readonly File[]): TrayFile[] {
+  return files.map((file) => ({ id: nextFileId++, file }));
+}
+
+/**
+ * Takes files from a drop anywhere on the page and from a paste (PRD, "Common to every tool").
+ * Every intake tells the network log, so it counts requests made after a file was added.
+ */
+function useFileIntake(onAdd: (files: File[]) => void): {
+  dragging: boolean;
+  take: (files: File[]) => void;
+} {
+  const [dragging, setDragging] = useState(false);
+  const onAddRef = useRef(onAdd);
+  onAddRef.current = onAdd;
+
+  const take = useCallback((files: File[]): void => {
+    if (files.length === 0) return;
+    dispatchEvent(new Event(FILE_ADDED_EVENT));
+    onAddRef.current(files);
+  }, []);
+
+  useEffect(() => {
+    const carriesFiles = (event: DragEvent): boolean =>
+      event.dataTransfer?.types.includes("Files") ?? false;
+
+    const onDragOver = (event: DragEvent): void => {
+      if (!carriesFiles(event)) return;
+      event.preventDefault();
+      setDragging(true);
+    };
+    const onDragLeave = (event: DragEvent): void => {
+      // relatedTarget is null when the drag leaves the window.
+      if (event.relatedTarget === null) setDragging(false);
+    };
+    const onDrop = (event: DragEvent): void => {
+      if (!carriesFiles(event)) return;
+      event.preventDefault();
+      setDragging(false);
+      take([...(event.dataTransfer?.files ?? [])]);
+    };
+    const onPaste = (event: ClipboardEvent): void => {
+      const files = [...(event.clipboardData?.files ?? [])];
+      if (files.length === 0) return; // Pasted text stays with the field it was pasted into.
+      event.preventDefault();
+      take(files);
+    };
+    addEventListener("dragover", onDragOver);
+    addEventListener("dragleave", onDragLeave);
+    addEventListener("drop", onDrop);
+    addEventListener("paste", onPaste);
+    return () => {
+      removeEventListener("dragover", onDragOver);
+      removeEventListener("dragleave", onDragLeave);
+      removeEventListener("drop", onDrop);
+      removeEventListener("paste", onPaste);
+    };
+  }, [take]);
+
+  return { dragging, take };
+}
+
+interface InputTrayProps {
+  readonly files: readonly TrayFile[];
+  readonly onAdd: (files: File[]) => void;
+  readonly onRemove: (id: number) => void;
+  /** The button label, for example "Add PDFs". */
+  readonly addLabel: string;
+  /** The picker's `accept` hint. The real type check reads the file's bytes (step 6). */
+  readonly accept?: string;
+  readonly multiple?: boolean;
+}
+
+/** The input tray from the merge mockup: a 3px frame, a label row, the file rows, and Add. */
+export function InputTray({
+  files,
+  onAdd,
+  onRemove,
+  addLabel,
+  accept,
+  multiple = true,
+}: InputTrayProps) {
+  const pickerId = useId();
+  const { dragging, take } = useFileIntake(onAdd);
+
+  return (
+    <section
+      aria-label="Input tray"
+      className={`border-3 bg-panel text-ink ${dragging ? "border-link" : "border-line"}`}
+    >
+      <div className="border-b-3 border-line px-4 py-3 text-[0.8125rem] font-semibold tracking-widest text-muted uppercase">
+        Input tray · {files.length} {files.length === 1 ? "file" : "files"}
+      </div>
+      {files.length > 0 && (
+        <ul>
+          {files.map(({ id, file }) => (
+            <li
+              key={id}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 border-b border-line-soft px-4 py-3"
+            >
+              <span className="min-w-0">
+                <strong className="block truncate text-[1.0625rem] font-semibold">
+                  {file.name}
+                </strong>
+                <span className="font-data text-[0.8125rem] text-muted">
+                  {formatFileSize(file.size)}
+                </span>
+              </span>
+              <button
+                type="button"
+                aria-label={`Remove ${file.name}`}
+                onClick={() => {
+                  onRemove(id);
+                }}
+                className="grid size-11 place-items-center border border-line bg-sunk text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                >
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex flex-wrap items-center gap-3.5 p-4">
+        <label
+          htmlFor={pickerId}
+          className="inline-flex h-11 cursor-pointer items-center gap-2 border-2 border-dashed border-line bg-sunk px-4 text-[0.9375rem] font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+        >
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          >
+            <path d="M8 2v12M2 8h12" />
+          </svg>
+          {addLabel}
+          <input
+            id={pickerId}
+            type="file"
+            className="sr-only"
+            multiple={multiple}
+            {...(accept === undefined ? {} : { accept })}
+            onChange={(event) => {
+              const picked = [...(event.currentTarget.files ?? [])];
+              event.currentTarget.value = ""; // The same file can be picked again.
+              take(picked);
+            }}
+          />
+        </label>
+        <span className="text-muted">or drop or paste them anywhere on this page</span>
+      </div>
+    </section>
+  );
+}

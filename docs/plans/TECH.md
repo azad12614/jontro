@@ -112,9 +112,11 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 ```
 jontro/
   apps/site/              Astro + React islands + shadcn/ui
-    src/pages/            index.astro (home), 404.astro, tools/ (one page per tool, static HTML)
+    src/pages/            index.astro (home), 404.astro, tools/ (one page per tool, static HTML),
+                          test/ (tool shell test pages, built only with JONTRO_TEST_PAGES=1, D-048)
     src/layouts/          BaseLayout.astro: the page frame (SiteHeader, the footer, the theme script)
-    src/islands/          React islands: ThemeSwitch now, one per tool later, plus shared shells
+    src/islands/          React islands: ThemeSwitch, one per tool (ReverseBytesTool is the test tool),
+                          shell/ (shared tool parts: InputTray)
     src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), ui/ (shadcn parts, copied in)
     src/lib/              small shared helpers (cn), tools.ts (the tool registry, M1 step 2), search.ts (header search), network-log.ts (log rows and summary text)
     src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour), network-log.ts (fills the log live)

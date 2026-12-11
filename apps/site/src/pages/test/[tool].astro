@@ -1,0 +1,30 @@
+---
+// Test pages for the tool shell. They build only when JONTRO_TEST_PAGES=1 (Playwright, local
+// development), so the production build and the deploy never contain them (D-048).
+import NetworkLog from "@/components/NetworkLog.astro";
+import { ReverseBytesTool } from "@/islands/ReverseBytesTool";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+export function getStaticPaths() {
+  return process.env.JONTRO_TEST_PAGES === "1" ? [{ params: { tool: "reverse-bytes" } }] : [];
+}
+---
+
+<BaseLayout
+  title="Reverse bytes (test page) | Jontro"
+  description="A test page for the tool shell. Not a real tool."
+  noindex
+>
+  <h1 class="font-display text-[clamp(2.5rem,5vw,3.75rem)] leading-[0.95] font-bold text-ink uppercase">
+    Reverse bytes
+  </h1>
+  <p class="mt-4 max-w-[60ch] text-lg text-muted">
+    A test page for the tool shell. Not a real tool.
+  </p>
+  <div class="mt-8 max-w-[720px]">
+    <ReverseBytesTool client:load />
+  </div>
+  <div class="mt-6 max-w-[720px]">
+    <NetworkLog />
+  </div>
+</BaseLayout>

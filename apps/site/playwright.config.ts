@@ -16,7 +16,8 @@ export default defineConfig({
   // another preview runs, so --ignore-lock lets the tests start their own server anyway.
   webServer: [
     {
-      command: "bun run build && bun run preview -- --port 4329 --ignore-lock",
+      // The test build also has the tool shell test pages (D-048).
+      command: "JONTRO_TEST_PAGES=1 bun run build && bun run preview -- --port 4329 --ignore-lock",
       url: "http://localhost:4329/",
       reuseExistingServer: false,
     },
