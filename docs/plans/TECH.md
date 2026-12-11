@@ -77,7 +77,8 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `bun test` (built into Bun) | Unit tests (`*.test.ts`): the engine on real fixture files, and the check scripts |
 | `@playwright/test` | Browser tests in Chromium, Firefox and WebKit (native, D-042) |
 | Ghostscript (system program, not a dependency) | Made the `hello.pdf` fixture once. No code is copied |
-| `qpdf` 11.9.0 (system program from apt, not a dependency, M2) | Makes the encrypted PDF fixtures, so pdf-lib is not tested only against its own output (D-059) |
+| `qpdf` 11.9.0 (system program from apt, not a dependency, M2) | Makes the encrypted PDF fixtures, so pdf-lib is not tested only against its own output (D-059). Also rebuilds the index of the hand-written fixture PDFs and adds the embedded file |
+| Python Pillow 10.2 (system program, not a dependency) | Made the image fixtures, and the JPEG 2000 image inside `jpx-image.pdf`. The one-off fixture scripts are not committed; `fixtures/README.md` records how each file was made |
 
 **CI and hosting:**
 
@@ -140,7 +141,7 @@ jontro/
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
                           zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
     src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool)
-    fixtures/             real sample files for tests
+    fixtures/             real sample files for tests; README.md says how each one was made, and its license
     test/
   scripts/                repo check scripts: em dash, licenses, JS size
   .github/workflows/      CI
@@ -334,7 +335,7 @@ The CSP comes from **two places**, and the browser enforces both:
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
-**Tests that exist (M0 to M2 step 1):**
+**Tests that exist (M0 to M2 step 2):**
 
 | File | What it checks |
 |---|---|
@@ -389,6 +390,7 @@ minimumReleaseAge = 604800  # 7 days
 
 **Limits.** It cannot see what is not an npm license field:
 - Files added by hand (a font, a committed `.wasm`). Fonts therefore come from `@fontsource` packages (D-041).
+- Fixture files from elsewhere. They never ship, but they sit in this public repo: `signed.pdf` (pyHanko test data, MIT, full notice in `fixtures/signed.pdf.LICENSE`, D-061) and `scanned.pdf` (the user's scan of a book's covers, D-064).
 - Code bundled inside a package under another license. **[Claim]** `@jsquash/webp` (Apache-2.0) contains `libwebp` (BSD-3-Clause). **[Claim, verify in M2 step 5]** PDF.js `standard_fonts` carry their own font licenses (Foxit, Liberation), and its `wasm/` files theirs (`LICENSE_OPENJPEG`, `LICENSE_JBIG2`, `LICENSE_QCMS`, `LICENSE_QUICKJS` ship next to them). These files are served to the browser, so they need the shipped-code list.
 - **Follow-up:** one credits page that lists all bundled third-party code and its notices, including `libheif-js` (D-023). Own mozjpeg (v1.x) adds the IJG license, which is not on the shipped list and needs its own decision.
 

@@ -61,7 +61,7 @@ Confirm the four M1 claims in `TECH.md`, "File format claims to verify" (D-037),
 
 Merge, split, organize pages, image to PDF, PDF to image, watermark, page numbers and stamps, protect, unlock, compress, PDF to text, remove PDF metadata, crop/resize/margins, PDF inspector.
 
-**Progress:** step 1 done (11 December 2026). PDF.js 6.5.438 renders a page and reads its text inside our Worker in all 3 browsers (a test-build probe page). Its worker code posts a handshake, which the runner now skips (D-062). WASM needs no CSP change (D-063). PDF.js reads the PDF with junk before its header. `qpdf` 11.9.0 is installed. Open: confirm D-063 on the live site after the next deploy (WASM compiles in the tool Worker under the `_headers` CSP). Next: step 2.
+**Progress:** step 1 done (11 December 2026). PDF.js 6.5.438 renders a page and reads its text inside our Worker in all 3 browsers (a test-build probe page). Its worker code posts a handshake, which the runner now skips (D-062). WASM needs no CSP change (D-063). PDF.js reads the PDF with junk before its header. `qpdf` 11.9.0 is installed. Step 2 done: the encrypted (AES-256 and RC4), form, bookmarks, incremental-update, signed (D-061), rich-metadata, JPEG 2000 and real scanned (D-064) PDFs, and a transparent PNG, are in `packages/engine/fixtures/`. Every one is detected as its type and opens in PDF.js; the user-password one asks for its password. Open: confirm D-063 on the live site after the next deploy (WASM compiles in the tool Worker under the `_headers` CSP). Next: step 3.
 
 **[Estimate]** With the feasibility factor (1.3 to 1.5), about 45 to 53 h. Steps are in order, shared parts first (D-057). Each step is one commit and under about 400 changed lines; split a step that grows past that.
 
