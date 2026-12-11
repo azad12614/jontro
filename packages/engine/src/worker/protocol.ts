@@ -1,0 +1,112 @@
+/**
+ * Messages between a tool page and its Worker (TECH.md section 3, "Worker protocol").
+ * Every message is parsed on arrival. Anything that does not match is rejected with a typed error.
+ */
+
+/** Errors the Worker can report. Each is a plain object, so it survives structured clone. */
+export type EngineError =
+  | { readonly kind: "malformed-message" }
+  | { readonly kind: "unknown-tool" }
+  | { readonly kind: "invalid-options" }
+  | { readonly kind: "unknown-file-type" }
+  | { readonly kind: "internal" };
+
+const ENGINE_ERROR_KINDS = [
+  "malformed-message",
+  "unknown-tool",
+  "invalid-options",
+  "unknown-file-type",
+  "internal",
+] as const;
+
+export interface RunRequest {
+  readonly type: "run";
+  readonly jobId: number;
+  readonly tool: string;
+  readonly options: unknown;
+  readonly inputs: readonly ArrayBuffer[];
+}
+
+export type WorkerResponse =
+  | { readonly type: "progress"; readonly jobId: number; readonly fraction: number }
+  | { readonly type: "done"; readonly jobId: number; readonly outputs: readonly ArrayBuffer[] }
+  /** `jobId` is null when the request was too malformed to read its job id. */
+  | { readonly type: "error"; readonly jobId: number | null; readonly error: EngineError };
+
+type Parsed<T> = { readonly ok: true; readonly value: T } | { readonly ok: false };
+
+function parseBuffers(value: unknown): Parsed<readonly ArrayBuffer[]> {
+  if (!Array.isArray(value)) return { ok: false };
+  const buffers: ArrayBuffer[] = [];
+  for (const item of value) {
+    if (!(item instanceof ArrayBuffer)) return { ok: false };
+    buffers.push(item);
+  }
+  return { ok: true, value: buffers };
+}
+
+function parseJobId(value: unknown): Parsed<number> {
+  return Number.isSafeInteger(value) && typeof value === "number"
+    ? { ok: true, value }
+    : { ok: false };
+}
+
+function parseEngineError(value: unknown): Parsed<EngineError> {
+  if (typeof value !== "object" || value === null || !("kind" in value)) return { ok: false };
+  const kind = ENGINE_ERROR_KINDS.find((known) => known === value.kind);
+  return kind === undefined ? { ok: false } : { ok: true, value: { kind } };
+}
+
+/** Parses a message that arrived in the Worker. */
+export function parseRunRequest(data: unknown): Parsed<RunRequest> {
+  if (typeof data !== "object" || data === null) return { ok: false };
+  if (!("type" in data) || data.type !== "run") return { ok: false };
+  if (!("jobId" in data) || !("tool" in data) || !("inputs" in data)) return { ok: false };
+  const jobId = parseJobId(data.jobId);
+  const inputs = parseBuffers(data.inputs);
+  if (!jobId.ok || !inputs.ok || typeof data.tool !== "string") return { ok: false };
+  const options = "options" in data ? data.options : undefined;
+  return {
+    ok: true,
+    value: { type: "run", jobId: jobId.value, tool: data.tool, options, inputs: inputs.value },
+  };
+}
+
+/** Parses a message that arrived from the Worker. */
+export function parseWorkerResponse(data: unknown): Parsed<WorkerResponse> {
+  if (typeof data !== "object" || data === null) return { ok: false };
+  if (!("type" in data) || !("jobId" in data)) return { ok: false };
+  if (data.type === "error" && "error" in data) {
+    const error = parseEngineError(data.error);
+    if (!error.ok) return { ok: false };
+    if (data.jobId === null)
+      return { ok: true, value: { type: "error", jobId: null, error: error.value } };
+    const jobId = parseJobId(data.jobId);
+    return jobId.ok
+      ? { ok: true, value: { type: "error", jobId: jobId.value, error: error.value } }
+      : { ok: false };
+  }
+  const jobId = parseJobId(data.jobId);
+  if (!jobId.ok) return { ok: false };
+  if (data.type === "progress" && "fraction" in data) {
+    const { fraction } = data;
+    if (typeof fraction !== "number" || !(fraction >= 0 && fraction <= 1)) return { ok: false };
+    return { ok: true, value: { type: "progress", jobId: jobId.value, fraction } };
+  }
+  if (data.type === "done" && "outputs" in data) {
+    const outputs = parseBuffers(data.outputs);
+    return outputs.ok
+      ? { ok: true, value: { type: "done", jobId: jobId.value, outputs: outputs.value } }
+      : { ok: false };
+  }
+  return { ok: false };
+}
+
+/**
+ * The buffer to transfer for a byte view. A view over part of a larger buffer is copied first,
+ * so the transfer never moves bytes the view does not own.
+ */
+export function ownBuffer(bytes: Uint8Array<ArrayBuffer>): ArrayBuffer {
+  const coversWholeBuffer = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength;
+  return coversWholeBuffer ? bytes.buffer : bytes.slice().buffer;
+}

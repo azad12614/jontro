@@ -5,7 +5,9 @@
       "entry": ["scripts/*.ts"]
     },
     "apps/site": {},
-    "packages/engine": {}
+    "packages/engine": {
+      "entry": ["src/*/worker.ts"]
+    }
   },
   "ignore": ["docs/mockups/**"]
 }

@@ -1,0 +1,141 @@
+import { type EngineError, ownBuffer, parseWorkerResponse, type RunRequest } from "./protocol";
+
+/** Errors the runner adds on the page side, on top of the errors the Worker reports. */
+export type RunError =
+  | EngineError
+  | { readonly kind: "cancelled" }
+  | { readonly kind: "worker-crashed" }
+  | { readonly kind: "busy" };
+
+export type RunResult =
+  | { readonly ok: true; readonly outputs: readonly Uint8Array<ArrayBuffer>[] }
+  | { readonly ok: false; readonly error: RunError };
+
+/** The parts of a Worker the runner uses. Tests give a fake; pages wrap a real one with `fromWorker`. */
+interface WorkerHandle {
+  post(request: RunRequest, transfer: ArrayBuffer[]): void;
+  terminate(): void;
+}
+
+export interface WorkerEvents {
+  onMessage(data: unknown): void;
+  onCrash(): void;
+}
+
+export type SpawnWorker = (events: WorkerEvents) => WorkerHandle;
+
+/**
+ * Wraps a real Worker. The page passes `() => new Worker(new URL(...), { type: "module" })`
+ * so the bundler sees the worker file.
+ */
+export function fromWorker(create: () => Worker): SpawnWorker {
+  return (events) => {
+    const worker = create();
+    worker.addEventListener("message", (event: MessageEvent<unknown>) => {
+      events.onMessage(event.data);
+    });
+    worker.addEventListener("messageerror", () => {
+      events.onCrash();
+    });
+    worker.addEventListener("error", () => {
+      events.onCrash();
+    });
+    return {
+      post: (request, transfer) => {
+        worker.postMessage(request, transfer);
+      },
+      terminate: () => {
+        worker.terminate();
+      },
+    };
+  };
+}
+
+export interface ToolRunner {
+  /**
+   * Runs one job. The input buffers are transferred, so the caller must not use them afterwards.
+   * Never rejects: every failure resolves as a typed error.
+   */
+  run(
+    tool: string,
+    options: unknown,
+    inputs: readonly Uint8Array<ArrayBuffer>[],
+    onProgress?: (fraction: number) => void,
+  ): Promise<RunResult>;
+  /** Stops the running job by terminating the Worker. The next run starts a new one. */
+  cancel(): void;
+}
+
+interface ActiveJob {
+  readonly jobId: number;
+  readonly onProgress: (fraction: number) => void;
+  readonly settle: (result: RunResult) => void;
+}
+
+/** Creates a runner for one tool page. The Worker starts lazily on the first run. */
+export function createToolRunner(spawn: SpawnWorker): ToolRunner {
+  let worker: WorkerHandle | undefined;
+  let active: ActiveJob | undefined;
+  let nextJobId = 1;
+
+  function finish(result: RunResult): void {
+    const job = active;
+    active = undefined;
+    job?.settle(result);
+  }
+
+  function stopWorker(): void {
+    worker?.terminate();
+    worker = undefined;
+  }
+
+  function onMessage(data: unknown): void {
+    const response = parseWorkerResponse(data);
+    if (!response.ok) {
+      // A message we cannot read means the Worker is not in a known state. Fail safe.
+      stopWorker();
+      finish({ ok: false, error: { kind: "malformed-message" } });
+      return;
+    }
+    const message = response.value;
+    if (active === undefined) return;
+    if (message.jobId !== null && message.jobId !== active.jobId) return;
+    if (message.type === "progress") {
+      active.onProgress(message.fraction);
+    } else if (message.type === "done") {
+      finish({ ok: true, outputs: message.outputs.map((buffer) => new Uint8Array(buffer)) });
+    } else {
+      finish({ ok: false, error: message.error });
+    }
+  }
+
+  function onCrash(): void {
+    stopWorker();
+    finish({ ok: false, error: { kind: "worker-crashed" } });
+  }
+
+  return {
+    run(tool, options, inputs, onProgress = () => undefined) {
+      if (active !== undefined) return Promise.resolve({ ok: false, error: { kind: "busy" } });
+      worker ??= spawn({ onMessage, onCrash });
+      const jobId = nextJobId++;
+      const buffers = inputs.map(ownBuffer);
+      const request: RunRequest = { type: "run", jobId, tool, options, inputs: buffers };
+      const handle = worker;
+      return new Promise((settle) => {
+        active = { jobId, onProgress, settle };
+        try {
+          handle.post(request, [...new Set(buffers)]);
+        } catch {
+          // For example a buffer that an earlier run already transferred (detached).
+          finish({ ok: false, error: { kind: "internal" } });
+        }
+      });
+    },
+    cancel() {
+      if (active === undefined) return;
+      stopWorker();
+      finish({ ok: false, error: { kind: "cancelled" } });
+    },
+  };
+}
