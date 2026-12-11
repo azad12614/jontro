@@ -15,7 +15,8 @@
     "./merge/worker": "./src/merge/worker.ts",
     "./split/worker": "./src/split/worker.ts",
     "./organize/worker": "./src/organize/worker.ts",
-    "./pdf-to-text/worker": "./src/pdf-to-text/worker.ts"
+    "./pdf-to-text/worker": "./src/pdf-to-text/worker.ts",
+    "./pdf-to-image/worker": "./src/pdf-to-image/worker.ts"
   },
   "scripts": {
     "test": "bun test",

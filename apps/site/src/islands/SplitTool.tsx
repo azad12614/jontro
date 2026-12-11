@@ -6,6 +6,7 @@ import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
+import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
@@ -13,11 +14,11 @@ import { copyLossMessage } from "@/lib/pdf-text";
 import { fieldText, pagesInField, type SplitMode, splitNames } from "@/lib/split";
 import { loadZip } from "@/lib/zip";
 
-const MODES: readonly { readonly mode: SplitMode; readonly label: string }[] = [
-  { mode: "keep", label: "Pages to keep, in one PDF" },
-  { mode: "ranges", label: "One PDF per range" },
-  { mode: "every", label: "Every N pages" },
-  { mode: "odd-even", label: "Odd and even pages" },
+const MODES: readonly { readonly value: SplitMode; readonly label: string }[] = [
+  { value: "keep", label: "Pages to keep, in one PDF" },
+  { value: "ranges", label: "One PDF per range" },
+  { value: "every", label: "Every N pages" },
+  { value: "odd-even", label: "Odd and even pages" },
 ];
 
 const label = "block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase";
@@ -115,25 +116,12 @@ export function SplitTool() {
       <div className="flex flex-[1_1_300px] flex-col gap-4">
         {info !== undefined && (
           <>
-            <fieldset>
-              <legend className={label}>How to split</legend>
-              <div className="mt-2 flex flex-col gap-1">
-                {MODES.map((option) => (
-                  <label key={option.mode} className="flex min-h-11 items-center gap-3">
-                    <input
-                      type="radio"
-                      name="split-mode"
-                      checked={mode === option.mode}
-                      onChange={() => {
-                        change(setMode)(option.mode);
-                      }}
-                      className="size-5 accent-pdf"
-                    />
-                    {option.label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <RadioGroup
+              legend="How to split"
+              options={MODES}
+              value={mode}
+              onChange={change(setMode)}
+            />
             {(mode === "keep" || mode === "ranges") && (
               <PageRangeField
                 value={pages}

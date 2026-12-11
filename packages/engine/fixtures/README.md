@@ -5,6 +5,7 @@ Real sample files for engine tests. Every file here is made for this repo, so it
 | File | How it was made |
 |---|---|
 | `hello.pdf` | Ghostscript `pdfwrite`: one page with the word "Hello". |
+| `poster.pdf` | `qpdf` 11.9.0 (D-059) from a hand-written A0 page (2384 x 3370 pt) with one blue rectangle. At 300 DPI it is over Safari's canvas area, so PDF to image draws it smaller (D-075). |
 | `long.pdf` | `qpdf` 11.9.0 (D-059): `hello.pdf` 40 times (`qpdf --empty --pages hello.pdf ×40 -- long.pdf`). Proves that the page list draws only pages near the view. |
 | `junk-before-header.pdf` | `hello.pdf` with 100 junk bytes (no `%`) in front. Poppler `pdfinfo` reads it: 1 page (D-037) |
 | `tiny.webp`, `tiny.bmp`, `tiny.gif` | Python Pillow 10.2: one 2x2 red image saved as lossless WebP, BMP and GIF |
