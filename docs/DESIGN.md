@@ -333,6 +333,7 @@ Square corners only (0px), including inputs, chips and focus rings. Frames come 
 ### Cards / Containers
 - **Tool frame:** Face Plate, 3px carbon frame, 20px padding, square.
 - **State panels:** Working, Done and Error share one 3px frame size and slot. Error swaps to Fault Red frame and Fault Wash fill, with an alert icon and the word "Error" in the title.
+- **Note:** a fact the person must know before the run, such as what a copy loses (D-037). White Well fill, 2px carbon frame, 14px semibold Carbon text, `role="note"`. Not amber and not Fault Red: it is not an error, and the run still works.
 - **Tool index cell:** 1px ruled cell inside a 3px outer frame; numeral, name, one-line description.
 
 ### Inputs / Fields

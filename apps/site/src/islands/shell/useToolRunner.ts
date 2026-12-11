@@ -1,4 +1,4 @@
-import { createToolRunner, fromWorker, type RunError } from "@jontro/engine";
+import { createToolRunner, type FileInfo, fromWorker, type RunError } from "@jontro/engine";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { loadZip } from "@/lib/zip";
@@ -65,6 +65,26 @@ export function useToolRunner(createWorker: () => Worker) {
     [runner],
   );
 
+  /**
+   * Reads one file before the run (D-067): its page count and what a copy loses. A file the tool
+   * cannot use (protected, broken) shows in the Error panel at once and resolves undefined, as does
+   * an inspect that a reset stopped.
+   */
+  const inspect = useCallback(
+    async (tool: string, file: File): Promise<FileInfo | undefined> => {
+      const mine = generation.current;
+      const isCurrent = (): boolean => generation.current === mine;
+      const input = new Uint8Array(await file.arrayBuffer());
+      if (!isCurrent()) return undefined;
+      const result = await runner.inspect(tool, input);
+      if (!isCurrent()) return undefined;
+      if (result.ok) return result.info;
+      setState({ phase: "error", error: result.error });
+      return undefined;
+    },
+    [runner],
+  );
+
   /** Cancel, a new file or "again": back to ready. A running job stops, and its result never shows. */
   const reset = useCallback(() => {
     generation.current++;
@@ -72,5 +92,5 @@ export function useToolRunner(createWorker: () => Worker) {
     setState({ phase: "ready" });
   }, [runner]);
 
-  return { state, run, reset };
+  return { state, run, inspect, reset };
 }

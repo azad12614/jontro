@@ -1,26 +1,45 @@
 ---
 // Test pages for the tool shell. They build only when JONTRO_TEST_PAGES=1 (Playwright, local
 // development), so the production build and the deploy never contain them (D-048).
+import { PdfShellTool } from "@/islands/PdfShellTool";
 import { ReverseBytesTool } from "@/islands/ReverseBytesTool";
 import ToolLayout from "@/layouts/ToolLayout.astro";
 
 export function getStaticPaths() {
-  return process.env.JONTRO_TEST_PAGES === "1" ? [{ params: { tool: "reverse-bytes" } }] : [];
+  return process.env.JONTRO_TEST_PAGES === "1"
+    ? [{ params: { tool: "reverse-bytes" } }, { params: { tool: "pdf-shell" } }]
+    : [];
 }
+
+const { tool } = Astro.params;
 ---
 
-<ToolLayout
-  name="Reverse bytes"
-  description="A test page for the tool shell. Not a real tool."
-  lead="A test page for the tool shell. Not a real tool. It reverses the bytes of each file."
-  categoryLabel="Test tools"
-  limits="a test tool. Files over 1 MB show the large file warning."
-  howTo={[
-    "Add files with the button, a drop or a paste.",
-    "Press Reverse bytes.",
-    "Download the result.",
-  ]}
-  noindex
->
-  <ReverseBytesTool client:load />
-</ToolLayout>
+{tool === "reverse-bytes" ? (
+  <ToolLayout
+    name="Reverse bytes"
+    description="A test page for the tool shell. Not a real tool."
+    lead="A test page for the tool shell. Not a real tool. It reverses the bytes of each file."
+    categoryLabel="Test tools"
+    limits="a test tool. Files over 1 MB show the large file warning."
+    howTo={[
+      "Add files with the button, a drop or a paste.",
+      "Press Reverse bytes.",
+      "Download the result.",
+    ]}
+    noindex
+  >
+    <ReverseBytesTool client:load />
+  </ToolLayout>
+) : (
+  <ToolLayout
+    name="PDF shell"
+    description="A test page for the shared PDF parts. Not a real tool."
+    lead="A test page for the shared PDF parts. Not a real tool. It reads a PDF, warns about what a copy loses, and checks a page range."
+    categoryLabel="Test tools"
+    limits="a test tool. One PDF at a time. Protected PDFs are refused."
+    howTo={["Add a PDF.", "Type the pages.", "Press Check pages."]}
+    noindex
+  >
+    <PdfShellTool client:load />
+  </ToolLayout>
+)}

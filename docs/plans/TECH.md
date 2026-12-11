@@ -123,9 +123,10 @@ jontro/
     src/layouts/          BaseLayout.astro: the page frame (SiteHeader, the footer, the theme script),
                           ToolLayout.astro: the shared tool page (M1 step 5)
     src/islands/          React islands: ThemeSwitch, one per tool (ReverseBytesTool is the test tool),
-                          shell/ (shared tool parts: InputTray, RunPanel, useToolRunner)
+                          shell/ (shared tool parts: InputTray, RunPanel, useToolRunner, and for PDFs PageRangeField and
+                          CopyLossNote, M2 step 4). PdfShellTool is the M2 test tool
     src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), ui/ (shadcn parts, copied in only when a tool needs one, D-056; none yet)
-    src/lib/              small shared helpers: tools.ts (the tool registry, M1 step 2), search.ts (header search), network-log.ts (log rows and summary text), download.ts, zip.ts
+    src/lib/              small shared helpers: tools.ts (the tool registry, M1 step 2), search.ts (header search), network-log.ts (log rows and summary text), pdf-text.ts (page range and "will be lost" sentences), download.ts, zip.ts
                           (loads the ZIP code on idle), limits.ts (the large file warning placeholder)
     src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour), network-log.ts (fills the log live),
                           offline.ts (registers the service worker, D-054)
@@ -337,7 +338,7 @@ The CSP comes from **two places**, and the browser enforces both:
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
-**Tests that exist (M0 to M2 step 3):**
+**Tests that exist (M0 to M2 step 4):**
 
 | File | What it checks |
 |---|---|
@@ -351,11 +352,12 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/pdf-open.test.ts` | `openPdf` on the fixtures: plain PDFs open, every encrypted one is refused, broken files fail, metadata is left alone. `openWithPassword`: user or owner password, owner only for a restricted PDF, missing and wrong passwords. `copyLosses` finds form fields, bookmarks and a signature |
 | `packages/engine/test/page-ranges.test.ts` | `parsePageRanges`: single pages, ranges, open ranges, order kept, and each typed error |
 | `packages/engine/test/pdfjs.test.ts` | PDF.js reads page text, and opens a PDF whose header comes after junk bytes |
-| `apps/site/src/lib/*.test.ts` | The tool registry, search, network log text, file sizes and run error messages |
+| `apps/site/src/lib/*.test.ts` | The tool registry, search, network log text, file sizes, run error messages, and the page range and "will be lost" sentences |
 | `apps/site/e2e/header.e2e.ts`, `network-log.e2e.ts` | The menu and search, and the network log (D-051, D-055) |
 | `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, and no request after a file is added |
 | `apps/site/e2e/offline.e2e.ts` | The tool works with the network off after one visit, and the kill switch clears every cache (D-054) |
 | `apps/site/e2e/canvas-claims.e2e.ts` | Browser facts: black JPEG fill under transparency, EXIF orientation in `createImageBitmap`, WebP encoding |
+| `apps/site/e2e/pdf-shell.e2e.ts` | The shared PDF parts on the pdf-shell test page: the "will be lost" warning, the page count, the page range field and its errors, and a protected PDF refused on add (D-066, D-067) |
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |
