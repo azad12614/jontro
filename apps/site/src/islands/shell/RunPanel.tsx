@@ -18,6 +18,8 @@ interface RunPanelProps {
   /** The Done key, for example "Download PDF". */
   readonly downloadLabel: string;
   readonly onDownload: () => void;
+  /** False keeps the Done key off, for example when PDF to text found no text. */
+  readonly canDownload?: boolean;
   /** The secondary Done button, for example "Compress another file". It goes back to ready. */
   readonly againLabel: string;
   readonly onAgain: () => void;
@@ -38,6 +40,7 @@ export function RunPanel({
   onCancel,
   downloadLabel,
   onDownload,
+  canDownload = true,
   againLabel,
   onAgain,
 }: RunPanelProps) {
@@ -68,7 +71,12 @@ export function RunPanel({
             {state.outputs.length} {state.outputs.length === 1 ? "file" : "files"} ready.
           </p>
           <div className="mt-4 flex flex-wrap gap-2.5">
-            <button type="button" onClick={onDownload} className={`${keyButton} text-[1.1875rem]`}>
+            <button
+              type="button"
+              onClick={onDownload}
+              disabled={!canDownload}
+              className={`${keyButton} text-[1.1875rem]`}
+            >
               {downloadLabel}
             </button>
             <button type="button" onClick={onAgain} className={`${secondaryButton} h-14`}>

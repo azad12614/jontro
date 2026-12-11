@@ -1,0 +1,20 @@
+---
+// PDF to text (PRD tool 11, M2 step 7a, D-074). Live on merge, with no noindex (D-060).
+import { PdfToTextTool } from "@/islands/PdfToTextTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="PDF to text"
+  description="Get the text out of a PDF, to copy or download as a TXT file. Free, and it runs in your browser: your files are never uploaded."
+  lead="Get the text out of a PDF, to copy or download. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="PDF tools"
+  limits="one PDF at a time. Protected PDFs must be unlocked first. Scanned pages are pictures, so they have no text to get. The text follows the PDF's own order, which can mix columns in a two-column layout."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Press Get text.",
+    "Copy the text, or download it as a TXT file.",
+  ]}
+>
+  <PdfToTextTool client:load />
+</ToolLayout>

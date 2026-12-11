@@ -1,7 +1,15 @@
 import { parsePageRanges } from "@jontro/engine";
 import { expect, test } from "bun:test";
 
-import { copyLossMessage, filesLossMessage, pageRangeMessage, pdfFileName } from "./pdf-text";
+import {
+  copyLossMessage,
+  filesLossMessage,
+  joinPageTexts,
+  pageRangeMessage,
+  parsePageTexts,
+  pdfFileName,
+  scannedMessage,
+} from "./pdf-text";
 
 function messageFor(text: string, pageCount: number): string | undefined {
   const result = parsePageRanges(text, pageCount);
@@ -44,4 +52,34 @@ test("the output name gets .pdf, falls back when empty, and has no folders", () 
   expect(pdfFileName("Report.PDF", "merged.pdf")).toBe("Report.PDF");
   expect(pdfFileName("   ", "merged.pdf")).toBe("merged.pdf");
   expect(pdfFileName("a/b\\c", "merged.pdf")).toBe("a-b-c.pdf");
+});
+
+test("PDF to text's result is parsed strictly, joined by page, and scanned pages are named", () => {
+  const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
+  const pages = parsePageTexts(
+    bytes({
+      pages: [
+        { text: "Hello", scanned: false },
+        { text: "", scanned: true },
+      ],
+    }),
+  );
+  expect(pages).toEqual([
+    { text: "Hello", scanned: false },
+    { text: "", scanned: true },
+  ]);
+  for (const bad of [{ pages: [{ text: 1, scanned: false }] }, { pages: "x" }, {}, null]) {
+    expect(parsePageTexts(bytes(bad))).toBeUndefined();
+  }
+  expect(parsePageTexts(new TextEncoder().encode("{"))).toBeUndefined();
+  expect(joinPageTexts(pages ?? [])).toBe("Page 1\n\nHello\n\n\nPage 2\n\n");
+  expect(scannedMessage(pages ?? [])).toBe("Page 2 looks scanned: almost no text was found there.");
+  const page = (scanned: boolean) => ({ text: "", scanned });
+  expect(scannedMessage([page(true), page(false), page(true), page(true)])).toBe(
+    "Pages 1, 3 and 4 look scanned: almost no text was found there.",
+  );
+  expect(scannedMessage([page(true)])).toBe(
+    "No text found. This PDF looks scanned, so its pages are pictures.",
+  );
+  expect(scannedMessage([page(false)])).toBeUndefined();
 });

@@ -54,3 +54,56 @@ export function pdfFileName(typed: string, fallback: string): string {
   if (name === "") return fallback;
   return /\.pdf$/i.test(name) ? name : `${name}.pdf`;
 }
+
+/** One page of PDF to text's result (D-074). */
+export interface PageText {
+  readonly text: string;
+  readonly scanned: boolean;
+}
+
+/** Parses PDF to text's UTF-8 JSON output. Anything that does not match gives undefined. */
+export function parsePageTexts(bytes: Uint8Array): readonly PageText[] | undefined {
+  let data: unknown;
+  try {
+    data = JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return undefined;
+  }
+  if (typeof data !== "object" || data === null || !("pages" in data)) return undefined;
+  const { pages } = data;
+  if (!Array.isArray(pages)) return undefined;
+  const parsed: PageText[] = [];
+  for (const page of pages) {
+    const one = parsePageText(page);
+    if (one === undefined) return undefined;
+    parsed.push(one);
+  }
+  return parsed;
+}
+
+function parsePageText(page: unknown): PageText | undefined {
+  if (typeof page !== "object" || page === null) return undefined;
+  if (!("text" in page) || !("scanned" in page)) return undefined;
+  const { text, scanned } = page;
+  return typeof text === "string" && typeof scanned === "boolean" ? { text, scanned } : undefined;
+}
+
+/** The whole text, each page under its own "Page N" line. */
+export function joinPageTexts(pages: readonly PageText[]): string {
+  return pages.map(({ text }, index) => `Page ${String(index + 1)}\n\n${text}`).join("\n\n\n");
+}
+
+/** The Note for pages that look scanned, or undefined when none do. */
+export function scannedMessage(pages: readonly PageText[]): string | undefined {
+  const scanned = pages.flatMap(({ scanned: isScanned }, index) => (isScanned ? [index + 1] : []));
+  if (scanned.length === 0) return undefined;
+  if (scanned.length === pages.length) {
+    return "No text found. This PDF looks scanned, so its pages are pictures.";
+  }
+  const last = scanned.pop();
+  const list =
+    scanned.length === 0
+      ? `Page ${String(last)} looks`
+      : `Pages ${scanned.join(", ")} and ${String(last)} look`;
+  return `${list} scanned: almost no text was found there.`;
+}

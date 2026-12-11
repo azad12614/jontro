@@ -2,7 +2,7 @@
 // `document`, so canvases come from OffscreenCanvas and fonts are drawn as paths (M2 step 1).
 import "pdfjs-dist/build/pdf.worker.mjs";
 
-import { getDocument, type PDFDocumentProxy } from "pdfjs-dist";
+import { getDocument, OPS, type PDFDocumentProxy } from "pdfjs-dist";
 
 import type { EngineError } from "../worker/protocol";
 
@@ -175,10 +175,47 @@ export async function renderPage(
   return canvas;
 }
 
-/** The text of one page (numbered from 1), one string per text run. */
-export async function readPageText(pdf: PDFDocumentProxy, pageNumber: number): Promise<string[]> {
+/**
+ * The text of one page (numbered from 1), in the PDF's own text order, with a line break where
+ * PDF.js marks the end of a line. Empty for a page with no text (a scan).
+ */
+export async function readPageText(pdf: PDFDocumentProxy, pageNumber: number): Promise<string> {
   const content = await (await pdf.getPage(pageNumber)).getTextContent();
-  return content.items.flatMap((item) => ("str" in item ? [item.str] : []));
+  return content.items
+    .map((item) => ("str" in item ? item.str + (item.hasEOL ? "\n" : "") : ""))
+    .join("")
+    .trim();
+}
+
+const IMAGE_OPS: ReadonlySet<number> = new Set([
+  OPS.paintImageXObject,
+  OPS.paintImageXObjectRepeat,
+  OPS.paintInlineImageXObject,
+  OPS.paintInlineImageXObjectGroup,
+  OPS.paintImageMaskXObject,
+  OPS.paintImageMaskXObjectGroup,
+  OPS.paintImageMaskXObjectRepeat,
+]);
+
+/** True when the page (numbered from 1) draws at least one image. */
+export async function pageHasImage(pdf: PDFDocumentProxy, pageNumber: number): Promise<boolean> {
+  const { fnArray } = await (await pdf.getPage(pageNumber)).getOperatorList();
+  return fnArray.some((op) => IMAGE_OPS.has(op));
+}
+
+/** `inspect` with PDF.js alone, so text-only tools never load pdf-lib. Nothing is copied, so nothing is lost. */
+export async function inspectPdfjs(input: Uint8Array<ArrayBuffer>): Promise<
+  | {
+      readonly ok: true;
+      readonly info: { readonly pageCount: number; readonly losses: readonly [] };
+    }
+  | { readonly ok: false; readonly error: EngineError }
+> {
+  const opened = await openPdfjs(input);
+  if (!opened.ok) return opened;
+  const pageCount = opened.document.pdf.numPages;
+  await opened.document.close();
+  return { ok: true, info: { pageCount, losses: [] } };
 }
 
 /** A quarter turn clockwise, in degrees. */

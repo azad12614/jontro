@@ -27,7 +27,7 @@ async function probe(page: Page, name: string): Promise<{ result: unknown; files
 
 test("PDF.js renders and reads a page inside our Worker", async ({ page }) => {
   const { result, files } = await probe(page, "hello.pdf");
-  expect(result).toMatchObject({ text: expect.arrayContaining(["Hello"]), wasm: true });
+  expect(result).toMatchObject({ text: expect.stringContaining("Hello"), wasm: true });
   // Something was drawn: an empty page is all white.
   expect(result).not.toMatchObject({ darkPixels: 0 });
   // Helvetica is not embedded and Liberation Sans is not served (GPL, D-068): no request, no 404.
