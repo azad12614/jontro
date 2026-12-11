@@ -10,6 +10,11 @@ const MESSAGES: Record<RunError["kind"], string> = {
   "unknown-file-type": "This tool cannot read this type of file.",
   "unsupported-output-type":
     "This browser cannot save images in this format. Choose another format.",
+  "protected-pdf":
+    "This PDF is protected with a password. Remove the protection first with Unlock PDF.",
+  "needs-password": "Enter the password of this PDF.",
+  "wrong-password": "That password does not open this PDF. Check it and try again.",
+  "broken-pdf": "This PDF is damaged, so the tool cannot read it.",
   "invalid-options": `The tool got a setting it does not know. ${RELOAD}`,
   "malformed-message": `Something went wrong inside the tool. ${RELOAD}`,
   "unknown-tool": `Something went wrong inside the tool. ${RELOAD}`,

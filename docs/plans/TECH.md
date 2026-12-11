@@ -88,6 +88,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `actions/checkout`, `oven-sh/setup-bun`, `actions/upload-artifact` | Get the code, install the pinned Bun, keep the test report on failure. Pinned to commit SHAs |
 | `wrangler` (`apps/site` dev dependency) | Deploys `dist/` to Cloudflare from CI. Its usage metrics are off (`WRANGLER_SEND_METRICS=false`) |
 | `fflate` (engine dependency, and `apps/site` dev dependency for tests) | Writes the ZIP of several outputs, wrapped by `zipFiles` in the engine. The site reads ZIPs with it in Playwright tests. MIT. 0.8.3, because 0.8.4 was under 7 days old when added |
+| `@cantoo/pdf-lib` (engine dependency, M2) | Opens, edits and saves PDFs (every PDF tool but PDF to image and PDF to text), wrapped in `src/pdf/open.ts`. MIT. It brings `culori`, `html-entities` and `node-html-better-parser` (all MIT) for its SVG drawing |
 | `pdfjs-dist` (engine dependency, M2) | Reads, draws and extracts text from PDF pages, inside the engine Worker, wrapped in `src/pdf/pdfjs.ts`. Apache-2.0. Its optional dependency `@napi-rs/canvas` (MIT, native) is used only by Bun and Node; the browser build never loads it |
 | `@jontro/engine` (`apps/site` dependency, `workspace:*`) | The engine package. The site imports the runner, the output rules and each tool's worker file from it |
 
@@ -135,7 +136,8 @@ jontro/
     e2e/                  Playwright tests
   packages/codecs/        own C/C++ codecs built to WASM (mozjpeg, v1.x, D-022)
   packages/engine/        plain TypeScript, no React, no Astro
-    src/pdf/              pdfjs.ts: the PDF.js wrapper (renderPage, readPageText, M2 step 1), then merge, split, compress, protect, ...
+    src/pdf/              pdfjs.ts: the PDF.js wrapper (renderPage, readPageText, M2 step 1); open.ts: openPdf (refuses encrypted PDFs),
+                          openWithPassword (Unlock) and copyLosses; page-ranges.ts: parsePageRanges (M2 step 3); then merge, split, compress, protect, ...
     src/image/            compress, resize, convert, ... encode.ts: encodeImage, which fails if the browser returns another type
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
@@ -220,7 +222,7 @@ Each one is a [Claim] until a spike or a test confirms it. Confirm it in the mil
 | PDF.js renders a page and reads its text inside our own Worker, with `OffscreenCanvas`, in all 3 browsers | Render `hello.pdf` page 1 and read its text from the engine Worker in Playwright | M2 step 1. **Confirmed** in all 3 (`e2e/pdfjs.e2e.ts`). Needs an `OffscreenCanvas` factory, a no-op filter factory and `disableFontFace` (no `document` in a Worker). PDF.js's worker code then starts itself and posts a handshake, which the runner skips (D-062) |
 | PDF.js loads WASM decoders (JPX, JBIG2), so the CSP needs `'wasm-unsafe-eval'` | Render a JPX page under the CSP in all 3 browsers | M2 step 1. **Not needed** (D-063). PDF.js uses WASM for JBIG2, JPX, ICC colour and PostScript functions, each with a JS fallback [Fact, source]. The page's meta CSP does not cover our Worker: WASM compiles there in all 3 browsers (`e2e/pdfjs.e2e.ts`). The JPX and JBIG2 decoders still load their files from `wasmUrl`, served by us (step 5) |
 | pdf-lib `embedJpg` ignores EXIF orientation, so image to PDF needs its own rotation | Embed an orientation-6 JPEG, render with PDF.js | M2 |
-| Many bank PDFs carry an owner password, which pdf-lib refuses; `@cantoo/pdf-lib` can decrypt them with an empty user password | A restricted fixture through merge, then reopen in poppler | M2 |
+| Many bank PDFs carry an owner password, which pdf-lib refuses; `@cantoo/pdf-lib` can decrypt them with an empty user password | A restricted fixture through merge, then reopen in poppler | M2 step 3. **Confirmed** for AES-256 and RC4 128-bit, but not used: the saved copy is no longer encrypted, so it would lose its print and copy limits. Every tool but Unlock refuses an encrypted PDF, and Unlock needs the owner password for a restricted one (D-066, `test/pdf-open.test.ts`). Also found: pdf-lib loads a file with a PDF header but no valid catalog and fails only on first use, so the open functions read the page count at once |
 | `copyPages` drops form fields, bookmarks and links | Merge a form PDF and a bookmarked PDF, inspect the output | M2 |
 | A full rewrite by pdf-lib drops old saved versions (incremental updates) | Save a PDF with an incremental update that holds old metadata, clean it, grep the bytes | M2 |
 | Readers accept `%PDF-` within the first 1024 bytes | Open a fixture with 100 junk bytes first in PDF.js and poppler | M1 (magic bytes). **Poppler confirmed:** `pdfinfo` reads `fixtures/junk-before-header.pdf`. **PDF.js confirmed** in M2 step 1 (`test/pdfjs.test.ts`) |
@@ -335,7 +337,7 @@ The CSP comes from **two places**, and the browser enforces both:
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
-**Tests that exist (M0 to M2 step 2):**
+**Tests that exist (M0 to M2 step 3):**
 
 | File | What it checks |
 |---|---|
@@ -346,6 +348,8 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/worker.test.ts` | Protocol parsing, the Worker side, the runner (one job at a time, cancel, crash, unreadable message), the PDF.js handshake skip (D-062), and reverse-bytes in a real module Worker |
 | `packages/engine/test/output.test.ts` | Output names (suffix, unique, NFC, no folder separators), "never a bigger file", and UTF-8 names in a ZIP |
 | `packages/engine/test/encode.test.ts` | `encodeImage` fails with a typed error when the browser returns another type |
+| `packages/engine/test/pdf-open.test.ts` | `openPdf` on the fixtures: plain PDFs open, every encrypted one is refused, broken files fail, metadata is left alone. `openWithPassword`: user or owner password, owner only for a restricted PDF, missing and wrong passwords. `copyLosses` finds form fields, bookmarks and a signature |
+| `packages/engine/test/page-ranges.test.ts` | `parsePageRanges`: single pages, ranges, open ranges, order kept, and each typed error |
 | `packages/engine/test/pdfjs.test.ts` | PDF.js reads page text, and opens a PDF whose header comes after junk bytes |
 | `apps/site/src/lib/*.test.ts` | The tool registry, search, network log text, file sizes and run error messages |
 | `apps/site/e2e/header.e2e.ts`, `network-log.e2e.ts` | The menu and search, and the network log (D-051, D-055) |

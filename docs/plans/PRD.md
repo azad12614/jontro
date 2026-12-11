@@ -60,7 +60,7 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 | 6 | Watermark | 109 | Text or image, opacity, angle, position, page range. |
 | 7 | Page numbers and stamps | 110, 116 to 118 | Page numbers, header and footer, date, Bates numbers. Position, format, start number, page range. |
 | 8 | Protect | 141 | AES-256. User password, optional owner password and permissions. |
-| 9 | Unlock | 140 | The user gives the known password. The output opens with no password. No cracking. |
+| 9 | Unlock | 140 | The user gives the known password: the user or owner password, and the owner password for a PDF that only limits printing or copying (D-066). The output opens with no password. No cracking. |
 | 10 | Compress | 92 | Re-encodes JPEG images at a chosen level. Shows the size before and after. Says "already small" when it cannot help. |
 | 11 | PDF to text | 105 | Text from every page, copy or download as `.txt`. Says "no text found, this looks scanned" for image-only PDFs. |
 | 12 | Remove PDF metadata | 107 | Shows, then removes, the Info fields, the XMP block, annotation authors (`/T`), embedded files and the document ID. The output has no title, author, creator or producer, and no old saved version inside it. |
@@ -89,7 +89,7 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 
 - Drag and drop, file picker, and paste.
 - Processing runs in a Web Worker, so the page never freezes. A progress bar and a cancel button.
-- A clear error for a broken or wrong-type file. A password-protected PDF asks for its password in the tool. A PDF that opens without a password but limits editing (an owner password) is decrypted first and works like any other (D-037).
+- A clear error for a broken or wrong-type file. Every PDF tool but Unlock refuses an encrypted PDF, including one that opens without a password but limits printing or copying (an owner password), and points to Unlock (D-066).
 - **Never a bigger file.** If a compress or convert output is not smaller than the input where size is the goal, the tool keeps the original and says so (D-037).
 - **File names:** the original name plus a suffix (`scan-compressed.jpg`). Names inside a ZIP are unique (`scan.jpg`, `scan-2.jpg`) and stored as UTF-8 (D-037).
 - File type comes from magic bytes. A PDF header is accepted anywhere in the first 1024 bytes (D-037).

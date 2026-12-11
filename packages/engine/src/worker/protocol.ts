@@ -10,6 +10,10 @@ export type EngineError =
   | { readonly kind: "invalid-options" }
   | { readonly kind: "unknown-file-type" }
   | { readonly kind: "unsupported-output-type" }
+  | { readonly kind: "protected-pdf" }
+  | { readonly kind: "needs-password" }
+  | { readonly kind: "wrong-password" }
+  | { readonly kind: "broken-pdf" }
   | { readonly kind: "internal" };
 
 const ENGINE_ERROR_KINDS = [
@@ -18,6 +22,10 @@ const ENGINE_ERROR_KINDS = [
   "invalid-options",
   "unknown-file-type",
   "unsupported-output-type",
+  "protected-pdf",
+  "needs-password",
+  "wrong-password",
+  "broken-pdf",
   "internal",
 ] as const;
 
