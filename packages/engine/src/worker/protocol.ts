@@ -40,9 +40,13 @@ export interface FileInfo {
   readonly losses: readonly CopyLoss[];
 }
 
-/** `run` runs the tool. `inspect` reads one file (`inputs[0]`) and answers with its `FileInfo`. */
+/**
+ * `run` runs the tool. `inspect` reads one file (`inputs[0]`) and answers with its `FileInfo`.
+ * `render` draws one page of a PDF as a thumbnail; its options are `{ page, width }` and its inputs
+ * are the file, or nothing to reuse the file the Worker already holds open.
+ */
 export interface RunRequest {
-  readonly type: "run" | "inspect";
+  readonly type: "run" | "inspect" | "render";
   readonly jobId: number;
   readonly tool: string;
   readonly options: unknown;
@@ -53,6 +57,7 @@ export type WorkerResponse =
   | { readonly type: "progress"; readonly jobId: number; readonly fraction: number }
   | { readonly type: "done"; readonly jobId: number; readonly outputs: readonly ArrayBuffer[] }
   | { readonly type: "inspected"; readonly jobId: number; readonly info: FileInfo }
+  | { readonly type: "rendered"; readonly jobId: number; readonly image: ImageBitmap }
   /** `jobId` is null when the request was too malformed to read its job id. */
   | { readonly type: "error"; readonly jobId: number | null; readonly error: EngineError };
 
@@ -98,10 +103,14 @@ function parseFileInfo(value: unknown): Parsed<FileInfo> {
   return { ok: true, value: { pageCount, losses } };
 }
 
+const REQUEST_TYPES = ["run", "inspect", "render"] as const;
+
 /** Parses a message that arrived in the Worker. */
 export function parseRunRequest(data: unknown): Parsed<RunRequest> {
   if (typeof data !== "object" || data === null) return { ok: false };
-  if (!("type" in data) || (data.type !== "run" && data.type !== "inspect")) return { ok: false };
+  if (!("type" in data)) return { ok: false };
+  const type = REQUEST_TYPES.find((known) => known === data.type);
+  if (type === undefined) return { ok: false };
   if (!("jobId" in data) || !("tool" in data) || !("inputs" in data)) return { ok: false };
   const jobId = parseJobId(data.jobId);
   const inputs = parseBuffers(data.inputs);
@@ -109,7 +118,7 @@ export function parseRunRequest(data: unknown): Parsed<RunRequest> {
   const options = "options" in data ? data.options : undefined;
   return {
     ok: true,
-    value: { type: data.type, jobId: jobId.value, tool: data.tool, options, inputs: inputs.value },
+    value: { type, jobId: jobId.value, tool: data.tool, options, inputs: inputs.value },
   };
 }
 
@@ -155,6 +164,13 @@ export function parseWorkerResponse(data: unknown): Parsed<WorkerResponse> {
     const info = parseFileInfo(data.info);
     return info.ok
       ? { ok: true, value: { type: "inspected", jobId: jobId.value, info: info.value } }
+      : { ok: false };
+  }
+  if (data.type === "rendered" && "image" in data) {
+    // Bun has no ImageBitmap, so in tests every image is rejected.
+    const { image } = data;
+    return typeof ImageBitmap === "function" && image instanceof ImageBitmap
+      ? { ok: true, value: { type: "rendered", jobId: jobId.value, image } }
       : { ok: false };
   }
   if (data.type === "done" && "outputs" in data) {

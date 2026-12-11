@@ -1,8 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
+import { createThumbnailRenderer } from "../src/pdf/pdfjs";
 import { pdfShellTool } from "../src/pdf-shell/pdf-shell";
 import { reverseBytesTool } from "../src/reverse-bytes/reverse-bytes";
-import { parseRunRequest, parseWorkerResponse, type WorkerResponse } from "../src/worker/protocol";
+import {
+  type EngineError,
+  parseRunRequest,
+  parseWorkerResponse,
+  type WorkerResponse,
+} from "../src/worker/protocol";
 import {
   createToolRunner,
   fromWorker,
@@ -17,7 +23,7 @@ function bytes(...values: number[]): Uint8Array<ArrayBuffer> {
 
 /** Runs `handleMessage` and collects what it posts. */
 async function serve(data: unknown, tool: WorkerTool = reverseBytesTool) {
-  const posted: { response: WorkerResponse; transfer: ArrayBuffer[] }[] = [];
+  const posted: { response: WorkerResponse; transfer: Transferable[] }[] = [];
   await handleMessage(data, tool, (response, transfer) => {
     posted.push({ response, transfer });
   });
@@ -356,6 +362,97 @@ describe("inspect (D-067)", () => {
         ok: false,
         error: { kind: "invalid-options" },
       });
+    }
+  });
+});
+
+describe("render (M2 step 5b)", () => {
+  const request = { type: "render", jobId: 4, tool: "pdf-shell", options: { page: 1, width: 100 } };
+  const error = (
+    kind: EngineError["kind"],
+  ): { response: WorkerResponse; transfer: Transferable[] }[] => [
+    { response: { type: "error", jobId: 4, error: { kind } }, transfer: [] },
+  ];
+  async function fixtureBuffer(name: string): Promise<ArrayBuffer> {
+    return Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer();
+  }
+
+  test("parses render requests, and rejects a rendered answer that is not an ImageBitmap", () => {
+    expect(parseRunRequest({ ...request, inputs: [] }).ok).toBe(true);
+    expect(parseRunRequest({ ...request, type: "draw", inputs: [] }).ok).toBe(false);
+    expect(parseWorkerResponse({ type: "rendered", jobId: 1, image: new ArrayBuffer(1) })).toEqual({
+      ok: false,
+    });
+  });
+
+  test("the Worker side refuses bad render requests with typed errors", async () => {
+    const two = [new ArrayBuffer(1), new ArrayBuffer(1)];
+    expect(await serve({ ...request, inputs: two }, pdfShellTool)).toEqual(
+      error("malformed-message"),
+    );
+    expect(await serve({ ...request, tool: "reverse-bytes", inputs: [] })).toEqual(
+      error("internal"),
+    );
+    // A fresh renderer holds no file, so a request without one does not match.
+    const tool: WorkerTool = { ...pdfShellTool, render: createThumbnailRenderer() };
+    expect(await serve({ ...request, inputs: [] }, tool)).toEqual(error("malformed-message"));
+    const restricted = [await fixtureBuffer("restricted.pdf")];
+    expect(await serve({ ...request, inputs: restricted }, tool)).toEqual(error("protected-pdf"));
+    for (const options of [
+      { page: 2, width: 100 },
+      { page: 0, width: 100 },
+      { page: 1, width: 0 },
+      { page: 1, width: 1025 },
+      { page: 1, width: 1.5 },
+      { page: 1, width: 100, extra: true },
+    ]) {
+      const inputs = [await fixtureBuffer("hello.pdf")];
+      expect(await serve({ ...request, options, inputs }, tool)).toEqual(error("invalid-options"));
+    }
+  });
+
+  test("the runner sends a file's bytes once, and again after the Worker restarts", async () => {
+    class FakeBitmap implements ImageBitmap {
+      readonly width = 1;
+      readonly height = 1;
+      close(): void {
+        // Nothing to free.
+      }
+    }
+    Object.defineProperty(globalThis, "ImageBitmap", { value: FakeBitmap, configurable: true });
+    const received: number[] = [];
+    const tool: WorkerTool = {
+      ...pdfShellTool,
+      render: (input) => {
+        received.push(input?.byteLength ?? 0);
+        return Promise.resolve({ ok: true, image: new FakeBitmap() });
+      },
+    };
+    // No structured clone here: it would turn the fake bitmap into a plain object.
+    let crash = (): void => undefined;
+    const spawn: SpawnWorker = (events) => ({
+      post: (message) => {
+        crash = () => {
+          events.onCrash();
+        };
+        void handleMessage(message, tool, (response) => {
+          events.onMessage(response);
+        });
+      },
+      terminate: () => undefined,
+    });
+    try {
+      const runner = createToolRunner(spawn);
+      const first = new Blob([bytes(1, 2, 3)]);
+      expect((await runner.render("pdf-shell", first, 1, 100)).ok).toBe(true);
+      expect((await runner.render("pdf-shell", first, 2, 100)).ok).toBe(true);
+      expect((await runner.render("pdf-shell", new Blob([bytes(9)]), 1, 100)).ok).toBe(true);
+      crash();
+      expect((await runner.render("pdf-shell", first, 1, 100)).ok).toBe(true);
+      // 3 bytes, reused, a new 1-byte file, then the first file again after the restart.
+      expect(received).toEqual([3, 0, 1, 3]);
+    } finally {
+      Reflect.deleteProperty(globalThis, "ImageBitmap");
     }
   });
 });

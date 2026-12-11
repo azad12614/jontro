@@ -6,6 +6,8 @@ import {
   type WorkerResponse,
 } from "./protocol";
 
+type Answer<T> = ({ readonly ok: true } & T) | { readonly ok: false; readonly error: EngineError };
+
 type ToolResult =
   | { readonly ok: true; readonly outputs: readonly Uint8Array<ArrayBuffer>[] }
   | { readonly ok: false; readonly error: EngineError };
@@ -19,15 +21,18 @@ export interface WorkerTool {
     reportProgress: (fraction: number) => void,
   ): Promise<ToolResult>;
   /** Reads one file before the run (D-067). Tools without it answer `inspect` with `internal`. */
-  inspect?(
-    input: Uint8Array<ArrayBuffer>,
-  ): Promise<
-    | { readonly ok: true; readonly info: FileInfo }
-    | { readonly ok: false; readonly error: EngineError }
-  >;
+  inspect?(input: Uint8Array<ArrayBuffer>): Promise<Answer<{ readonly info: FileInfo }>>;
+  /**
+   * Draws one page as a thumbnail. `input` is a new file to open, or undefined to reuse the open one.
+   * Tools without it answer `render` with `internal`.
+   */
+  render?(
+    input: Uint8Array<ArrayBuffer> | undefined,
+    options: unknown,
+  ): Promise<Answer<{ readonly image: ImageBitmap }>>;
 }
 
-export type PostResponse = (response: WorkerResponse, transfer: ArrayBuffer[]) => void;
+export type PostResponse = (response: WorkerResponse, transfer: Transferable[]) => void;
 
 /** Handles one message that arrived in the Worker. Never throws: every failure is posted as an error. */
 export async function handleMessage(
@@ -50,6 +55,12 @@ export async function handleMessage(
   if (request.value.type === "inspect") {
     // Exactly one file; anything else is a message that does not match (fail safe).
     await inspect(jobId, inputs.length === 1 ? inputs[0] : undefined, tool, post);
+    return;
+  }
+  if (request.value.type === "render") {
+    // At most one file; more is a message that does not match (fail safe).
+    if (inputs.length > 1) post({ type: "error", jobId, error: { kind: "malformed-message" } }, []);
+    else await render(jobId, inputs[0], request.value.options, tool, post);
     return;
   }
   const reportProgress = (fraction: number): void => {
@@ -87,6 +98,23 @@ async function inspect(
     const result = await tool.inspect?.(input);
     if (result === undefined) post({ type: "error", jobId, error: { kind: "internal" } }, []);
     else if (result.ok) post({ type: "inspected", jobId, info: result.info }, []);
+    else post({ type: "error", jobId, error: result.error }, []);
+  } catch {
+    post({ type: "error", jobId, error: { kind: "internal" } }, []);
+  }
+}
+
+async function render(
+  jobId: number,
+  input: Uint8Array<ArrayBuffer> | undefined,
+  options: unknown,
+  tool: WorkerTool,
+  post: PostResponse,
+): Promise<void> {
+  try {
+    const result = await tool.render?.(input, options);
+    if (result === undefined) post({ type: "error", jobId, error: { kind: "internal" } }, []);
+    else if (result.ok) post({ type: "rendered", jobId, image: result.image }, [result.image]);
     else post({ type: "error", jobId, error: result.error }, []);
   } catch {
     post({ type: "error", jobId, error: { kind: "internal" } }, []);

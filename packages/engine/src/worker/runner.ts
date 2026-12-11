@@ -22,9 +22,13 @@ export type RunResult =
 type InspectResult =
   { readonly ok: true; readonly info: FileInfo } | { readonly ok: false; readonly error: RunError };
 
+type RenderResult =
+  | { readonly ok: true; readonly image: ImageBitmap }
+  | { readonly ok: false; readonly error: RunError };
+
 /** The parts of a Worker the runner uses. Tests give a fake; pages wrap a real one with `fromWorker`. */
 interface WorkerHandle {
-  post(request: RunRequest, transfer: ArrayBuffer[]): void;
+  post(request: RunRequest, transfer: Transferable[]): void;
   terminate(): void;
 }
 
@@ -78,6 +82,11 @@ export interface ToolRunner {
    * so `cancel` stops it too. The input buffer is transferred.
    */
   inspect(tool: string, input: Uint8Array<ArrayBuffer>): Promise<InspectResult>;
+  /**
+   * Draws one page of `file` (numbered from 1) as a thumbnail `width` pixels wide, in the same
+   * one-job slot. The file's bytes go to the Worker only when it does not hold this file open yet.
+   */
+  render(tool: string, file: Blob, page: number, width: number): Promise<RenderResult>;
   /** Stops the running job by terminating the Worker. The next run starts a new one. */
   cancel(): void;
   /**
@@ -87,7 +96,10 @@ export interface ToolRunner {
   prepare(): void;
 }
 
-type JobAnswer = Extract<WorkerResponse, { type: "done" } | { type: "inspected" }>;
+type JobAnswer = Extract<
+  WorkerResponse,
+  { type: "done" } | { type: "inspected" } | { type: "rendered" }
+>;
 
 interface ActiveJob {
   readonly jobId: number;
@@ -101,6 +113,8 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
   let worker: WorkerHandle | undefined;
   let active: ActiveJob | undefined;
   let nextJobId = 1;
+  /** The file the current Worker holds open for `render`. A new Worker holds none. */
+  let openFile: Blob | undefined;
 
   function finish(answer: JobAnswer | RunError): void {
     const job = active;
@@ -111,6 +125,7 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
   function stopWorker(): void {
     worker?.terminate();
     worker = undefined;
+    openFile = undefined;
   }
 
   function onMessage(data: unknown): void {
@@ -177,6 +192,18 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
       if ("kind" in answer) return { ok: false, error: answer };
       if (answer.type !== "inspected") return wrongAnswer();
       return { ok: true, info: answer.info };
+    },
+    async render(tool, file, page, width) {
+      if (active !== undefined) return { ok: false, error: { kind: "busy" } };
+      const send = file !== openFile;
+      const inputs = send ? [new Uint8Array(await file.arrayBuffer())] : [];
+      // Until the Worker confirms it opened the new file, it holds no file we know of.
+      if (send) openFile = undefined;
+      const answer = await start("render", tool, { page, width }, inputs, () => undefined);
+      if ("kind" in answer) return { ok: false, error: answer };
+      if (answer.type !== "rendered") return wrongAnswer();
+      if (send) openFile = file;
+      return { ok: true, image: answer.image };
     },
     prepare() {
       worker ??= spawn({ onMessage, onCrash });

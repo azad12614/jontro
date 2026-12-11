@@ -176,3 +176,55 @@ export async function readPageText(pdf: PDFDocumentProxy, pageNumber: number): P
   const content = await (await pdf.getPage(pageNumber)).getTextContent();
   return content.items.flatMap((item) => ("str" in item ? [item.str] : []));
 }
+
+/** The widest thumbnail a page may ask for, in pixels. */
+const MAX_THUMBNAIL_WIDTH = 1024;
+
+type ThumbnailResult =
+  | { readonly ok: true; readonly image: ImageBitmap }
+  | { readonly ok: false; readonly error: EngineError };
+
+/**
+ * Makes a `render` handler for a tool (`WorkerTool.render`). It keeps the last PDF open between
+ * calls, so each thumbnail does not read the whole file again. A new file closes the old one.
+ * Options: `{ page, width }`, page numbered from 1, width in pixels.
+ */
+export function createThumbnailRenderer(): (
+  input: Uint8Array<ArrayBuffer> | undefined,
+  options: unknown,
+) => Promise<ThumbnailResult> {
+  let open: PdfjsDocument | undefined;
+  return async (input, options) => {
+    if (input !== undefined) {
+      await open?.close();
+      open = undefined;
+      const opened = await openPdfjs(input);
+      if (!opened.ok) return opened;
+      open = opened.document;
+    }
+    // No file sent and none open: the page lost track of the Worker's state.
+    if (open === undefined) return { ok: false, error: { kind: "malformed-message" } };
+    const parsed = parseThumbnailOptions(options, open.pdf.numPages);
+    if (parsed === undefined) return { ok: false, error: { kind: "invalid-options" } };
+    const page = await open.pdf.getPage(parsed.page);
+    const scale = parsed.width / page.getViewport({ scale: 1 }).width;
+    const canvas = await renderPage(open.pdf, parsed.page, scale);
+    return { ok: true, image: canvas.transferToImageBitmap() };
+  };
+}
+
+function parseThumbnailOptions(
+  options: unknown,
+  pageCount: number,
+): { readonly page: number; readonly width: number } | undefined {
+  if (typeof options !== "object" || options === null || Object.keys(options).length !== 2) {
+    return undefined;
+  }
+  if (!("page" in options) || !("width" in options)) return undefined;
+  const { page, width } = options;
+  if (typeof page !== "number" || !Number.isInteger(page) || page < 1 || page > pageCount) {
+    return undefined;
+  }
+  if (typeof width !== "number" || !Number.isInteger(width) || width < 1) return undefined;
+  return width > MAX_THUMBNAIL_WIDTH ? undefined : { page, width };
+}
