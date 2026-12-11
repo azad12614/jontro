@@ -4,4 +4,4 @@ exact = true
 # Install only releases at least 7 days old, in seconds (global rule 22).
 minimumReleaseAge = 604800
 
-# bun test runs every *.test.ts (engine and scripts). Playwright files end in .e2e.ts, so bun test skips them.
+# bun test runs every *.test.ts (engine, site and scripts). Playwright files end in .e2e.ts, so bun test skips them.

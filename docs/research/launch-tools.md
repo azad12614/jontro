@@ -211,9 +211,21 @@ D-027 changed the launch to 27 easy tools. The 7 new tools and the Canvas-based 
 
 **Consequences:** filters are written as own pixel loops; every encode checks `blob.type`; stitch detects the canvas limit at runtime; WebP output on Safari uses a `@jsquash/webp` fallback (D-028); CI must run WebKit from M0.
 
+### Slug check, 11 December 2026 [Fact]
+
+Google autocomplete (English, US) for the seed words behind the 27 tool slugs in `apps/site/src/lib/tools.ts`. Autocomplete shows that a term is searched, not how often.
+
+| Seed | First suggestions | Result |
+|---|---|---|
+| `remove exif`, `remove metadata`, `remove photo` | remove exif data, remove metadata from photo, remove photo metadata | "remove photo data" is not searched. Slug changed to `remove-photo-metadata` |
+| `stitch`, `combine images` | stitch fix, stitch (cartoon) / combine images, combine images into one | "stitch" means other things. Slug changed to `combine-images` |
+| `add page numbers`, `pdf page num` | add page numbers to pdf, pdf page numbering | `pdf-page-numbers` kept |
+| `blur image`, `blur face` | blur image, blur image online free, blur face in photo | `blur-image` kept |
+| `organize pdf`, `crop pdf`, `pdf to text`, `image to base64`, `add text to`, `favicon`, `image border`, `image filter`, `pdf metadata`, `pdf inspector` | each returns its own term first, or the slug's words (organize pdf pages, add text to image, favicon maker, pdf metadata remover) | kept |
+
 ## Sources
 
-- Google autocomplete endpoint `suggestqueries.google.com`, queried 10 December 2026
+- Google autocomplete endpoint `suggestqueries.google.com`, queried 10 December 2026 and 11 December 2026 (slug check)
 - https://www.ilovepdf.com/ and https://www.iloveimg.com/ home pages, 10 December 2026
 - npm registry: `@cantoo/pdf-lib`, `qpdf-wasm-esm-embedded`, `@jsquash/*`, `@mediapipe/tasks-vision`, `onnxruntime-web`, `@huggingface/transformers`, `mupdf` (AGPL, out)
 - qpdf, DIS and U-2-Net LICENSE files on GitHub

@@ -31,7 +31,7 @@ Status: the current milestone and its "done when" line are in `docs/plans/PLAN.m
 - Deploy: only CI deploys, on a push to `main` after all checks pass (`bun run deploy` in `apps/site`). The Cloudflare token lives in GitHub secrets only
 - `bun run check`: format check, lint, typecheck, tests, knip, the em dash and license checks, the build and the JS size check. Run it before every push (the `lefthook` pre-push hook runs it too).
 - Single checks: `bun run lint`, `bun run typecheck`, `bun run knip`, `bun run check:em-dash`, `bun run check:licenses`, `bun run check:js-size` (after a build).
-- `bun test` (engine and check script tests, `*.test.ts`), `bun run test:e2e` (Playwright, 3 browsers, `*.e2e.ts`)
+- `bun test` (engine, site and check script tests, `*.test.ts`), `bun run test:e2e` (Playwright, 3 browsers, `*.e2e.ts`)
 
 ## Rules
 

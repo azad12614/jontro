@@ -1,0 +1,185 @@
+/**
+ * The tool registry: the one list of v1.0 tools (PLAN.md, M1 step 2, ROADMAP.md).
+ * The menu, search, home page, category pages and sitemap all read from it.
+ * Names and descriptions follow `docs/mockups/` where the mockups show them. Slugs follow real
+ * search terms (`docs/research/launch-tools.md`, "Slug check").
+ */
+
+type ToolCategory = "pdf" | "image";
+
+export interface Tool {
+  /** The page lives at `/tools/<slug>/`. Lowercase words joined by hyphens. */
+  readonly slug: string;
+  readonly name: string;
+  readonly category: ToolCategory;
+  /** One line, shown in the menu, search and home page cells. */
+  readonly description: string;
+}
+
+/** In roadmap order, which is also the order on the home page and in the menu. */
+export const TOOLS: readonly Tool[] = [
+  // PDF (14)
+  {
+    slug: "merge-pdf",
+    name: "Merge PDF",
+    category: "pdf",
+    description: "Put several PDFs into one.",
+  },
+  {
+    slug: "split-pdf",
+    name: "Split PDF",
+    category: "pdf",
+    description: "Split by ranges, every N pages, or odd and even.",
+  },
+  {
+    slug: "organize-pdf",
+    name: "Organize pages",
+    category: "pdf",
+    description: "Rotate, delete, reorder and duplicate pages.",
+  },
+  {
+    slug: "image-to-pdf",
+    name: "Image to PDF",
+    category: "pdf",
+    description: "Turn JPG, PNG, WebP, BMP or GIF into a PDF.",
+  },
+  {
+    slug: "pdf-to-image",
+    name: "PDF to image",
+    category: "pdf",
+    description: "Save each page as JPG, PNG or WebP.",
+  },
+  {
+    slug: "watermark-pdf",
+    name: "Watermark PDF",
+    category: "pdf",
+    description: "Stamp text or an image on every page.",
+  },
+  {
+    slug: "pdf-page-numbers",
+    name: "Page numbers",
+    category: "pdf",
+    description: "Add numbers, a header, a footer or Bates codes.",
+  },
+  {
+    slug: "protect-pdf",
+    name: "Protect PDF",
+    category: "pdf",
+    description: "Lock a PDF with a password (AES-256).",
+  },
+  {
+    slug: "unlock-pdf",
+    name: "Unlock PDF",
+    category: "pdf",
+    description: "Remove a password you know.",
+  },
+  {
+    slug: "compress-pdf",
+    name: "Compress PDF",
+    category: "pdf",
+    description: "Shrink scanned PDFs by re-encoding their images.",
+  },
+  {
+    slug: "pdf-to-text",
+    name: "PDF to text",
+    category: "pdf",
+    description: "Copy out the text of every page.",
+  },
+  {
+    slug: "remove-pdf-metadata",
+    name: "Remove PDF metadata",
+    category: "pdf",
+    description: "Clear the author, dates and hidden document data.",
+  },
+  {
+    slug: "crop-pdf",
+    name: "Crop PDF",
+    category: "pdf",
+    description: "Crop pages, change the page size or add margins.",
+  },
+  {
+    slug: "pdf-inspector",
+    name: "PDF inspector",
+    category: "pdf",
+    description: "See the version, pages, sizes, fonts and encryption.",
+  },
+  // Image (13)
+  {
+    slug: "compress-image",
+    name: "Compress image",
+    category: "image",
+    description: "Smaller files, at a quality or a target size.",
+  },
+  {
+    slug: "resize-image",
+    name: "Resize image",
+    category: "image",
+    description: "Resize one photo or a whole batch.",
+  },
+  {
+    slug: "convert-image",
+    name: "Convert image",
+    category: "image",
+    description: "Change between JPG, PNG and WebP.",
+  },
+  {
+    slug: "crop-image",
+    name: "Crop image",
+    category: "image",
+    description: "Crop, rotate, flip or crop to a circle.",
+  },
+  {
+    slug: "remove-photo-metadata",
+    name: "Remove photo metadata",
+    category: "image",
+    description: "Strip GPS and camera data, pixels untouched.",
+  },
+  {
+    slug: "watermark-image",
+    name: "Watermark image",
+    category: "image",
+    description: "Add your name or logo to photos.",
+  },
+  {
+    slug: "blur-image",
+    name: "Blur and pixelate",
+    category: "image",
+    description: "Hide faces, plates or numbers.",
+  },
+  {
+    slug: "image-filters",
+    name: "Filters",
+    category: "image",
+    description: "Grayscale, sepia, brightness and more.",
+  },
+  {
+    slug: "add-text-to-image",
+    name: "Add text",
+    category: "image",
+    description: "Put a caption or any text on a photo.",
+  },
+  {
+    slug: "image-border",
+    name: "Border and corners",
+    category: "image",
+    description: "Add a border or round the corners.",
+  },
+  {
+    slug: "favicon-maker",
+    name: "Favicon maker",
+    category: "image",
+    description: "Make a favicon and an ICO file from an image.",
+  },
+  {
+    slug: "image-to-base64",
+    name: "Image to Base64",
+    category: "image",
+    description: "Turn an image into a Base64 data URL.",
+  },
+  {
+    slug: "combine-images",
+    name: "Combine images",
+    category: "image",
+    description: "Stack screenshots or photos into one image.",
+  },
+];
