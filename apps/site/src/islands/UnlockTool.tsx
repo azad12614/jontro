@@ -1,8 +1,9 @@
 import { outputName } from "@jontro/engine";
 import UnlockWorker from "@jontro/engine/unlock/worker?worker";
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { PasswordField } from "@/islands/shell/PasswordField";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
@@ -15,7 +16,6 @@ export function UnlockTool() {
   const [file, setFile] = useState<TrayFile | undefined>(undefined);
   const [ready, setReady] = useState(false);
   const [password, setPassword] = useState("");
-  const passwordId = useId();
   const { state, run, inspect, reset, dismiss } = useToolRunner(() => new UnlockWorker());
 
   const choose = (next: TrayFile | undefined): void => {
@@ -54,31 +54,16 @@ export function UnlockTool() {
       </div>
       <div className="flex flex-[1_1_300px] flex-col gap-4">
         {ready && (
-          <div>
-            <label
-              htmlFor={passwordId}
-              className="block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase"
-            >
-              Password
-            </label>
-            <input
-              id={passwordId}
-              type="password"
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                dismiss();
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") unlock();
-              }}
-              autoComplete="off"
-              className="mt-2 h-11 w-full border-2 border-field bg-sunk px-3 font-data text-[0.9375rem] text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            />
-            <p className="mt-2 text-sm text-muted">
-              The password to open the PDF, or its owner password.
-            </p>
-          </div>
+          <PasswordField
+            label="Password"
+            value={password}
+            onChange={(value) => {
+              setPassword(value);
+              dismiss();
+            }}
+            help="The password to open the PDF, or its owner password."
+            onEnter={unlock}
+          />
         )}
         <RunPanel
           state={state}

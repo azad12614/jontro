@@ -1,0 +1,20 @@
+---
+// Protect PDF (PRD tool 8, M2 step 8b, D-078). Live on merge, with no noindex (D-060).
+import { ProtectTool } from "@/islands/ProtectTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Protect PDF"
+  description="Add a password to a PDF with AES-256, and limit printing, copying and changes if you want. Free, and it runs in your browser: your files and passwords are never uploaded."
+  lead="Add a password to a PDF, so it opens only with that password. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="PDF tools"
+  limits="one PDF at a time, not one that is already protected. AES-256, which current PDF readers open; very old ones may not. Limits on printing, copying and changes are a request to the reader app: most apps obey them, but some ignore them. Only the open password locks the file. A digital signature does not survive."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Type the password twice. To limit printing, copying or changes, tick the box and set an owner password.",
+    "Press Protect PDF, then download it.",
+  ]}
+>
+  <ProtectTool client:load />
+</ToolLayout>
