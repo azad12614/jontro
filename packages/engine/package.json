@@ -12,7 +12,8 @@
     "./zip": "./src/output/zip.ts",
     "./pdf": "./src/pdf/pdfjs.ts",
     "./pdf-shell/worker": "./src/pdf-shell/worker.ts",
-    "./merge/worker": "./src/merge/worker.ts"
+    "./merge/worker": "./src/merge/worker.ts",
+    "./split/worker": "./src/split/worker.ts"
   },
   "scripts": {
     "test": "bun test",

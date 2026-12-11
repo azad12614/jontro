@@ -1,5 +1,4 @@
-import { PDFDocument } from "@cantoo/pdf-lib";
-
+import { copyPages } from "../pdf/copy-pages";
 import { inspectPdf, openPdf } from "../pdf/open";
 import type { WorkerTool } from "../worker/serve-tool";
 
@@ -13,17 +12,14 @@ export const mergeTool: WorkerTool = {
   inspect: inspectPdf,
   async run(inputs, options, reportProgress) {
     if (inputs.length < 2 || !hasNoOptions(options)) return invalidOptions;
-    // No Producer or dates from pdf-lib: the new file says nothing about the tool.
-    const merged = await PDFDocument.create({ updateMetadata: false });
+    const parts = [];
     for (const [index, input] of inputs.entries()) {
       const opened = await openPdf(input);
       if (!opened.ok) return opened;
-      const pages = await merged.copyPages(opened.pdf, opened.pdf.getPageIndices());
-      for (const page of pages) merged.addPage(page);
+      parts.push({ source: opened.pdf, pages: opened.pdf.getPageIndices() });
       reportProgress((index + 1) / (inputs.length + 1));
     }
-    const saved = await merged.save();
-    return { ok: true, outputs: [ownBytes(saved)] };
+    return { ok: true, outputs: [await copyPages(parts)] };
   },
 };
 
@@ -34,12 +30,4 @@ function hasNoOptions(options: unknown): boolean {
     options === undefined ||
     (typeof options === "object" && options !== null && Object.keys(options).length === 0)
   );
-}
-
-/** pdf-lib types its output over any buffer; it is a plain ArrayBuffer, so no copy is needed. */
-function ownBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  const { buffer } = bytes;
-  return buffer instanceof ArrayBuffer
-    ? new Uint8Array(buffer, bytes.byteOffset, bytes.byteLength)
-    : new Uint8Array(bytes);
 }

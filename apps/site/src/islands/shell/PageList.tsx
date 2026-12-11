@@ -26,10 +26,15 @@ export function PageList({
   file,
   pageCount,
   render,
+  chosen,
+  onToggle,
 }: {
   readonly file: File;
   readonly pageCount: number;
   readonly render: RenderPage;
+  /** With `onToggle`, pages can be chosen by click or Space (split, "Pages to keep"). */
+  readonly chosen?: ReadonlySet<number>;
+  readonly onToggle?: (page: number) => void;
 }) {
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [current, setCurrent] = useState(1);
@@ -181,8 +186,9 @@ export function PageList({
                   else frames.current.set(page, frame);
                 }}
                 data-page={page}
-                role="img"
-                aria-label={`Page ${String(page)}`}
+                {...(onToggle === undefined
+                  ? { role: "img", "aria-label": `Page ${String(page)}` }
+                  : {})}
                 style={{ width }}
                 className="group relative max-w-full"
               >
@@ -190,6 +196,36 @@ export function PageList({
                 <span className="absolute inset-0 grid place-items-center font-data text-[0.8125rem] text-muted group-data-drawn:hidden">
                   {failed.has(page) ? "Could not draw this page" : "Drawing"}
                 </span>
+                {onToggle !== undefined && (
+                  <button
+                    type="button"
+                    aria-label={`Page ${String(page)}`}
+                    aria-pressed={chosen?.has(page) ?? false}
+                    onClick={() => {
+                      onToggle(page);
+                    }}
+                    className="peer absolute inset-0 cursor-pointer border-3 border-transparent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:border-pdf"
+                  />
+                )}
+                {chosen?.has(page) === true && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-2 left-2 grid size-7 place-items-center bg-pdf text-sunk"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M3 8.5l3.5 3.5L13 4.5" />
+                    </svg>
+                  </span>
+                )}
               </div>
             </li>
           ))}

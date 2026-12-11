@@ -144,7 +144,7 @@ jontro/
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
                           zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
-    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF)
+    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF)
     fixtures/             real sample files for tests; README.md says how each one was made, and its license
     test/
   scripts/                repo check scripts: em dash, licenses, JS size
@@ -339,7 +339,7 @@ The CSP comes from **two places**, and the browser enforces both:
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
-**Tests that exist (M0 to M2 step 6a):**
+**Tests that exist (M0 to M2 step 6b):**
 
 | File | What it checks |
 |---|---|
@@ -354,6 +354,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/page-ranges.test.ts` | `parsePageRanges`: single pages, ranges, open ranges, order kept, and each typed error |
 | `packages/engine/test/merge.test.ts` | Merge PDF: the page count is the sum, pages keep input order (by page size), a protected or broken input fails the whole merge, fewer than 2 files or any option is refused |
 | `packages/engine/test/pdfjs.test.ts` | PDF.js reads page text, opens a PDF whose header comes after junk bytes, refuses every encrypted PDF (D-066), and fails a non-PDF |
+| `packages/engine/test/split.test.ts` | Split PDF on a 5-page source of A4 and square pages: keep (in typed order), one PDF per range, every N, odd and even, a 1-page odd and even, options that do not fit refused, a protected PDF refused |
 | `apps/site/src/lib/*.test.ts` | The tool registry, search, network log text, file sizes, run error messages, and the page range and "will be lost" sentences |
 | `apps/site/e2e/header.e2e.ts`, `network-log.e2e.ts` | The menu and search, and the network log (D-051, D-055) |
 | `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, and no request after a file is added |
@@ -361,6 +362,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/canvas-claims.e2e.ts` | Browser facts: black JPEG fill under transparency, EXIF orientation in `createImageBitmap`, WebP encoding |
 | `apps/site/e2e/merge.e2e.ts` | The real Merge PDF page: reorder, the output name and a download of the summed pages, the warning naming each file, a protected PDF refused on add and named in the Error panel, one PDF not enough |
 | `apps/site/e2e/pdf-shell.e2e.ts` | The shared PDF parts on the pdf-shell test page: the "will be lost" warning, the page count, the page range field and its errors, and a protected PDF refused on add (D-066, D-067); the page preview (D-070): a real page drawn in our Worker, only pages near the view drawn (`long.pdf`, 40 pages), the "Page N of M" tag, zoom from 50% to 150%, and a run that waits for a drawing page instead of failing busy |
+| `apps/site/e2e/split.e2e.ts` | The real Split PDF page: pages chosen by click and Space stay in step with the field, a download name, every N with its field error and a ZIP of 4, odd and even with the warning and a read-only preview, a protected PDF refused on add |
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |
