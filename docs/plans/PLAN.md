@@ -4,11 +4,11 @@ Version 2, 10 December 2026. Milestones are in order, with no dates (team and ho
 
 **[Estimate]** v1.0 (27 tools, D-027) takes about 140 to 150 hours in total. The hours per milestone below are rough. A feasibility review (10 December 2026) expects 1.3 to 1.5 times this, about 190 to 220 hours [Estimate], because each tool also needs a fixture, an engine test and Playwright tests in 3 browsers.
 
-## M0. Foundation (about 20 h)
+## M0. Foundation (about 20 h): done
 
 Local work first. The GitHub and Cloudflare setup waits until step 10, because only CI and deploy need it.
 
-**Progress:** steps 1 to 11 done (11 December 2026). The check scripts have unit tests (D-045). CI is green on GitHub: check, Playwright in 3 browsers, deploy. Step 12: the site is live at https://jontro.azad-jishan2003.workers.dev, deployed by CI from `main`. The deploy token needed only Workers Scripts Edit (D-043 holds). Step 12.5 is written: the Cloudflare Web Analytics beacon on the page, and a CSP that allows only its two hosts, proven by a test. The hello page is replaced by an "under construction" home page with the theme switch island, plus a branded 404 page (D-046). Next: deploy, check the live site and that page views arrive, then mark M0 done (12.6).
+**Progress:** M0 done (11 December 2026). All 12 steps are done and the done-when line is met on the live site https://jontro.azad-jishan2003.workers.dev, checked in Chromium, Firefox and WebKit. CI deploys `main` after the checks and Playwright pass. The deploy token needs only Workers Scripts Edit (D-043). Web Analytics records page views, and the CSP allows only its two hosts. The hello page became an "under construction" home page and a 404 page (D-046). Next: M1.
 
 1. Bun workspace (`apps/site`, `packages/engine`), the MIT `LICENSE` file (D-008), the Bun version pinned in `packageManager`, and `bunfig.toml` with `minimumReleaseAge` (7 days). Commit the lockfile.
 2. Astro with React, Tailwind v4 and shadcn/ui (Radix), and a "hello" tool page (replaced by the home page, D-046). The Astro build on Bun already passed a spike (`TECH.md` section 1).
@@ -35,12 +35,21 @@ Local work first. The GitHub and Cloudflare setup waits until step 10, because o
 
 ## M1. Tool shell (about 25 h)
 
-1. Worker runner and message protocol (run, progress, done, error, cancel).
-2. Shared island parts: drop zone, file list, options panel, progress bar, download (single file or ZIP), error messages. Build them, the header (All tools menu, search, theme switch) and the network log as drawn in `docs/mockups/` and specified in `docs/DESIGN.md`.
-3. Shared tool page template: title, how-to, FAQ, Schema.org data, a "stays on your device" box.
-4. File type parsing by magic bytes, with typed errors.
-5. Encoder helper: wraps `convertToBlob` and **fails if `blob.type` is not the type asked for** (browsers silently fall back to PNG).
-6. Service worker for offline use, with a kill switch from day one: a no-op service worker that clears every cache, ready to deploy if a release breaks (D-036). The full update path comes in v1.x (D-035).
+**Progress:** step 1 done (11 December 2026): the Worker protocol and runner, and the reverse-bytes dummy tool, tested in Bun with a real Worker. Step 2 done: the tool registry, with tests.
+
+1. Worker runner and message protocol (run, progress, done, error). Cancel terminates the Worker.
+2. Tool registry: one list of the 27 tools (slug, name, category, one-line description) in `apps/site/src/lib/tools.ts`. The menu, search, home page, category pages and sitemap all read from it.
+3. Shared page parts, as drawn in `docs/mockups/` and specified in `docs/DESIGN.md`. M0 already built the page frame (`BaseLayout.astro`: rail, brand, footer) and the theme switch (D-046). Three parts, one commit each, each under about 400 changed lines (PR size rule):
+   - **3a. Header:** the All tools menu and the search, both reading the registry from step 2. Plain scripts, no React (D-047). Search is the full version from `DESIGN.md`: results grouped by category with a count, arrow keys, Enter, Esc, and "/" to focus (D-050). The menu hides its "All N" links until the category pages exist in M4 (D-049). Measure the JS budget after this part.
+   - **3b. Network log:** the collapsible strip that lists every request the page makes, analytics included.
+   - **3c. Tool parts (React islands):** drop zone (drag and drop, file picker and paste), file list, options panel, progress bar, download (single file or ZIP), error messages. They drive the runner from step 1.
+4. Shared output rules (D-037): file names with a suffix (`scan-compressed.jpg`), unique UTF-8 names inside a ZIP (`scan-2.jpg`), and "never a bigger file" (keep the original and say so).
+5. Shared tool page template on `BaseLayout.astro`: title, lead, tool frame, limits line, network log, how-to, a "stays on your device" box, and slots for the FAQ and Schema.org data (content in M4, D-047). A large file shows a warning. The limit is a placeholder until M4 step 3. The reverse-bytes dummy tool page uses this template. It builds only with a test build flag, for development and Playwright, never in production. Its offline test and its JS budget check run on that test build (D-048).
+6. File type parsing by magic bytes, with typed errors. PDF, PNG and JPEG exist from M0 step 5. Accept the PDF header anywhere in the first 1024 bytes, not only at byte 0 (D-037). Add WebP, BMP and GIF, the other v1.0 inputs (`PRD.md`).
+7. Encoder helper: wraps `convertToBlob` and **fails if `blob.type` is not the type asked for** (browsers silently fall back to PNG).
+8. Service worker for offline use, with a kill switch from day one: a no-op service worker that clears every cache, ready to deploy if a release breaks (D-036). The full update path comes in v1.x (D-035). A Playwright test loads a tool page, goes offline, and runs the tool in all 3 browsers.
+
+Confirm the four M1 claims in `TECH.md`, "File format claims to verify" (D-037), with tests: the PDF header within 1024 bytes (step 6), black JPEG fill under transparency (step 7), `createImageBitmap` EXIF orientation, and UTF-8 names in a ZIP (steps 3c and 4).
 
 **Done when:** a dummy tool ("reverse the bytes") works end to end, offline, in all 3 browsers, and its page, with the full header and shell, measures under the JS budget (100 KB gzipped before the engine loads). If it is over, decide before M2: a plain non-React header, fewer Radix parts, or a new budget (D-032).
 
@@ -67,10 +76,10 @@ Compress (with target size), resize, convert, crop/rotate/flip, remove metadata 
 
 ## M4. Launch (about 20 h)
 
-1. Home page: the 27 tools, the privacy promise, the "try it with Wi-Fi off" demo.
+1. Home page: the 27 tools, the privacy promise, the "try it with Wi-Fi off" demo. The PDF and image category pages, from the registry, and the menu's "All N" links to them (D-049).
 2. Privacy page: how the CSP works, what it does not block (navigation, D-033), and how to watch the network tab in DevTools. Credits page: every third-party license.
 3. Test on a mid-range laptop (8 GB RAM). Set file size limits from what breaks. Check that pages still render on a phone.
-4. Sitemap, robots.txt, Open Graph images.
+4. Sitemap, robots.txt, Open Graph images. The FAQ and Schema.org data on every tool page (D-047).
 5. Choose and connect the domain (D-024).
 6. Add Lighthouse CI (D-034). Every tool page scores 90+ and stays under the JS budget.
 7. Tag `v1.0.0` and write `CHANGELOG.md`.

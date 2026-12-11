@@ -116,7 +116,7 @@ jontro/
     src/layouts/          BaseLayout.astro: the rail header, the footer, the theme script
     src/components/       CloudflareAnalytics.astro (the beacon), ui/ (shadcn parts, copied in)
     src/islands/          React islands: ThemeSwitch now, one per tool later, plus shared shells
-    src/lib/              small shared helpers (cn)
+    src/lib/              small shared helpers (cn), tools.ts (the tool registry, M1 step 2)
     src/styles/           global.css (Tailwind theme), tokens.css (copy of the design tokens)
     public/_headers       CSP and other headers for Cloudflare
     e2e/                  Playwright tests
@@ -124,7 +124,8 @@ jontro/
   packages/engine/        plain TypeScript, no React, no Astro
     src/pdf/              merge, split, compress, protect, ...
     src/image/            compress, resize, convert, ...
-    src/worker/           Worker entry and message protocol
+    src/worker/           message protocol, runner (page side), serveTool (Worker side)
+    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool)
     fixtures/             real sample files for tests
     test/
   scripts/                repo check scripts: em dash, licenses, JS size
@@ -152,9 +153,11 @@ export async function compressPdf(file: Uint8Array, options: CompressPdfOptions)
 ### Worker protocol
 
 - One Worker per tool page. It loads lazily on the first file drop.
-- Messages: `run` (job id, tool, options, transferable buffers), `progress` (job id, 0 to 1), `done` (job id, output buffers), `error` (job id, typed error), `cancel` (job id).
+- Messages: `run` (job id, tool, options, transferable buffers), `progress` (job id, 0 to 1), `done` (job id, output buffers), `error` (job id, typed error). Both sides parse every message and reject what does not match (`src/worker/protocol.ts`).
 - Buffers are **transferred**, not copied, to save memory on phones.
-- Cancel terminates the Worker and starts a new one.
+- Cancel is not a message: the runner terminates the Worker, and the next run starts a new one (`src/worker/runner.ts`).
+- Each tool has its own worker file that serves only that tool (`src/<tool>/worker.ts`), so a page loads only its own code.
+- The runner runs one job at a time. A second run while one is active gets a `busy` error.
 
 ### Libraries per tool
 
