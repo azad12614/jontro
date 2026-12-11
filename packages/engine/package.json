@@ -21,7 +21,8 @@
     "./unlock/worker": "./src/unlock/worker.ts",
     "./protect/worker": "./src/protect/worker.ts",
     "./crop/worker": "./src/crop/worker.ts",
-    "./watermark/worker": "./src/watermark/worker.ts"
+    "./watermark/worker": "./src/watermark/worker.ts",
+    "./page-numbers/worker": "./src/page-numbers/worker.ts"
   },
   "scripts": {
     "test": "bun test",

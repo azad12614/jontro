@@ -144,7 +144,7 @@ jontro/
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
                           zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
-    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF; organize: Organize pages; pdf-to-text: PDF to text; pdf-to-image: PDF to image; image-to-pdf: Image to PDF; unlock: Unlock PDF; protect: Protect PDF; crop: Crop PDF; watermark: Watermark PDF)
+    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF; organize: Organize pages; pdf-to-text: PDF to text; pdf-to-image: PDF to image; image-to-pdf: Image to PDF; unlock: Unlock PDF; protect: Protect PDF; crop: Crop PDF; watermark: Watermark PDF; page-numbers: Page numbers)
     fixtures/             real sample files for tests; README.md says how each one was made, and its license
     test/
   scripts/                repo check scripts: em dash, licenses, JS size
@@ -339,7 +339,7 @@ The CSP comes from **two places**, and the browser enforces both:
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
-**Tests that exist (M0 to M2 step 9b):**
+**Tests that exist (M0 to M2 step 9c):**
 
 | File | What it checks |
 |---|---|
@@ -363,6 +363,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/protect.test.ts` | Protect: AES-256 with the open password, a round trip through Unlock, the permission bits written for limits (print only, none), the owner password opens, refusals (empty or equal owner password, bad options, a protected PDF), only a signature named as lost. Poppler confirmed the output by hand |
 | `packages/engine/test/crop.test.ts` | Crop PDF: a crop as shares of the page with a per-page exception, resize to Letter scaled and centred, margins grow the page, other pages untouched, shown sides mapped onto a turned page, refusals (crop over 90%, bad sides, an exception on a page not chosen, margin over 200 mm, unknown size, a protected PDF) |
 | `packages/engine/test/watermark.test.ts` | Watermark: the Latin guard matches pdf-lib's Helvetica character set (U+0020 to U+2FFF), a text mark only on chosen pages (read back with PDF.js), PNG and JPG image marks, placement on the page as shown (centre, corner, shrink to fit, a page turned 90), refusals (Bangla text, bad opacity or angle, blank text, a missing image, a GIF, a protected PDF). Poppler drew the 45 degree mark centred on a normal and a turned page by hand |
+| `packages/engine/test/page-numbers.test.ts` | Page numbers: the line (text, number in each format, Bates with its prefix, date), chosen pages counted from the start number and read back with PDF.js, other pages untouched, refusals (non-Latin text, a prefix outside Bates, a middle place, a bad date or start, a protected PDF). Poppler drew the line at bottom centre on a normal and a turned page by hand |
 | `apps/site/src/lib/*.test.ts` | The tool registry, search, network log text, file sizes, run error messages, and the page range and "will be lost" sentences |
 | `apps/site/e2e/header.e2e.ts`, `network-log.e2e.ts` | The menu and search, and the network log (D-051, D-055) |
 | `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, and no request after a file is added |
@@ -379,6 +380,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/protect.e2e.ts` | The real Protect page: passwords must match, limits need a different owner password, a protected PDF refused on add, a signed one warned about |
 | `apps/site/e2e/crop.e2e.ts` | The real Crop page: an edge dragged with the mouse and moved with the keys, a page with its own crop while the others keep the shared one, resize and margins runs, a bad margin caught |
 | `apps/site/e2e/watermark.e2e.ts` | The real Watermark page: a red text mark at the top right of chosen pages, Bangla caught as it is typed, a PNG image mark and a GIF refused on pick |
+| `apps/site/e2e/page-numbers.e2e.ts` | The real Page numbers page: the example line follows the pages, start number, text and Bates prefix; the numbered PDF downloads; non-Latin text and a bad start number caught before the run |
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |

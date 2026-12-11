@@ -1,0 +1,50 @@
+// Page numbers and stamps (PRD tool 7, M2 step 9c, D-081): the real tool page, in all three browsers.
+import { fileURLToPath } from "node:url";
+
+import { expect, type Page, test } from "@playwright/test";
+
+import { waitForToolPrepared } from "./tool-ready";
+
+const fixture = (name: string): string =>
+  fileURLToPath(new URL(`../../../packages/engine/fixtures/${name}`, import.meta.url));
+
+test.beforeEach(async ({ page }) => {
+  await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
+  await page.goto("/tools/pdf-page-numbers/");
+  await waitForToolPrepared(page);
+});
+
+async function addPdf(page: Page, name: string): Promise<void> {
+  await page.getByLabel("Add a PDF").setInputFiles(fixture(name));
+  await expect(page.getByRole("group", { name: "Format" })).toBeVisible();
+}
+
+test("the example follows the settings, and the numbered PDF downloads", async ({ page }) => {
+  await addPdf(page, "long.pdf");
+  const example = page.locator("p", { hasText: /^Example:/ });
+  await expect(example).toHaveText("Example: Page 1 of 40");
+  await page.getByRole("textbox", { name: "Pages to number" }).fill("3-5");
+  await page.getByRole("textbox", { name: "Start at" }).fill("10");
+  await page.getByRole("textbox", { name: "Text before the number (optional)" }).fill("Draft");
+  await expect(example).toHaveText("Example: Draft · Page 10 of 12");
+  await page.getByLabel("Bates number (ACME000001)").check();
+  await page.getByRole("textbox", { name: "Bates prefix" }).fill("ACME");
+  await expect(example).toHaveText("Example: Draft · ACME000010");
+  await page.getByRole("button", { name: "Top right" }).click();
+  await page.getByRole("button", { name: "Add page numbers" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  expect((await download).suggestedFilename()).toBe("long-numbered.pdf");
+});
+
+test("non-Latin text and a bad start number are caught before the run", async ({ page }) => {
+  await addPdf(page, "hello.pdf");
+  const run = page.getByRole("button", { name: "Add page numbers" });
+  await page.getByRole("textbox", { name: "Text before the number (optional)" }).fill("গোপন");
+  await expect(page.getByText('Latin text only for now. "গ" cannot be written yet.')).toBeVisible();
+  await expect(run).toBeDisabled();
+  await page.getByRole("textbox", { name: "Text before the number (optional)" }).fill("");
+  await page.getByRole("textbox", { name: "Start at" }).fill("x");
+  await expect(page.getByText("A whole number from 0 to 999999.")).toBeVisible();
+  await expect(run).toBeDisabled();
+});

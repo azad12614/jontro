@@ -12,6 +12,7 @@ export {
 } from "./worker/protocol";
 export { parsePageRanges, type PageRangeResult } from "./pdf/page-ranges";
 export { firstNonLatin } from "./pdf/win-ansi";
+export { stampLine, type StampFormat } from "./page-numbers/stamp-line";
 export {
   createToolRunner,
   fromWorker,
