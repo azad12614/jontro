@@ -144,7 +144,7 @@ jontro/
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
                           zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
-    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF; organize: Organize pages; pdf-to-text: PDF to text; pdf-to-image: PDF to image; image-to-pdf: Image to PDF; unlock: Unlock PDF; protect: Protect PDF; crop: Crop PDF; watermark: Watermark PDF; page-numbers: Page numbers; inspector: PDF inspector and the hidden data reader; remove-metadata: Remove PDF metadata)
+    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF; organize: Organize pages; pdf-to-text: PDF to text; pdf-to-image: PDF to image; image-to-pdf: Image to PDF; unlock: Unlock PDF; protect: Protect PDF; crop: Crop PDF; watermark: Watermark PDF; page-numbers: Page numbers; inspector: PDF inspector and the hidden data reader; remove-metadata: Remove PDF metadata; compress: Compress PDF and the browser JPEG re-encoder)
     fixtures/             real sample files for tests; README.md says how each one was made, and its license
     test/
   scripts/                repo check scripts: em dash, licenses, JS size
@@ -208,7 +208,7 @@ Versions read from npm on 10 December 2026 **[Fact]**. Pin exact versions at set
 
 ### Spike learnings to keep
 
-1. **Compress PDF** [Fact, spike]: find `PDFRawStream` objects with `/Subtype /Image` and `/Filter /DCTDecode`. Decode, downscale, re-encode, then update `/Width` and `/Height`. Skip the image if the new one is not smaller. Save with `useObjectStreams: true`. Result: 14.09 MB to 0.82 MB at 150 dpi, quality 70.
+1. **Compress PDF** [Fact, spike]: find `PDFRawStream` objects with `/Subtype /Image` and `/Filter /DCTDecode`. Decode, downscale, re-encode, then update `/Width` and `/Height`. Skip the image if the new one is not smaller. Save with `useObjectStreams: true`. Result: 14.09 MB to 0.82 MB at 150 dpi, quality 70. Decode with `createImageBitmap(blob, { colorSpaceConversion: "none" })`: a PDF reader ignores a profile inside the JPEG. Skip a JPEG with an EXIF orientation: a PDF reader ignores it, but the browser turns the pixels by it (D-084).
 2. **Unlock PDF** [Fact, spike]: load with `{ password, ignoreEncryption: true }`. Before saving, delete every `PDFInvalidObject` (the old encrypted cross-reference stream) and the `/Filter /Standard` dictionary. Otherwise the output keeps a stale `/Encrypt` and pdf-lib refuses to reopen it.
 3. **Remove PDF metadata** [Fact, spike]: pdf-lib writes every object it read, linked or not. So unlinking is not enough: after the cleaning, delete every object the catalog does not reach. That removes the orphaned XMP block, a removed attachment and the Info of an old saved version. Then set `largestObjectNumber` to the largest number left, or the trailer `/Size` is too big. Load with `updateMetadata: false`, or pdf-lib adds its own Producer. Save without object streams, so a byte search can prove a value is gone (D-083).
 4. **Image metadata segment walker** [Fact, spike]: walk the JPEG markers up to Start of Scan, drop APP1 (EXIF, XMP), APP13 (IPTC) and COM, keep APP0 and APP2 (ICC colour profile), copy the rest. **Then write back a minimal APP1 with only the Orientation tag** when the original had one, or the photo shows sideways (D-037). Result: no EXIF or GPS, identical pixels, colour profile kept. PNG (`eXIf`, `tEXt`, `iTXt`, `zTXt`, `tIME` chunks) and WebP (`EXIF`, `XMP ` chunks) follow the same idea and still need building.
@@ -339,7 +339,7 @@ The CSP comes from **two places**, and the browser enforces both:
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
-**Tests that exist (M0 to M2 step 10b):**
+**Tests that exist (M0 to M2 step 10c):**
 
 | File | What it checks |
 |---|---|
@@ -366,6 +366,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/page-numbers.test.ts` | Page numbers: the line (text, number in each format, Bates with its prefix, date), chosen pages counted from the start number and read back with PDF.js, other pages untouched, refusals (non-Latin text, a prefix outside Bates, a middle place, a bad date or start, a protected PDF). Poppler drew the line at bottom centre on a normal and a turned page by hand |
 | `packages/engine/test/inspector.test.ts` | PDF inspector: version, page sizes, fonts, no encryption; hidden data (Info fields, XMP, document ID, embedded files, comment authors, old versions) on `rich-metadata.pdf` and `incremental-update.pdf`; a protected PDF shows File and Security only, with AES-256 or RC4 and whether it needs a password; a subset tag dropped and a font file read as embedded; PDF dates; refusals |
 | `packages/engine/test/remove-metadata.test.ts` | Remove PDF metadata: every old value is gone from the bytes (Info, XMP, comment author, attachment, ID) on `rich-metadata.pdf`; the old saved version goes too, with a correct trailer `/Size`; attachments kept on request, the comment kept without its author; form field names stay; inspect gives the hidden data rows; protected PDF and bad options refused |
+| `packages/engine/test/compress.test.ts` | Compress PDF with a stand-in re-encoder (our own `Reencode`): every JPEG of `scanned.pdf` re-encoded, capped by the page size at the level's DPI, with the new pixel size written; each level's DPI and quality; under a 5% cut the input comes back unchanged; a JPEG 2000 image left alone; protected PDF and bad options refused |
 | `apps/site/src/lib/*.test.ts` | The tool registry, search, network log text, file sizes, run error messages, and the page range and "will be lost" sentences |
 | `apps/site/e2e/header.e2e.ts`, `network-log.e2e.ts` | The menu and search, and the network log (D-051, D-055) |
 | `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, and no request after a file is added |
@@ -385,6 +386,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/page-numbers.e2e.ts` | The real Page numbers page: the example line follows the pages, start number, text and Bates prefix; the numbered PDF downloads; non-Latin text and a bad start number caught before the run |
 | `apps/site/e2e/inspector.e2e.ts` | The real Inspector page: the report shows on add with hidden data, a protected PDF shows two sections, a non-PDF refused |
 | `apps/site/e2e/remove-metadata.e2e.ts` | The real Remove metadata page: hidden data shown on add, removed, what is left shown, the download holds no author; no keep checkbox without attachments; a protected PDF refused |
+| `apps/site/e2e/compress.e2e.ts` | The real Compress page with each browser's own JPEG encoder: the scan shrinks by more than half and downloads as `scanned-compressed.pdf`; a PDF that cannot shrink is kept, with no download |
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |

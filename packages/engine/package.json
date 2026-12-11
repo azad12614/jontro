@@ -24,7 +24,8 @@
     "./watermark/worker": "./src/watermark/worker.ts",
     "./page-numbers/worker": "./src/page-numbers/worker.ts",
     "./inspector/worker": "./src/inspector/worker.ts",
-    "./remove-metadata/worker": "./src/remove-metadata/worker.ts"
+    "./remove-metadata/worker": "./src/remove-metadata/worker.ts",
+    "./compress/worker": "./src/compress/worker.ts"
   },
   "scripts": {
     "test": "bun test",

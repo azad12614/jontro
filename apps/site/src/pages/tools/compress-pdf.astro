@@ -1,0 +1,20 @@
+---
+// Compress PDF (PRD tool 10, M2 step 10c, D-084). Live on merge, with no noindex (D-060).
+import { CompressTool } from "@/islands/CompressTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Compress PDF"
+  description="Make a scanned PDF smaller by shrinking its pictures. Free, and it runs in your browser: your files are never uploaded."
+  lead="Make a PDF smaller by shrinking its pictures. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="PDF tools"
+  limits="one PDF at a time. Only JPEG pictures shrink, so scans and photo PDFs gain the most; a PDF of text gains little. A protected PDF is refused: unlock it first. A digital signature breaks. When the cut is under 5%, your file is kept as it is."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Choose how much to compress. Recommended suits most scans.",
+    "Press Compress PDF, read the new size, and download the PDF.",
+  ]}
+>
+  <CompressTool client:load />
+</ToolLayout>
