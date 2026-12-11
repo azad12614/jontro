@@ -10,7 +10,8 @@
     ".": "./src/index.ts",
     "./reverse-bytes/worker": "./src/reverse-bytes/worker.ts",
     "./zip": "./src/output/zip.ts",
-    "./pdf": "./src/pdf/pdfjs.ts"
+    "./pdf": "./src/pdf/pdfjs.ts",
+    "./pdf-shell/worker": "./src/pdf-shell/worker.ts"
   },
   "scripts": {
     "test": "bun test",

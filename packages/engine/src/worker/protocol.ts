@@ -29,8 +29,20 @@ const ENGINE_ERROR_KINDS = [
   "internal",
 ] as const;
 
+/** What copying pages into a new PDF (merge, split) drops. The page shows it before the run. */
+export type CopyLoss = "form-fields" | "bookmarks" | "signature";
+
+const COPY_LOSSES = ["form-fields", "bookmarks", "signature"] as const;
+
+/** What a tool learns about one file before the run (`inspect`, D-067). */
+export interface FileInfo {
+  readonly pageCount: number;
+  readonly losses: readonly CopyLoss[];
+}
+
+/** `run` runs the tool. `inspect` reads one file (`inputs[0]`) and answers with its `FileInfo`. */
 export interface RunRequest {
-  readonly type: "run";
+  readonly type: "run" | "inspect";
   readonly jobId: number;
   readonly tool: string;
   readonly options: unknown;
@@ -40,6 +52,7 @@ export interface RunRequest {
 export type WorkerResponse =
   | { readonly type: "progress"; readonly jobId: number; readonly fraction: number }
   | { readonly type: "done"; readonly jobId: number; readonly outputs: readonly ArrayBuffer[] }
+  | { readonly type: "inspected"; readonly jobId: number; readonly info: FileInfo }
   /** `jobId` is null when the request was too malformed to read its job id. */
   | { readonly type: "error"; readonly jobId: number | null; readonly error: EngineError };
 
@@ -67,10 +80,28 @@ function parseEngineError(value: unknown): Parsed<EngineError> {
   return kind === undefined ? { ok: false } : { ok: true, value: { kind } };
 }
 
+function parseFileInfo(value: unknown): Parsed<FileInfo> {
+  if (typeof value !== "object" || value === null) return { ok: false };
+  if (!("pageCount" in value) || !("losses" in value) || !Array.isArray(value.losses)) {
+    return { ok: false };
+  }
+  const { pageCount } = value;
+  if (typeof pageCount !== "number" || !Number.isSafeInteger(pageCount) || pageCount < 1) {
+    return { ok: false };
+  }
+  const losses: CopyLoss[] = [];
+  for (const item of value.losses) {
+    const loss = COPY_LOSSES.find((known) => known === item);
+    if (loss === undefined) return { ok: false };
+    losses.push(loss);
+  }
+  return { ok: true, value: { pageCount, losses } };
+}
+
 /** Parses a message that arrived in the Worker. */
 export function parseRunRequest(data: unknown): Parsed<RunRequest> {
   if (typeof data !== "object" || data === null) return { ok: false };
-  if (!("type" in data) || data.type !== "run") return { ok: false };
+  if (!("type" in data) || (data.type !== "run" && data.type !== "inspect")) return { ok: false };
   if (!("jobId" in data) || !("tool" in data) || !("inputs" in data)) return { ok: false };
   const jobId = parseJobId(data.jobId);
   const inputs = parseBuffers(data.inputs);
@@ -78,7 +109,7 @@ export function parseRunRequest(data: unknown): Parsed<RunRequest> {
   const options = "options" in data ? data.options : undefined;
   return {
     ok: true,
-    value: { type: "run", jobId: jobId.value, tool: data.tool, options, inputs: inputs.value },
+    value: { type: data.type, jobId: jobId.value, tool: data.tool, options, inputs: inputs.value },
   };
 }
 
@@ -119,6 +150,12 @@ export function parseWorkerResponse(data: unknown): Parsed<WorkerResponse> {
     const { fraction } = data;
     if (typeof fraction !== "number" || !(fraction >= 0 && fraction <= 1)) return { ok: false };
     return { ok: true, value: { type: "progress", jobId: jobId.value, fraction } };
+  }
+  if (data.type === "inspected" && "info" in data) {
+    const info = parseFileInfo(data.info);
+    return info.ok
+      ? { ok: true, value: { type: "inspected", jobId: jobId.value, info: info.value } }
+      : { ok: false };
   }
   if (data.type === "done" && "outputs" in data) {
     const outputs = parseBuffers(data.outputs);

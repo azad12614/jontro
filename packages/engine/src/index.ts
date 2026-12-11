@@ -4,7 +4,13 @@ export {
   type FileTypeResult,
   type UnknownFileTypeError,
 } from "./file-type";
-export { type EngineError, isPdfjsHandshake } from "./worker/protocol";
+export {
+  type CopyLoss,
+  type EngineError,
+  type FileInfo,
+  isPdfjsHandshake,
+} from "./worker/protocol";
+export { parsePageRanges, type PageRangeResult } from "./pdf/page-ranges";
 export {
   createToolRunner,
   fromWorker,

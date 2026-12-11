@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { pdfShellTool } from "../src/pdf-shell/pdf-shell";
 import { reverseBytesTool } from "../src/reverse-bytes/reverse-bytes";
 import { parseRunRequest, parseWorkerResponse, type WorkerResponse } from "../src/worker/protocol";
 import {
@@ -265,6 +266,96 @@ describe("prepare and the reverse-bytes options", () => {
       null,
     ]) {
       expect(await run(bad)).toEqual({ ok: false, error: { kind: "invalid-options" } });
+    }
+  });
+});
+
+describe("inspect (D-067)", () => {
+  async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
+    return new Uint8Array(
+      await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
+    );
+  }
+
+  test("parses inspect requests and inspected answers, and rejects bad file info", () => {
+    const request = { type: "inspect", jobId: 1, tool: "t", inputs: [new ArrayBuffer(1)] };
+    expect(parseRunRequest(request).ok).toBe(true);
+    const answer = (info: unknown) => parseWorkerResponse({ type: "inspected", jobId: 1, info });
+    expect(answer({ pageCount: 2, losses: ["bookmarks"] })).toEqual({
+      ok: true,
+      value: { type: "inspected", jobId: 1, info: { pageCount: 2, losses: ["bookmarks"] } },
+    });
+    for (const info of [
+      { pageCount: 0, losses: [] },
+      { pageCount: 1.5, losses: [] },
+      { pageCount: 1, losses: ["pictures"] },
+      { pageCount: 1, losses: "bookmarks" },
+      { pageCount: 1 },
+    ]) {
+      expect(answer(info)).toEqual({ ok: false });
+    }
+  });
+
+  test("the runner inspects a real PDF in the same one-job slot as run", async () => {
+    const runner = createToolRunner(inProcessWorker(pdfShellTool).spawn);
+    expect(await runner.inspect("pdf-shell", await fixture("bookmarks.pdf"))).toEqual({
+      ok: true,
+      info: { pageCount: 2, losses: ["bookmarks"] },
+    });
+    expect(await runner.inspect("pdf-shell", await fixture("restricted.pdf"))).toEqual({
+      ok: false,
+      error: { kind: "protected-pdf" },
+    });
+    const first = runner.inspect("pdf-shell", await fixture("form.pdf"));
+    expect(await runner.run("pdf-shell", { pages: "1" }, [])).toEqual({
+      ok: false,
+      error: { kind: "busy" },
+    });
+    expect(await first).toEqual({ ok: true, info: { pageCount: 1, losses: ["form-fields"] } });
+  });
+
+  test("a tool without inspect, or a request without a file, gets a typed error", async () => {
+    const request = { type: "inspect", jobId: 3, tool: "reverse-bytes", inputs: [] };
+    expect(await serve(request)).toEqual([
+      { response: { type: "error", jobId: 3, error: { kind: "malformed-message" } }, transfer: [] },
+    ]);
+    expect(await serve({ ...request, inputs: [new ArrayBuffer(1), new ArrayBuffer(1)] })).toEqual([
+      { response: { type: "error", jobId: 3, error: { kind: "malformed-message" } }, transfer: [] },
+    ]);
+    expect(await serve({ ...request, inputs: [new ArrayBuffer(1)] })).toEqual([
+      { response: { type: "error", jobId: 3, error: { kind: "internal" } }, transfer: [] },
+    ]);
+  });
+
+  test("an answer of the wrong type fails the job and drops the Worker", async () => {
+    let events: WorkerEvents | undefined;
+    let terminated = 0;
+    const spawn: SpawnWorker = (workerEvents) => {
+      events = workerEvents;
+      return {
+        post: () => undefined,
+        terminate: () => {
+          terminated++;
+        },
+      };
+    };
+    const runner = createToolRunner(spawn);
+    const job = runner.inspect("t", bytes(1));
+    events?.onMessage({ type: "done", jobId: 1, outputs: [] });
+    expect(await job).toEqual({ ok: false, error: { kind: "malformed-message" } });
+    expect(terminated).toBe(1);
+  });
+
+  test("the pdf-shell test tool checks its pages option against the file", async () => {
+    const runner = createToolRunner(inProcessWorker(pdfShellTool).spawn);
+    expect(
+      (await runner.run("pdf-shell", { pages: "1-2" }, [await fixture("bookmarks.pdf")])).ok,
+    ).toBe(true);
+    for (const options of [{ pages: "3" }, { pages: 1 }, {}, { pages: "1", extra: true }]) {
+      expect(await runner.run("pdf-shell", options, [await fixture("bookmarks.pdf")])).toEqual({
+        ok: false,
+        error: { kind: "invalid-options" },
+      });
     }
   });
 });

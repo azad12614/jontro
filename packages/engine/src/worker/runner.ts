@@ -1,9 +1,11 @@
 import {
   type EngineError,
+  type FileInfo,
   isPdfjsHandshake,
   ownBuffer,
   parseWorkerResponse,
   type RunRequest,
+  type WorkerResponse,
 } from "./protocol";
 
 /** Errors the runner adds on the page side, on top of the errors the Worker reports. */
@@ -16,6 +18,9 @@ export type RunError =
 export type RunResult =
   | { readonly ok: true; readonly outputs: readonly Uint8Array<ArrayBuffer>[] }
   | { readonly ok: false; readonly error: RunError };
+
+type InspectResult =
+  { readonly ok: true; readonly info: FileInfo } | { readonly ok: false; readonly error: RunError };
 
 /** The parts of a Worker the runner uses. Tests give a fake; pages wrap a real one with `fromWorker`. */
 interface WorkerHandle {
@@ -68,6 +73,11 @@ export interface ToolRunner {
     inputs: readonly Uint8Array<ArrayBuffer>[],
     onProgress?: (fraction: number) => void,
   ): Promise<RunResult>;
+  /**
+   * Reads one file before the run (D-067), in the same Worker and the same one-job slot as `run`,
+   * so `cancel` stops it too. The input buffer is transferred.
+   */
+  inspect(tool: string, input: Uint8Array<ArrayBuffer>): Promise<InspectResult>;
   /** Stops the running job by terminating the Worker. The next run starts a new one. */
   cancel(): void;
   /**
@@ -77,10 +87,13 @@ export interface ToolRunner {
   prepare(): void;
 }
 
+type JobAnswer = Extract<WorkerResponse, { type: "done" } | { type: "inspected" }>;
+
 interface ActiveJob {
   readonly jobId: number;
   readonly onProgress: (fraction: number) => void;
-  readonly settle: (result: RunResult) => void;
+  /** Settles the job's promise. A `done` for an inspect job (or the reverse) is a malformed message. */
+  readonly settle: (answer: JobAnswer | RunError) => void;
 }
 
 /** Creates a runner for one tool page. The Worker starts lazily on the first run. */
@@ -89,10 +102,10 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
   let active: ActiveJob | undefined;
   let nextJobId = 1;
 
-  function finish(result: RunResult): void {
+  function finish(answer: JobAnswer | RunError): void {
     const job = active;
     active = undefined;
-    job?.settle(result);
+    job?.settle(answer);
   }
 
   function stopWorker(): void {
@@ -106,43 +119,64 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
     if (!response.ok) {
       // A message we cannot read means the Worker is not in a known state. Fail safe.
       stopWorker();
-      finish({ ok: false, error: { kind: "malformed-message" } });
+      finish({ kind: "malformed-message" });
       return;
     }
     const message = response.value;
     if (active === undefined) return;
     if (message.jobId !== null && message.jobId !== active.jobId) return;
-    if (message.type === "progress") {
-      active.onProgress(message.fraction);
-    } else if (message.type === "done") {
-      finish({ ok: true, outputs: message.outputs.map((buffer) => new Uint8Array(buffer)) });
-    } else {
-      finish({ ok: false, error: message.error });
-    }
+    if (message.type === "progress") active.onProgress(message.fraction);
+    else if (message.type === "error") finish(message.error);
+    else finish(message);
   }
 
   function onCrash(): void {
     stopWorker();
-    finish({ ok: false, error: { kind: "worker-crashed" } });
+    finish({ kind: "worker-crashed" });
+  }
+
+  function start(
+    type: RunRequest["type"],
+    tool: string,
+    options: unknown,
+    inputs: readonly Uint8Array<ArrayBuffer>[],
+    onProgress: (fraction: number) => void,
+  ): Promise<JobAnswer | RunError> {
+    if (active !== undefined) return Promise.resolve({ kind: "busy" });
+    worker ??= spawn({ onMessage, onCrash });
+    const jobId = nextJobId++;
+    const buffers = inputs.map(ownBuffer);
+    const request: RunRequest = { type, jobId, tool, options, inputs: buffers };
+    const handle = worker;
+    return new Promise((settle) => {
+      active = { jobId, onProgress, settle };
+      try {
+        handle.post(request, [...new Set(buffers)]);
+      } catch {
+        // For example a buffer that an earlier run already transferred (detached).
+        finish({ kind: "internal" });
+      }
+    });
+  }
+
+  /** The answer must match the request type; anything else leaves the Worker in an unknown state. */
+  function wrongAnswer(): { readonly ok: false; readonly error: RunError } {
+    stopWorker();
+    return { ok: false, error: { kind: "malformed-message" } };
   }
 
   return {
-    run(tool, options, inputs, onProgress = () => undefined) {
-      if (active !== undefined) return Promise.resolve({ ok: false, error: { kind: "busy" } });
-      worker ??= spawn({ onMessage, onCrash });
-      const jobId = nextJobId++;
-      const buffers = inputs.map(ownBuffer);
-      const request: RunRequest = { type: "run", jobId, tool, options, inputs: buffers };
-      const handle = worker;
-      return new Promise((settle) => {
-        active = { jobId, onProgress, settle };
-        try {
-          handle.post(request, [...new Set(buffers)]);
-        } catch {
-          // For example a buffer that an earlier run already transferred (detached).
-          finish({ ok: false, error: { kind: "internal" } });
-        }
-      });
+    async run(tool, options, inputs, onProgress = () => undefined) {
+      const answer = await start("run", tool, options, inputs, onProgress);
+      if ("kind" in answer) return { ok: false, error: answer };
+      if (answer.type !== "done") return wrongAnswer();
+      return { ok: true, outputs: answer.outputs.map((buffer) => new Uint8Array(buffer)) };
+    },
+    async inspect(tool, input) {
+      const answer = await start("inspect", tool, undefined, [input], () => undefined);
+      if ("kind" in answer) return { ok: false, error: answer };
+      if (answer.type !== "inspected") return wrongAnswer();
+      return { ok: true, info: answer.info };
     },
     prepare() {
       worker ??= spawn({ onMessage, onCrash });
@@ -150,7 +184,7 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
     cancel() {
       if (active === undefined) return;
       stopWorker();
-      finish({ ok: false, error: { kind: "cancelled" } });
+      finish({ kind: "cancelled" });
     },
   };
 }

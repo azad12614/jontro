@@ -142,7 +142,7 @@ jontro/
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
                           zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
-    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool)
+    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048)
     fixtures/             real sample files for tests; README.md says how each one was made, and its license
     test/
   scripts/                repo check scripts: em dash, licenses, JS size
@@ -170,7 +170,7 @@ export async function compressPdf(file: Uint8Array, options: CompressPdfOptions)
 ### Worker protocol
 
 - One Worker per tool page. It starts loading when the page is idle, before any file is added, so no request happens after a file arrives and the network log can show 0 (D-052).
-- Messages: `run` (job id, tool, options, transferable buffers), `progress` (job id, 0 to 1), `done` (job id, output buffers), `error` (job id, typed error). Both sides parse every message and reject what does not match (`src/worker/protocol.ts`).
+- Messages: `run` (job id, tool, options, transferable buffers), `progress` (job id, 0 to 1), `done` (job id, output buffers), `error` (job id, typed error). `inspect` (job id, tool, one file) reads a file before the run and is answered by `inspected` (job id, page count, copy losses) or `error`, in the same Worker and one-job slot (D-067). A PDF is then read twice, by inspect and by the run: about 74 ms each for the 1.4 MB `scanned.pdf` in Bun [Fact, M2 step 4]. Cache the opened PDF in the Worker only if large files make this slow. Both sides parse every message and reject what does not match (`src/worker/protocol.ts`).
 - Buffers are **transferred**, not copied, to save memory on phones.
 - Cancel is not a message: the runner terminates the Worker, and the next run starts a new one (`src/worker/runner.ts`).
 - Each tool has its own worker file that serves only that tool (`src/<tool>/worker.ts`), so a page loads only its own code.
@@ -345,7 +345,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/csp.e2e.ts` | The theme switch island works under the meta CSP. Fetch, image, audio, iframe and font loads to another origin are blocked. A control run without the CSP reaches that origin. The CSP allows exactly two outside hosts, both for Cloudflare Web Analytics. Tests block the real beacon, so they send no page views |
 | `apps/site/e2e/design.e2e.ts` | All five self-hosted fonts load under the CSP. Colours follow the system scheme, and `data-theme` overrides it. An unknown address returns 404 with the branded page and a link home. The theme switch cycles system, light and dark, and a saved choice survives a reload |
 | `scripts/check-licenses.test.ts` | License expressions: single IDs, OR, AND, the build-only licenses kept out of shipped code, GPL and AGPL rejected, unknown shapes rejected. Reading `license` and the old `licenses` forms |
-| `packages/engine/test/worker.test.ts` | Protocol parsing, the Worker side, the runner (one job at a time, cancel, crash, unreadable message), the PDF.js handshake skip (D-062), and reverse-bytes in a real module Worker |
+| `packages/engine/test/worker.test.ts` | Protocol parsing, the Worker side, the runner (one job at a time, cancel, crash, unreadable message), the PDF.js handshake skip (D-062), `inspect` and its answer parser (D-067), the pdf-shell test tool, and reverse-bytes in a real module Worker |
 | `packages/engine/test/output.test.ts` | Output names (suffix, unique, NFC, no folder separators), "never a bigger file", and UTF-8 names in a ZIP |
 | `packages/engine/test/encode.test.ts` | `encodeImage` fails with a typed error when the browser returns another type |
 | `packages/engine/test/pdf-open.test.ts` | `openPdf` on the fixtures: plain PDFs open, every encrypted one is refused, broken files fail, metadata is left alone. `openWithPassword`: user or owner password, owner only for a restricted PDF, missing and wrong passwords. `copyLosses` finds form fields, bookmarks and a signature |

@@ -6,7 +6,7 @@ import {
   PDFName,
 } from "@cantoo/pdf-lib";
 
-import type { EngineError } from "../worker/protocol";
+import type { CopyLoss, EngineError, FileInfo } from "../worker/protocol";
 
 type PdfOpenError = Extract<
   EngineError,
@@ -67,8 +67,20 @@ function readable(pdf: PDFDocument): PdfOpenResult {
     : { ok: true, pdf };
 }
 
-/** What copying pages into a new PDF (merge, split) drops. The page shows it before the run. */
-export type CopyLoss = "form-fields" | "bookmarks" | "signature";
+/** Every PDF tool's `inspect` (D-067): the page count for the page range field, and what a copy loses. */
+export async function inspectPdf(
+  input: Uint8Array,
+): Promise<
+  | { readonly ok: true; readonly info: FileInfo }
+  | { readonly ok: false; readonly error: PdfOpenError }
+> {
+  const opened = await openPdf(input);
+  if (!opened.ok) return opened;
+  return {
+    ok: true,
+    info: { pageCount: opened.pdf.getPageCount(), losses: copyLosses(opened.pdf) },
+  };
+}
 
 export function copyLosses(pdf: PDFDocument): CopyLoss[] {
   const losses: CopyLoss[] = [];
