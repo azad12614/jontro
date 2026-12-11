@@ -1,0 +1,70 @@
+---
+// The shared tool page (PLAN.md M1 step 5, DESIGN.md "Layout"): title, lead, the tool frame, the
+// limits line, the network log, the how-to, and the "stays on your device" box. The FAQ and the
+// Schema.org data get slots now and their content in M4 (D-047).
+import NetworkLog from "@/components/NetworkLog.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+interface Props {
+  name: string;
+  /** The meta description for search results. */
+  description: string;
+  /** One or two sentences under the title. */
+  lead: string;
+  /** Shown as plain text until the category pages exist in M4 (D-049). */
+  categoryLabel: string;
+  /** What the tool cannot do (DESIGN.md: a tool says what it cannot do). */
+  limits: string;
+  howTo: readonly string[];
+  noindex?: boolean;
+}
+
+const { name, description, lead, categoryLabel, limits, howTo, noindex = false } = Astro.props;
+---
+
+<BaseLayout title={`${name} | Jontro`} description={description} noindex={noindex}>
+  <nav aria-label="Breadcrumb" class="mb-3 flex gap-2 text-sm text-muted">
+    <span>{categoryLabel}</span>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{name}</span>
+  </nav>
+  <h1 class="font-display text-[clamp(2.5rem,5vw,3.75rem)] leading-[0.95] font-bold text-ink uppercase">
+    {name}
+  </h1>
+  <p class="mt-4 max-w-[60ch] text-lg text-muted">{lead}</p>
+
+  <div class="mt-8">
+    <slot />
+  </div>
+  <p class="mt-4 text-sm text-muted">Limits: {limits}</p>
+
+  <div class="mt-6">
+    <NetworkLog />
+  </div>
+
+  <div class="mt-12 grid gap-10 md:grid-cols-2">
+    <section aria-labelledby="how-to-title">
+      <h2 id="how-to-title" class="font-display text-[1.75rem] font-bold text-ink uppercase">
+        How to use it
+      </h2>
+      <ol class="mt-4 list-decimal space-y-2 pl-6 text-ink">
+        {howTo.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
+    </section>
+    <section aria-labelledby="device-title">
+      <h2 id="device-title" class="font-display text-[1.75rem] font-bold text-ink uppercase">
+        Stays on your device
+      </h2>
+      <p class="mt-4 max-w-[60ch] text-ink">
+        This tool runs inside your browser. Your files are read, changed and saved on this computer,
+        and nothing is uploaded. The network log above lists every request this page makes, so you
+        can check it yourself. The page keeps working with Wi-Fi off once it has loaded.
+      </p>
+    </section>
+  </div>
+
+  <slot name="faq" />
+  <slot name="schema" />
+</BaseLayout>

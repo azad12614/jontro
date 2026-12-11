@@ -1,6 +1,8 @@
 import { createToolRunner, fromWorker, type RunError } from "@jontro/engine";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { loadZip } from "@/lib/zip";
+
 export type RunState =
   | { readonly phase: "ready" }
   | { readonly phase: "working"; readonly fraction: number }
@@ -8,8 +10,8 @@ export type RunState =
   | { readonly phase: "error"; readonly error: RunError };
 
 /**
- * Drives one tool's Worker from a React island. The Worker starts when the page is idle, before
- * any file is added, so no request happens after a file arrives (D-052).
+ * Drives one tool's Worker from a React island. The Worker and the ZIP code load when the page is
+ * idle, before any file is added, so no request happens after a file arrives (D-052).
  */
 export function useToolRunner(createWorker: () => Worker) {
   const runnerRef = useRef<ReturnType<typeof createToolRunner> | undefined>(undefined);
@@ -20,6 +22,7 @@ export function useToolRunner(createWorker: () => Worker) {
   useEffect(() => {
     const prepare = (): void => {
       runner.prepare();
+      void loadZip();
     };
     // Safari before 18.4 has no requestIdleCallback. A short timeout is the fallback.
     if (typeof requestIdleCallback === "function") {

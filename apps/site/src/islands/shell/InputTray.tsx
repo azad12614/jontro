@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { formatFileSize } from "@/lib/file-size";
+import { LARGE_FILE_WARNING_BYTES } from "@/lib/limits";
 import { FILE_ADDED_EVENT } from "@/lib/network-log";
 
 /** One file in the tray. `id` stays the same while the file is in the list. */
@@ -82,6 +83,8 @@ interface InputTrayProps {
   /** The picker's `accept` hint. The real type check reads the file's bytes (step 6). */
   readonly accept?: string;
   readonly multiple?: boolean;
+  /** Files bigger than this get a warning. Defaults to the shared placeholder limit. */
+  readonly warnAboveBytes?: number;
 }
 
 /** The input tray from the merge mockup: a 3px frame, a label row, the file rows, and Add. */
@@ -92,6 +95,7 @@ export function InputTray({
   addLabel,
   accept,
   multiple = true,
+  warnAboveBytes = LARGE_FILE_WARNING_BYTES,
 }: InputTrayProps) {
   const pickerId = useId();
   const { dragging, take } = useFileIntake(onAdd);
@@ -118,6 +122,11 @@ export function InputTray({
                 <span className="font-data text-[0.8125rem] text-muted">
                   {formatFileSize(file.size)}
                 </span>
+                {file.size > warnAboveBytes && (
+                  <span className="mt-1 block text-sm font-semibold">
+                    Large file. It may be slow, or fail if this device runs out of memory.
+                  </span>
+                )}
               </span>
               <button
                 type="button"

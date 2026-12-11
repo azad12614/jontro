@@ -116,11 +116,13 @@ jontro/
   apps/site/              Astro + React islands + shadcn/ui
     src/pages/            index.astro (home), 404.astro, tools/ (one page per tool, static HTML),
                           test/ (tool shell test pages, built only with JONTRO_TEST_PAGES=1, D-048)
-    src/layouts/          BaseLayout.astro: the page frame (SiteHeader, the footer, the theme script)
+    src/layouts/          BaseLayout.astro: the page frame (SiteHeader, the footer, the theme script),
+                          ToolLayout.astro: the shared tool page (M1 step 5)
     src/islands/          React islands: ThemeSwitch, one per tool (ReverseBytesTool is the test tool),
                           shell/ (shared tool parts: InputTray, RunPanel, useToolRunner)
     src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), ui/ (shadcn parts, copied in)
-    src/lib/              small shared helpers (cn), tools.ts (the tool registry, M1 step 2), search.ts (header search), network-log.ts (log rows and summary text)
+    src/lib/              small shared helpers (cn), tools.ts (the tool registry, M1 step 2), search.ts (header search), network-log.ts (log rows and summary text), download.ts, zip.ts
+                          (loads the ZIP code on idle), limits.ts (the large file warning placeholder)
     src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour), network-log.ts (fills the log live)
     src/styles/           global.css (Tailwind theme), tokens.css (copy of the design tokens)
     public/_headers       CSP and other headers for Cloudflare
@@ -130,7 +132,8 @@ jontro/
     src/pdf/              merge, split, compress, protect, ...
     src/image/            compress, resize, convert, ...
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
-    src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037), zipFiles
+    src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
+                          zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
     src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool)
     fixtures/             real sample files for tests
     test/

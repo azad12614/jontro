@@ -14,4 +14,4 @@ export {
 } from "./worker/runner";
 export { outputName, safeFileName, uniqueNames } from "./output/file-names";
 export { preferSmaller, type SizeChoice } from "./output/prefer-smaller";
-export { type ZipEntry, zipFiles } from "./output/zip";
+// zipFiles is not exported here: pages load it with import("@jontro/engine/zip"), outside the JS budget.

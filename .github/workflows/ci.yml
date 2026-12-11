@@ -47,6 +47,8 @@ jobs:
         working-directory: apps/site
         run: bunx playwright install --with-deps chromium firefox webkit
       - run: bun run test:e2e
+      # The e2e build is the test build, so this also checks the dummy tool page's budget (D-048).
+      - run: bun run check:js-size
       - name: Keep the Playwright report when a test fails
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
