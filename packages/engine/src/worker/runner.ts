@@ -86,7 +86,13 @@ export interface ToolRunner {
    * Draws one page of `file` (numbered from 1) as a thumbnail `width` pixels wide, in the same
    * one-job slot. The file's bytes go to the Worker only when it does not hold this file open yet.
    */
-  render(tool: string, file: Blob, page: number, width: number): Promise<RenderResult>;
+  render(
+    tool: string,
+    file: Blob,
+    page: number,
+    width: number,
+    rotation: number,
+  ): Promise<RenderResult>;
   /** Stops the running job by terminating the Worker. The next run starts a new one. */
   cancel(): void;
   /**
@@ -193,13 +199,19 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
       if (answer.type !== "inspected") return wrongAnswer();
       return { ok: true, info: answer.info };
     },
-    async render(tool, file, page, width) {
+    async render(tool, file, page, width, rotation) {
       if (active !== undefined) return { ok: false, error: { kind: "busy" } };
       const send = file !== openFile;
       const inputs = send ? [new Uint8Array(await file.arrayBuffer())] : [];
       // Until the Worker confirms it opened the new file, it holds no file we know of.
       if (send) openFile = undefined;
-      const answer = await start("render", tool, { page, width }, inputs, () => undefined);
+      const answer = await start(
+        "render",
+        tool,
+        { page, width, rotation },
+        inputs,
+        () => undefined,
+      );
       if ("kind" in answer) return { ok: false, error: answer };
       if (answer.type !== "rendered") return wrongAnswer();
       if (send) openFile = file;

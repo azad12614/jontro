@@ -4,8 +4,9 @@ import { runErrorMessage } from "@/lib/run-errors";
 import type { RunState } from "./useToolRunner";
 
 const panelTitle = "font-display text-[1.375rem] leading-none font-bold uppercase";
-const secondaryButton =
-  "inline-flex h-11 items-center border-2 border-line bg-sunk px-4 text-[0.9375rem] font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus";
+/** The secondary button (DESIGN.md, "Buttons"), also used by organize's toolbar. */
+export const secondaryButton =
+  "inline-flex h-11 items-center justify-center border-2 border-line bg-sunk px-4 text-[0.9375rem] font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:border-line-soft disabled:text-disabled";
 
 interface RunPanelProps {
   readonly state: RunState;

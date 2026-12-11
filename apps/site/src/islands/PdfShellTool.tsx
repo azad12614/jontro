@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
-import { PageList, type RenderPage } from "@/islands/shell/PageList";
+import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
@@ -19,7 +19,7 @@ export function PdfShellTool() {
   const { state, run, inspect, render, reset } = useToolRunner(() => new PdfShellWorker());
   // Stable, so the page list does not restart its drawing on every re-render.
   const renderPage = useCallback<RenderPage>(
-    (pdf, page, width) => render("pdf-shell", pdf, page, width),
+    (pdf, page, width, rotation) => render("pdf-shell", pdf, page, width, rotation),
     [render],
   );
 
@@ -55,7 +55,12 @@ export function PdfShellTool() {
           <PageRangeField value={pages} onChange={setPages} pageCount={info.pageCount} />
         )}
         {file !== undefined && info !== undefined && (
-          <PageList key={file.id} file={file.file} pageCount={info.pageCount} render={renderPage} />
+          <PageList
+            key={file.id}
+            file={file.file}
+            pages={filePages(info.pageCount)}
+            render={renderPage}
+          />
         )}
       </div>
       <div className="flex-[1_1_300px]">

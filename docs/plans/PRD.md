@@ -54,7 +54,7 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 |---|---|---|---|
 | 1 | Merge | 93 | Many PDFs in, reorder them, one PDF out. Page count equals the sum. Says before the run if form fields, bookmarks or a signature will be lost. |
 | 2 | Split | 94, 95, 139 | By ranges, every N pages, or odd/even. Extract chosen pages. Files or a ZIP out. Says before the run if form fields, bookmarks or a signature will be lost. |
-| 3 | Organize pages | 96 to 101 | Thumbnail grid: rotate, delete, reorder, reverse, duplicate. |
+| 3 | Organize pages | 96 to 101 | Page preview: choose pages, then rotate, delete, move or duplicate them; reverse the order (D-070, D-073). |
 | 4 | Image to PDF | 25 | JPG, PNG, WebP, BMP, GIF in. Page size, margins and order adjustable. Phone photos come out the right way up (EXIF orientation). |
 | 5 | PDF to image | 104, 136 to 138 | Every page or chosen pages to JPG, PNG or WebP at a chosen DPI. ZIP for many pages. |
 | 6 | Watermark | 109 | Text or image, opacity, angle, position, page range. |

@@ -42,7 +42,7 @@ export interface FileInfo {
 
 /**
  * `run` runs the tool. `inspect` reads one file (`inputs[0]`) and answers with its `FileInfo`.
- * `render` draws one page of a PDF as a thumbnail; its options are `{ page, width }` and its inputs
+ * `render` draws one page of a PDF as a thumbnail; its options are `{ page, width, rotation }` and its inputs
  * are the file, or nothing to reuse the file the Worker already holds open.
  */
 export interface RunRequest {

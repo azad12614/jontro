@@ -29,6 +29,7 @@
   const routes = {
     "Merge PDF": ["merge"],
     "Split PDF": ["pages"],
+    "Organize pages": ["organize"],
     "Compress PDF": ["compress"],
     "Crop image": ["crop"],
     "PDF tools": ["index", "#c-pdf"],

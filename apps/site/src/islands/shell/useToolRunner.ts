@@ -99,8 +99,9 @@ export function useToolRunner(createWorker: () => Worker) {
       file: File,
       page: number,
       width: number,
+      rotation: number,
     ): Promise<ImageBitmap | "retry" | undefined> => {
-      const job = runner.render(tool, file, page, width);
+      const job = runner.render(tool, file, page, width, rotation);
       drawing.current = job;
       const result = await job;
       if (result.ok) return result.image;

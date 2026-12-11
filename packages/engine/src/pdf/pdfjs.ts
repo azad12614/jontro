@@ -156,14 +156,18 @@ function isEncrypted(info: unknown): boolean {
   );
 }
 
-/** Draws one page (numbered from 1) on a new canvas, at `scale` times 72 dpi. */
+/**
+ * Draws one page (numbered from 1) on a new canvas, at `scale` times 72 dpi, turned `rotation`
+ * degrees clockwise on top of the page's own rotation.
+ */
 export async function renderPage(
   pdf: PDFDocumentProxy,
   pageNumber: number,
   scale: number,
+  rotation: Rotation = 0,
 ): Promise<OffscreenCanvas> {
   const page = await pdf.getPage(pageNumber);
-  const viewport = page.getViewport({ scale });
+  const viewport = page.getViewport({ scale, rotation: (page.rotate + rotation) % 360 });
   const canvas = new OffscreenCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
   const context = canvas.getContext("2d");
   if (!context) throw new Error("No 2D context");
@@ -177,6 +181,11 @@ export async function readPageText(pdf: PDFDocumentProxy, pageNumber: number): P
   return content.items.flatMap((item) => ("str" in item ? [item.str] : []));
 }
 
+/** A quarter turn clockwise, in degrees. */
+export type Rotation = 0 | 90 | 180 | 270;
+
+export const ROTATIONS = [0, 90, 180, 270] as const;
+
 /** The widest thumbnail a page may ask for, in pixels: 660 px at 150% zoom on a 2x screen, capped. */
 const MAX_THUMBNAIL_WIDTH = 1600;
 
@@ -187,7 +196,8 @@ type ThumbnailResult =
 /**
  * Makes a `render` handler for a tool (`WorkerTool.render`). It keeps the last PDF open between
  * calls, so each thumbnail does not read the whole file again. A new file closes the old one.
- * Options: `{ page, width }`, page numbered from 1, width in pixels.
+ * Options: `{ page, width, rotation }`: page numbered from 1, width in pixels after the turn,
+ * rotation 0, 90, 180 or 270 degrees clockwise (organize shows turned pages, D-073).
  */
 export function createThumbnailRenderer(): (
   input: Uint8Array<ArrayBuffer> | undefined,
@@ -207,8 +217,13 @@ export function createThumbnailRenderer(): (
     const parsed = parseThumbnailOptions(options, open.pdf.numPages);
     if (parsed === undefined) return { ok: false, error: { kind: "invalid-options" } };
     const page = await open.pdf.getPage(parsed.page);
-    const scale = parsed.width / page.getViewport({ scale: 1 }).width;
-    const canvas = await renderPage(open.pdf, parsed.page, scale);
+    const turned = page.getViewport({ scale: 1, rotation: (page.rotate + parsed.rotation) % 360 });
+    const canvas = await renderPage(
+      open.pdf,
+      parsed.page,
+      parsed.width / turned.width,
+      parsed.rotation,
+    );
     return { ok: true, image: canvas.transferToImageBitmap() };
   };
 }
@@ -216,15 +231,17 @@ export function createThumbnailRenderer(): (
 function parseThumbnailOptions(
   options: unknown,
   pageCount: number,
-): { readonly page: number; readonly width: number } | undefined {
-  if (typeof options !== "object" || options === null || Object.keys(options).length !== 2) {
+): { readonly page: number; readonly width: number; readonly rotation: Rotation } | undefined {
+  if (typeof options !== "object" || options === null || Object.keys(options).length !== 3) {
     return undefined;
   }
-  if (!("page" in options) || !("width" in options)) return undefined;
+  if (!("page" in options) || !("width" in options) || !("rotation" in options)) return undefined;
   const { page, width } = options;
+  const rotation = ROTATIONS.find((known) => known === options.rotation);
+  if (rotation === undefined) return undefined;
   if (typeof page !== "number" || !Number.isInteger(page) || page < 1 || page > pageCount) {
     return undefined;
   }
   if (typeof width !== "number" || !Number.isInteger(width) || width < 1) return undefined;
-  return width > MAX_THUMBNAIL_WIDTH ? undefined : { page, width };
+  return width > MAX_THUMBNAIL_WIDTH ? undefined : { page, width, rotation };
 }

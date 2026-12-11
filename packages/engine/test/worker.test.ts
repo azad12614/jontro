@@ -367,7 +367,12 @@ describe("inspect (D-067)", () => {
 });
 
 describe("render (M2 step 5b)", () => {
-  const request = { type: "render", jobId: 4, tool: "pdf-shell", options: { page: 1, width: 100 } };
+  const request = {
+    type: "render",
+    jobId: 4,
+    tool: "pdf-shell",
+    options: { page: 1, width: 100, rotation: 0 },
+  };
   const error = (
     kind: EngineError["kind"],
   ): { response: WorkerResponse; transfer: Transferable[] }[] => [
@@ -399,12 +404,14 @@ describe("render (M2 step 5b)", () => {
     const restricted = [await fixtureBuffer("restricted.pdf")];
     expect(await serve({ ...request, inputs: restricted }, tool)).toEqual(error("protected-pdf"));
     for (const options of [
-      { page: 2, width: 100 },
-      { page: 0, width: 100 },
-      { page: 1, width: 0 },
-      { page: 1, width: 1601 },
-      { page: 1, width: 1.5 },
-      { page: 1, width: 100, extra: true },
+      { page: 2, width: 100, rotation: 0 },
+      { page: 0, width: 100, rotation: 0 },
+      { page: 1, width: 0, rotation: 0 },
+      { page: 1, width: 1601, rotation: 0 },
+      { page: 1, width: 1.5, rotation: 0 },
+      { page: 1, width: 100, rotation: 0, extra: true },
+      { page: 1, width: 100, rotation: 45 },
+      { page: 1, width: 100 },
     ]) {
       const inputs = [await fixtureBuffer("hello.pdf")];
       expect(await serve({ ...request, options, inputs }, tool)).toEqual(error("invalid-options"));
@@ -444,11 +451,11 @@ describe("render (M2 step 5b)", () => {
     try {
       const runner = createToolRunner(spawn);
       const first = new Blob([bytes(1, 2, 3)]);
-      expect((await runner.render("pdf-shell", first, 1, 100)).ok).toBe(true);
-      expect((await runner.render("pdf-shell", first, 2, 100)).ok).toBe(true);
-      expect((await runner.render("pdf-shell", new Blob([bytes(9)]), 1, 100)).ok).toBe(true);
+      expect((await runner.render("pdf-shell", first, 1, 100, 0)).ok).toBe(true);
+      expect((await runner.render("pdf-shell", first, 2, 100, 0)).ok).toBe(true);
+      expect((await runner.render("pdf-shell", new Blob([bytes(9)]), 1, 100, 0)).ok).toBe(true);
       crash();
-      expect((await runner.render("pdf-shell", first, 1, 100)).ok).toBe(true);
+      expect((await runner.render("pdf-shell", first, 1, 100, 0)).ok).toBe(true);
       // 3 bytes, reused, a new 1-byte file, then the first file again after the restart.
       expect(received).toEqual([3, 0, 1, 3]);
     } finally {

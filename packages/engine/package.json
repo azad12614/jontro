@@ -13,7 +13,8 @@
     "./pdf": "./src/pdf/pdfjs.ts",
     "./pdf-shell/worker": "./src/pdf-shell/worker.ts",
     "./merge/worker": "./src/merge/worker.ts",
-    "./split/worker": "./src/split/worker.ts"
+    "./split/worker": "./src/split/worker.ts",
+    "./organize/worker": "./src/organize/worker.ts"
   },
   "scripts": {
     "test": "bun test",

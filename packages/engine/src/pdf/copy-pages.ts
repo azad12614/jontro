@@ -1,16 +1,26 @@
-import { PDFDocument } from "@cantoo/pdf-lib";
+import { degrees, PDFDocument } from "@cantoo/pdf-lib";
 
 /**
  * A new PDF with the given pages of `sources`, in the order given. Each entry is a source and its
- * 0-based page indices. pdf-lib writes no Producer or dates, so the new file says nothing about
+ * 0-based page indices; a page index may repeat (duplicate). `turns`, when given, adds that many
+ * degrees clockwise to each page's own rotation (organize). pdf-lib writes no Producer or dates, so the new file says nothing about
  * the tool. Shared by merge and split.
  */
 export async function copyPages(
-  parts: readonly { readonly source: PDFDocument; readonly pages: readonly number[] }[],
+  parts: readonly {
+    readonly source: PDFDocument;
+    readonly pages: readonly number[];
+    readonly turns?: readonly number[];
+  }[],
 ): Promise<Uint8Array<ArrayBuffer>> {
   const target = await PDFDocument.create({ updateMetadata: false });
-  for (const { source, pages } of parts) {
-    for (const page of await target.copyPages(source, [...pages])) target.addPage(page);
+  for (const { source, pages, turns } of parts) {
+    const copied = await target.copyPages(source, [...pages]);
+    for (const [index, page] of copied.entries()) {
+      const turn = turns?.[index] ?? 0;
+      if (turn !== 0) page.setRotation(degrees((page.getRotation().angle + turn) % 360));
+      target.addPage(page);
+    }
   }
   return ownBytes(await target.save());
 }

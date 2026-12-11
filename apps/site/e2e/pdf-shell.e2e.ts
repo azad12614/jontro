@@ -57,7 +57,7 @@ test("a protected PDF is refused as soon as it is added (D-066)", async ({ page 
 
 // M2 step 5c: the page preview (D-070), drawn by PDF.js in our Worker through `render`.
 test.describe("page preview", () => {
-  const drawn = (page: Page) => page.locator("[data-page][data-drawn]");
+  const drawn = (page: Page) => page.locator("[data-key][data-drawn]");
 
   test("draws a real page, only near the view, and the tag follows the scroll", async ({
     page,
@@ -81,6 +81,12 @@ test.describe("page preview", () => {
         return count;
       });
     expect(dark).toBeGreaterThan(0);
+    // The page keeps its shape: A4 is 1.414 times as tall as it is wide.
+    const shape = await drawn(page)
+      .first()
+      .locator("canvas")
+      .evaluate((canvas) => canvas.clientHeight / canvas.clientWidth);
+    expect(shape).toBeCloseTo(1.414, 1);
     // 40 pages, but only those near the view are drawn.
     await page.waitForTimeout(500);
     expect(await drawn(page).count()).toBeLessThan(10);
@@ -89,7 +95,7 @@ test.describe("page preview", () => {
       box.scrollTop = box.scrollHeight;
     });
     await expect(page.getByText("Page 40 of 40")).toBeVisible();
-    await expect(page.locator('[data-page="40"][data-drawn]')).toBeVisible();
+    await expect(page.locator('[data-key="40"][data-drawn]')).toBeVisible();
   });
 
   test("zoom steps through 50% to 150% and redraws wider", async ({ page }) => {

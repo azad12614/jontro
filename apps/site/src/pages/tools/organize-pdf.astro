@@ -1,0 +1,20 @@
+---
+// Organize pages (PRD tool 3, M2 step 6c, D-073). Live on merge, with no noindex (D-060).
+import { OrganizeTool } from "@/islands/OrganizeTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Organize pages"
+  description="Rotate, delete, reorder, reverse and duplicate the pages of a PDF. Free, and it runs in your browser: your files are never uploaded."
+  lead="Rotate, delete, move and duplicate the pages of a PDF. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="PDF tools"
+  limits="one PDF at a time. Protected PDFs must be unlocked first. Form fields, bookmarks and digital signatures are not kept, and the tool says so before you save. Very large files depend on your device's memory."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Click pages to choose them, then rotate, duplicate, delete or move them.",
+    "Press Save PDF, then download the new PDF.",
+  ]}
+>
+  <OrganizeTool client:load />
+</ToolLayout>

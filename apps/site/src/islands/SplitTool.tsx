@@ -4,7 +4,7 @@ import { useCallback, useId, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
-import { PageList, type RenderPage } from "@/islands/shell/PageList";
+import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
@@ -35,7 +35,7 @@ export function SplitTool() {
   const everyId = useId();
   const { state, run, inspect, render, reset, dismiss } = useToolRunner(() => new SplitWorker());
   const renderPage = useCallback<RenderPage>(
-    (pdf, page, width) => render("split-pdf", pdf, page, width),
+    (pdf, page, width, rotation) => render("split-pdf", pdf, page, width, rotation),
     [render],
   );
 
@@ -97,7 +97,7 @@ export function SplitTool() {
           <PageList
             key={file.id}
             file={file.file}
-            pageCount={info.pageCount}
+            pages={filePages(info.pageCount)}
             render={renderPage}
             {...(mode === "keep"
               ? {
