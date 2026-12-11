@@ -15,6 +15,7 @@ const MESSAGES: Record<RunError["kind"], string> = {
   "needs-password": "Enter the password of this PDF.",
   "wrong-password": "That password does not open this PDF. Check it and try again.",
   "broken-pdf": "This PDF is damaged, so the tool cannot read it.",
+  "broken-image": "This image is damaged, so the tool cannot read it.",
   "invalid-options": `The tool got a setting it does not know. ${RELOAD}`,
   "malformed-message": `Something went wrong inside the tool. ${RELOAD}`,
   "unknown-tool": `Something went wrong inside the tool. ${RELOAD}`,

@@ -144,7 +144,7 @@ jontro/
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
                           zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
-    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF; organize: Organize pages; pdf-to-text: PDF to text; pdf-to-image: PDF to image)
+    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF; organize: Organize pages; pdf-to-text: PDF to text; pdf-to-image: PDF to image; image-to-pdf: Image to PDF)
     fixtures/             real sample files for tests; README.md says how each one was made, and its license
     test/
   scripts/                repo check scripts: em dash, licenses, JS size
@@ -223,7 +223,7 @@ Each one is a [Claim] until a spike or a test confirms it. Confirm it in the mil
 |---|---|---|
 | PDF.js renders a page and reads its text inside our own Worker, with `OffscreenCanvas`, in all 3 browsers | Render `hello.pdf` page 1 and read its text from the engine Worker in Playwright | M2 step 1. **Confirmed** in all 3 (`e2e/pdfjs.e2e.ts`). Needs an `OffscreenCanvas` factory, a no-op filter factory and `disableFontFace` (no `document` in a Worker). PDF.js's worker code then starts itself and posts a handshake, which the runner skips (D-062) |
 | PDF.js loads WASM decoders (JPX, JBIG2), so the CSP needs `'wasm-unsafe-eval'` | Render a JPX page under the CSP in all 3 browsers | M2 step 1. **Not needed** (D-063). PDF.js uses WASM for JBIG2, JPX, ICC colour and PostScript functions, each with a JS fallback [Fact, source]. The page's meta CSP does not cover our Worker: WASM compiles there in all 3 browsers (`e2e/pdfjs.e2e.ts`). The JPX and JBIG2 decoders still load their files from `wasmUrl`, served by us (step 5) |
-| pdf-lib `embedJpg` ignores EXIF orientation, so image to PDF needs its own rotation | Embed an orientation-6 JPEG, render with PDF.js | M2 |
+| pdf-lib `embedJpg` ignores EXIF orientation, so image to PDF needs its own rotation | Embed an orientation-6 JPEG, render with PDF.js | M2 step 7c. **Confirmed**: pdf-lib embeds the stored size. Image to PDF reads the EXIF tag and turns the drawing with a matrix, so the JPG is not encoded again. All 8 orientations, drawn by poppler, match Pillow's upright view (D-076) |
 | Many bank PDFs carry an owner password, which pdf-lib refuses; `@cantoo/pdf-lib` can decrypt them with an empty user password | A restricted fixture through merge, then reopen in poppler | M2 step 3. **Confirmed** for AES-256 and RC4 128-bit, but not used: the saved copy is no longer encrypted, so it would lose its print and copy limits. Every tool but Unlock refuses an encrypted PDF, and Unlock needs the owner password for a restricted one (D-066, `test/pdf-open.test.ts`). Also found: pdf-lib loads a file with a PDF header but no valid catalog and fails only on first use, so the open functions read the page count at once |
 | `copyPages` drops form fields, bookmarks and links | Merge a form PDF and a bookmarked PDF, inspect the output | M2 |
 | A full rewrite by pdf-lib drops old saved versions (incremental updates) | Save a PDF with an incremental update that holds old metadata, clean it, grep the bytes | M2 |
@@ -339,7 +339,7 @@ The CSP comes from **two places**, and the browser enforces both:
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
-**Tests that exist (M0 to M2 step 7b):**
+**Tests that exist (M0 to M2 step 7c):**
 
 | File | What it checks |
 |---|---|
@@ -358,6 +358,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/organize.test.ts` | Organize pages: one plan reorders, duplicates, deletes and turns pages; a turn adds to the page's own rotation; a plan that does not fit the file is refused |
 | `packages/engine/test/pdf-to-text.test.ts` | PDF to text: one entry per page; a short text page without an image is text, a scan with only a watermark is marked scanned; protected, non-PDF and options refused; inspect with PDF.js alone |
 | `packages/engine/test/pdf-to-image.test.ts` | PDF to image options and refusals (drawing needs OffscreenCanvas, so it is proven in the browser test) |
+| `packages/engine/test/image-to-pdf.test.ts` | Image to PDF: EXIF orientation and animation read from headers, page sizes for same as image (96 pixels per inch), A4 turned to suit and margins, the orientation matrix, refusals (a PDF, no inputs, bad options, a damaged image) |
 | `apps/site/src/lib/*.test.ts` | The tool registry, search, network log text, file sizes, run error messages, and the page range and "will be lost" sentences |
 | `apps/site/e2e/header.e2e.ts`, `network-log.e2e.ts` | The menu and search, and the network log (D-051, D-055) |
 | `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, and no request after a file is added |
@@ -369,6 +370,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/organize.e2e.ts` | The real Organize page: chosen pages turn (drawn turned, A4 on its side), duplicate and move, the save and its download name; delete keeps one page; reverse and start over; the warning |
 | `apps/site/e2e/pdf-to-text.e2e.ts` | The real PDF to text page: text by page in a scroll box and a TXT download, a watermarked scan named scanned with no download, a protected PDF refused on add |
 | `apps/site/e2e/pdf-to-image.e2e.ts` | The real PDF to image page: a PNG at 72 DPI is 595 x 842 pixels for A4, chosen pages become a ZIP of JPGs, an A0 poster at 300 DPI is drawn under Safari's canvas area in its own shape and the Note says so (`poster.pdf`) |
+| `apps/site/e2e/image-to-pdf.e2e.ts` | The real Image to PDF page: JPG, PNG, WebP, BMP and GIF in one PDF in the order set, one image named after itself, an animated GIF's first-frame Note, a damaged image and a PDF refused on add |
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |

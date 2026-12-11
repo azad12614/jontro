@@ -26,7 +26,7 @@ export async function copyPages(
 }
 
 /** pdf-lib types its output over any buffer; it is a plain ArrayBuffer, so no copy is needed. */
-function ownBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+export function ownBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
   const { buffer } = bytes;
   return buffer instanceof ArrayBuffer
     ? new Uint8Array(buffer, bytes.byteOffset, bytes.byteLength)

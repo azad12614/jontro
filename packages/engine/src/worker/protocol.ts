@@ -14,6 +14,7 @@ export type EngineError =
   | { readonly kind: "needs-password" }
   | { readonly kind: "wrong-password" }
   | { readonly kind: "broken-pdf" }
+  | { readonly kind: "broken-image" }
   | { readonly kind: "internal" };
 
 const ENGINE_ERROR_KINDS = [
@@ -26,13 +27,14 @@ const ENGINE_ERROR_KINDS = [
   "needs-password",
   "wrong-password",
   "broken-pdf",
+  "broken-image",
   "internal",
 ] as const;
 
-/** What copying pages into a new PDF (merge, split) drops. The page shows it before the run. */
-export type CopyLoss = "form-fields" | "bookmarks" | "signature";
+/** What a file loses in the new one (merge, split: PDF parts; image to PDF: animation). Shown before the run. */
+export type CopyLoss = "form-fields" | "bookmarks" | "signature" | "animation";
 
-const COPY_LOSSES = ["form-fields", "bookmarks", "signature"] as const;
+const COPY_LOSSES = ["form-fields", "bookmarks", "signature", "animation"] as const;
 
 /** What a tool learns about one file before the run (`inspect`, D-067). */
 export interface FileInfo {

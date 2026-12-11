@@ -1,0 +1,20 @@
+---
+// Image to PDF (PRD tool 4, M2 step 7c, D-076). Live on merge, with no noindex (D-060).
+import { ImageToPdfTool } from "@/islands/ImageToPdfTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Image to PDF"
+  description="Turn JPG, PNG, WebP, BMP or GIF images into one PDF, with page size, margins and order. Free, and it runs in your browser: your files are never uploaded."
+  lead="Turn images into one PDF, one page per image. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="PDF tools"
+  limits="JPG, PNG, WebP, BMP and GIF. Phone photos come out the right way up. An animated image gives its first frame only. JPG and PNG go in unchanged; WebP, BMP and GIF are stored as PNG, which can make the PDF bigger than the image."
+  howTo={[
+    "Add images with the button, a drop or a paste.",
+    "Put them in order, then choose the page size and the margin.",
+    "Press Make PDF, then download it.",
+  ]}
+>
+  <ImageToPdfTool client:load />
+</ToolLayout>

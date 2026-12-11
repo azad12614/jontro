@@ -20,6 +20,7 @@ const LOSS_NAMES: Record<CopyLoss, string> = {
   "form-fields": "its form fields",
   bookmarks: "its bookmarks",
   signature: "its digital signature",
+  animation: "its animation (only the first frame is used)",
 };
 
 /** "a", "a and b", "a, b and c"; undefined for none. */
