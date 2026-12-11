@@ -1,4 +1,10 @@
-import { type EngineError, ownBuffer, parseWorkerResponse, type RunRequest } from "./protocol";
+import {
+  type EngineError,
+  isPdfjsHandshake,
+  ownBuffer,
+  parseWorkerResponse,
+  type RunRequest,
+} from "./protocol";
 
 /** Errors the runner adds on the page side, on top of the errors the Worker reports. */
 export type RunError =
@@ -95,6 +101,7 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
   }
 
   function onMessage(data: unknown): void {
+    if (isPdfjsHandshake(data)) return;
     const response = parseWorkerResponse(data);
     if (!response.ok) {
       // A message we cannot read means the Worker is not in a known state. Fail safe.

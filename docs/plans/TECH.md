@@ -87,6 +87,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `actions/checkout`, `oven-sh/setup-bun`, `actions/upload-artifact` | Get the code, install the pinned Bun, keep the test report on failure. Pinned to commit SHAs |
 | `wrangler` (`apps/site` dev dependency) | Deploys `dist/` to Cloudflare from CI. Its usage metrics are off (`WRANGLER_SEND_METRICS=false`) |
 | `fflate` (engine dependency, and `apps/site` dev dependency for tests) | Writes the ZIP of several outputs, wrapped by `zipFiles` in the engine. The site reads ZIPs with it in Playwright tests. MIT. 0.8.3, because 0.8.4 was under 7 days old when added |
+| `pdfjs-dist` (engine dependency, M2) | Reads, draws and extracts text from PDF pages, inside the engine Worker, wrapped in `src/pdf/pdfjs.ts`. Apache-2.0. Its optional dependency `@napi-rs/canvas` (MIT, native) is used only by Bun and Node; the browser build never loads it |
 | `@jontro/engine` (`apps/site` dependency, `workspace:*`) | The engine package. The site imports the runner, the output rules and each tool's worker file from it |
 
 **Config files:**
@@ -116,7 +117,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 jontro/
   apps/site/              Astro + React islands + shadcn/ui
     src/pages/            index.astro (home), 404.astro, tools/ (one page per tool, static HTML),
-                          test/ (tool shell test pages, built only with JONTRO_TEST_PAGES=1, D-048)
+                          test/ (tool shell test pages, and probe/ spike pages, built only with JONTRO_TEST_PAGES=1, D-048)
     src/layouts/          BaseLayout.astro: the page frame (SiteHeader, the footer, the theme script),
                           ToolLayout.astro: the shared tool page (M1 step 5)
     src/islands/          React islands: ThemeSwitch, one per tool (ReverseBytesTool is the test tool),
@@ -129,10 +130,11 @@ jontro/
     src/styles/           global.css (Tailwind theme), tokens.css (copy of the design tokens)
     public/_headers       CSP and other headers for Cloudflare
     public/sw.js          the service worker, and sw-kill-switch.js (D-054)
+    src/test-probes/      Worker code for spike probe pages (test build only, D-048)
     e2e/                  Playwright tests
   packages/codecs/        own C/C++ codecs built to WASM (mozjpeg, v1.x, D-022)
   packages/engine/        plain TypeScript, no React, no Astro
-    src/pdf/              merge, split, compress, protect, ...
+    src/pdf/              pdfjs.ts: the PDF.js wrapper (renderPage, readPageText, M2 step 1), then merge, split, compress, protect, ...
     src/image/            compress, resize, convert, ... encode.ts: encodeImage, which fails if the browser returns another type
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
@@ -170,6 +172,7 @@ export async function compressPdf(file: Uint8Array, options: CompressPdfOptions)
 - Cancel is not a message: the runner terminates the Worker, and the next run starts a new one (`src/worker/runner.ts`).
 - Each tool has its own worker file that serves only that tool (`src/<tool>/worker.ts`), so a page loads only its own code.
 - The runner runs one job at a time. A second run while one is active gets a `busy` error.
+- PDF.js runs in the same thread as the tool's Worker code (M2 step 1). Its worker code starts itself and posts one handshake; the runner skips exactly that message, and every other unknown message still fails the job (D-062).
 - `prepare()` starts the Worker early. The page calls it when idle (D-052). The site loads a tool's worker file with a Vite `?worker` import of its package export, for example `@jontro/engine/reverse-bytes/worker`.
 
 ### Libraries per tool
@@ -213,13 +216,13 @@ Each one is a [Claim] until a spike or a test confirms it. Confirm it in the mil
 
 | Claim | Check | Milestone |
 |---|---|---|
-| PDF.js renders a page and reads its text inside our own Worker, with `OffscreenCanvas`, in all 3 browsers | Render `hello.pdf` page 1 and read its text from the engine Worker in Playwright | M2 step 1 (stop rule) |
-| PDF.js loads WASM decoders (JPX, JBIG2), so the CSP needs `'wasm-unsafe-eval'` | Render a JPX page under the CSP in all 3 browsers | M2 step 1 |
+| PDF.js renders a page and reads its text inside our own Worker, with `OffscreenCanvas`, in all 3 browsers | Render `hello.pdf` page 1 and read its text from the engine Worker in Playwright | M2 step 1. **Confirmed** in all 3 (`e2e/pdfjs.e2e.ts`). Needs an `OffscreenCanvas` factory, a no-op filter factory and `disableFontFace` (no `document` in a Worker). PDF.js's worker code then starts itself and posts a handshake, which the runner skips (D-062) |
+| PDF.js loads WASM decoders (JPX, JBIG2), so the CSP needs `'wasm-unsafe-eval'` | Render a JPX page under the CSP in all 3 browsers | M2 step 1. **Not needed** (D-063). PDF.js uses WASM for JBIG2, JPX, ICC colour and PostScript functions, each with a JS fallback [Fact, source]. The page's meta CSP does not cover our Worker: WASM compiles there in all 3 browsers (`e2e/pdfjs.e2e.ts`). The JPX and JBIG2 decoders still load their files from `wasmUrl`, served by us (step 5) |
 | pdf-lib `embedJpg` ignores EXIF orientation, so image to PDF needs its own rotation | Embed an orientation-6 JPEG, render with PDF.js | M2 |
 | Many bank PDFs carry an owner password, which pdf-lib refuses; `@cantoo/pdf-lib` can decrypt them with an empty user password | A restricted fixture through merge, then reopen in poppler | M2 |
 | `copyPages` drops form fields, bookmarks and links | Merge a form PDF and a bookmarked PDF, inspect the output | M2 |
 | A full rewrite by pdf-lib drops old saved versions (incremental updates) | Save a PDF with an incremental update that holds old metadata, clean it, grep the bytes | M2 |
-| Readers accept `%PDF-` within the first 1024 bytes | Open a fixture with 100 junk bytes first in PDF.js and poppler | M1 (magic bytes). **Poppler confirmed:** `pdfinfo` reads `fixtures/junk-before-header.pdf`. PDF.js is checked in M2, when it is installed |
+| Readers accept `%PDF-` within the first 1024 bytes | Open a fixture with 100 junk bytes first in PDF.js and poppler | M1 (magic bytes). **Poppler confirmed:** `pdfinfo` reads `fixtures/junk-before-header.pdf`. **PDF.js confirmed** in M2 step 1 (`test/pdfjs.test.ts`) |
 | Canvas fills transparent pixels with black when encoding JPEG | Encode a transparent PNG to JPEG in all 3 browsers | M1 (encoder helper). **Confirmed** in Chromium, Firefox and WebKit (`e2e/canvas-claims.e2e.ts`). Tools must paint a background first |
 | `createImageBitmap` applies EXIF orientation by default in all 3 browsers | Decode an orientation-6 JPEG and check the width and height | M1. **Confirmed** in all 3 (`fixtures/orientation-6.jpg`, `e2e/canvas-claims.e2e.ts`) |
 | Safari cannot encode WebP from a canvas (D-028) | Encode WebP and check `blob.type` | M1 found: Playwright's WebKit on Linux **does** encode WebP, so CI cannot test the Safari fallback. Safari on macOS is still unchecked [Claim]. `encodeImage` fails on any fallback, so a wrong guess shows as an error, not a PNG |
@@ -286,7 +289,7 @@ Every library sits behind the engine's own functions (global rule 25), so a swap
 
 The CSP comes from **two places**, and the browser enforces both:
 
-1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, **[Fact, Astro 7.4.14, M0 step 3]**). Add the analytics script host (done, M0 step 12) and, once a tool loads WASM, `'wasm-unsafe-eval'` (not added yet: first needed by PDF.js in M2 or `@jsquash` in M3) through Astro's CSP config. **Also set `default-src 'self'` in this meta policy** (D-033). Without any `default-src`, the directives nobody names (`font-src`, `media-src`, `frame-src`, `manifest-src`) allow every host, so an audio, iframe or font load could carry data out. In the meta policy it is safe: that policy has its own `script-src` with Astro's hashes. **[Fact, M0 spike 10 December 2026]** Astro 7.4.14, Chromium and Firefox: the island hydrates, and fetch, image, audio, iframe and font loads to another origin are all blocked (`apps/site/e2e/csp.e2e.ts`). A control run with the CSP bypassed reaches the other origin, so the probes are real. WebKit passed the same test in M0 step 7 (D-042).
+1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, **[Fact, Astro 7.4.14, M0 step 3]**). Add the analytics script host through Astro's CSP config (done, M0 step 12). No `'wasm-unsafe-eval'`: WASM runs only in our Workers, which the meta policy does not cover (D-063). **Also set `default-src 'self'` in this meta policy** (D-033). Without any `default-src`, the directives nobody names (`font-src`, `media-src`, `frame-src`, `manifest-src`) allow every host, so an audio, iframe or font load could carry data out. In the meta policy it is safe: that policy has its own `script-src` with Astro's hashes. **[Fact, M0 spike 10 December 2026]** Astro 7.4.14, Chromium and Firefox: the island hydrates, and fetch, image, audio, iframe and font loads to another origin are all blocked (`apps/site/e2e/csp.e2e.ts`). A control run with the CSP bypassed reaches the other origin, so the probes are real. WebKit passed the same test in M0 step 7 (D-042).
 2. **Cloudflare `_headers` sends the rest.** A meta tag cannot set `frame-ancestors`, and the header has no access to Astro's hashes.
 
 ```
@@ -308,7 +311,7 @@ The CSP comes from **two places**, and the browser enforces both:
 - `connect-src` names every host the page may contact. A Playwright test checks that a tool run makes no request outside that list. A second test tries to reach another host by `fetch`, an image, an audio element, an iframe and a font, and checks that each one is blocked (D-033).
 - **Limit of the proof** [Fact, CSP spec]: no CSP can block top-level navigation (`navigate-to` was removed from the spec), so a page could still leave with data in a URL. The CSP stops background requests, not our own code. The privacy page says exactly this and tells the reader to watch the network tab.
 - **[Fact, live site, M0 step 12]** Cloudflare Workers static assets read `_headers`: the live page returns the header CSP, `Referrer-Policy`, `Permissions-Policy` and `X-Content-Type-Options`, next to the meta CSP. The island works and fonts load in Chromium, Firefox and WebKit with 0 CSP violations.
-- **PDF.js under the CSP** [Claim, PDF.js docs]: set `isEvalSupported: false`, so it needs no `unsafe-eval`. Self-host its worker file, `cmaps` and `standard_fonts` under `'self'`. If they are missing, rendering breaks quietly.
+- **PDF.js under the CSP** [Fact, `pdfjs-dist` 6.5.438 source, M2 step 1]: it has no `eval` path left (the `isEvalSupported` option is gone), so it needs no `unsafe-eval`. Its worker code is bundled into our tool Worker, not served as a separate file (D-062). Still to self-host under `'self'` in step 5: `standard_fonts` (text in fonts a PDF does not embed), `cmaps` (CJK text) and `wasm/` (`wasmUrl`: the JPX and JBIG2 decoders and their JS fallbacks, D-063). If they are missing, rendering breaks quietly.
 - **Cloudflare Web Analytics** [Claim, Cloudflare docs]: add the manual beacon snippet, not the dashboard's auto-inject. An injected script has no Astro hash, so the CSP blocks it. The script loads from `static.cloudflareinsights.com`, which goes in `script-src` through Astro's CSP config. The beacon posts to `cloudflareinsights.com` (`connect-src`).
 - **COOP/COEP** (needed for multi-threaded WASM) are **not set at launch**. No launch tool needs them, and they block cross-origin files without CORP headers. Revisit for video tools.
 
@@ -331,7 +334,7 @@ The CSP comes from **two places**, and the browser enforces both:
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
-**Tests that exist (M0):**
+**Tests that exist (M0 to M2 step 1):**
 
 | File | What it checks |
 |---|---|
@@ -339,6 +342,16 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/csp.e2e.ts` | The theme switch island works under the meta CSP. Fetch, image, audio, iframe and font loads to another origin are blocked. A control run without the CSP reaches that origin. The CSP allows exactly two outside hosts, both for Cloudflare Web Analytics. Tests block the real beacon, so they send no page views |
 | `apps/site/e2e/design.e2e.ts` | All five self-hosted fonts load under the CSP. Colours follow the system scheme, and `data-theme` overrides it. An unknown address returns 404 with the branded page and a link home. The theme switch cycles system, light and dark, and a saved choice survives a reload |
 | `scripts/check-licenses.test.ts` | License expressions: single IDs, OR, AND, the build-only licenses kept out of shipped code, GPL and AGPL rejected, unknown shapes rejected. Reading `license` and the old `licenses` forms |
+| `packages/engine/test/worker.test.ts` | Protocol parsing, the Worker side, the runner (one job at a time, cancel, crash, unreadable message), the PDF.js handshake skip (D-062), and reverse-bytes in a real module Worker |
+| `packages/engine/test/output.test.ts` | Output names (suffix, unique, NFC, no folder separators), "never a bigger file", and UTF-8 names in a ZIP |
+| `packages/engine/test/encode.test.ts` | `encodeImage` fails with a typed error when the browser returns another type |
+| `packages/engine/test/pdfjs.test.ts` | PDF.js reads page text, and opens a PDF whose header comes after junk bytes |
+| `apps/site/src/lib/*.test.ts` | The tool registry, search, network log text, file sizes and run error messages |
+| `apps/site/e2e/header.e2e.ts`, `network-log.e2e.ts` | The menu and search, and the network log (D-051, D-055) |
+| `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, and no request after a file is added |
+| `apps/site/e2e/offline.e2e.ts` | The tool works with the network off after one visit, and the kill switch clears every cache (D-054) |
+| `apps/site/e2e/canvas-claims.e2e.ts` | Browser facts: black JPEG fill under transparency, EXIF orientation in `createImageBitmap`, WebP encoding |
+| `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |
 
@@ -376,7 +389,7 @@ minimumReleaseAge = 604800  # 7 days
 
 **Limits.** It cannot see what is not an npm license field:
 - Files added by hand (a font, a committed `.wasm`). Fonts therefore come from `@fontsource` packages (D-041).
-- Code bundled inside a package under another license. **[Claim]** `@jsquash/webp` (Apache-2.0) contains `libwebp` (BSD-3-Clause). **[Claim, verify in M2]** PDF.js `standard_fonts` carry their own font licenses (Foxit, Liberation).
+- Code bundled inside a package under another license. **[Claim]** `@jsquash/webp` (Apache-2.0) contains `libwebp` (BSD-3-Clause). **[Claim, verify in M2 step 5]** PDF.js `standard_fonts` carry their own font licenses (Foxit, Liberation), and its `wasm/` files theirs (`LICENSE_OPENJPEG`, `LICENSE_JBIG2`, `LICENSE_QCMS`, `LICENSE_QUICKJS` ship next to them). These files are served to the browser, so they need the shipped-code list.
 - **Follow-up:** one credits page that lists all bundled third-party code and its notices, including `libheif-js` (D-023). Own mozjpeg (v1.x) adds the IJG license, which is not on the shipped list and needs its own decision.
 
 ## 10. Later, not now

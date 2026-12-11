@@ -208,6 +208,22 @@ describe("createToolRunner (page side)", () => {
     expect(await garbled).toEqual({ ok: false, error: { kind: "malformed-message" } });
     expect(terminated).toBe(2);
   });
+
+  test("skips the PDF.js handshake, but not a message that only looks like it", async () => {
+    let events: WorkerEvents | undefined;
+    const spawn: SpawnWorker = (workerEvents) => {
+      events = workerEvents;
+      return { post: () => undefined, terminate: () => undefined };
+    };
+    const runner = createToolRunner(spawn);
+    const job = runner.run("t", {}, []);
+    events?.onMessage({ sourceName: "worker", targetName: "main", action: "ready", data: {} });
+    events?.onMessage({ type: "done", jobId: 1, outputs: [] });
+    expect(await job).toEqual({ ok: true, outputs: [] });
+    const next = runner.run("t", {}, []);
+    events?.onMessage({ sourceName: "worker", targetName: "main", action: "test" });
+    expect(await next).toEqual({ ok: false, error: { kind: "malformed-message" } });
+  });
 });
 
 describe("a real Worker", () => {

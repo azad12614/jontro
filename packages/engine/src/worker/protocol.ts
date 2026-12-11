@@ -74,6 +74,23 @@ export function parseRunRequest(data: unknown): Parsed<RunRequest> {
   };
 }
 
+/**
+ * PDF.js's worker code starts itself in any Worker that imports it and posts this handshake once.
+ * The runner skips exactly this shape; every other unknown message still fails safe (D-062).
+ */
+export function isPdfjsHandshake(data: unknown): boolean {
+  return (
+    typeof data === "object" &&
+    data !== null &&
+    "sourceName" in data &&
+    data.sourceName === "worker" &&
+    "targetName" in data &&
+    data.targetName === "main" &&
+    "action" in data &&
+    data.action === "ready"
+  );
+}
+
 /** Parses a message that arrived from the Worker. */
 export function parseWorkerResponse(data: unknown): Parsed<WorkerResponse> {
   if (typeof data !== "object" || data === null) return { ok: false };

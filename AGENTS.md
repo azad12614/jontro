@@ -45,7 +45,7 @@ Each rule names its enforcer after the arrow. If a rule has no enforcer yet, add
 - **No `any`**, no unsafe values → `no-explicit-any`, `no-unsafe-*`
 - No `@ts-ignore`. `@ts-expect-error` only with a reason → `@typescript-eslint/ban-ts-comment`
 - Parse input once at the boundary (file type from magic bytes, Worker messages through a schema). Errors are typed values, never strings → review, tests
-- **Fail safe.** An unknown file type, Worker message or option is rejected with a typed error. Never guess, never fall through to a default that allows it → review, tests
+- **Fail safe.** An unknown file type, Worker message or option is rejected with a typed error (one named exception: the PDF.js handshake, D-062). Never guess, never fall through to a default that allows it → review, tests
 
 ### Architecture
 

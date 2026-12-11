@@ -9,13 +9,15 @@
   "exports": {
     ".": "./src/index.ts",
     "./reverse-bytes/worker": "./src/reverse-bytes/worker.ts",
-    "./zip": "./src/output/zip.ts"
+    "./zip": "./src/output/zip.ts",
+    "./pdf": "./src/pdf/pdfjs.ts"
   },
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc"
   },
   "dependencies": {
-    "fflate": "0.8.3"
+    "fflate": "0.8.3",
+    "pdfjs-dist": "6.5.438"
   }
 }
