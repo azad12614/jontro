@@ -1,0 +1,20 @@
+---
+// PDF inspector (PRD tool 14, M2 step 10a, D-082). Live on merge, with no noindex (D-060).
+import { InspectorTool } from "@/islands/InspectorTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="PDF inspector"
+  description="See a PDF's version, pages, page sizes, fonts, encryption and hidden data such as the author. Free, and it runs in your browser: your files are never uploaded."
+  lead="See what is inside a PDF: its pages, fonts, security and hidden data. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="PDF tools"
+  limits="one PDF at a time, read only. A protected PDF shows its file and security facts only: its content stays closed. Fonts are listed from the whole file, so a font that no page uses may show."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Read the report. It shows at once.",
+    "Press Copy report to keep it as text.",
+  ]}
+>
+  <InspectorTool client:load />
+</ToolLayout>
