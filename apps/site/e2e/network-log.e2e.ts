@@ -17,13 +17,18 @@ test("the log lists the page load, and its count matches the rows", async ({ pag
   await log.getByText("Show details").click();
   await expect(log.getByRole("cell", { name: "/ (this page)" })).toBeVisible();
   const rows = log.locator("tbody tr");
-  const count = await rows.count();
-  expect(count).toBeGreaterThan(1);
-  await expect(
-    log.getByText(
-      `Loading this page: ${String(count)} requests, none carry your files. After you added a file: 0 requests.`,
-    ),
-  ).toBeVisible();
+  expect(await rows.count()).toBeGreaterThan(1);
+  // A late request can add a row between two reads, so the summary and the rows are read together.
+  const summary = log.getByText(/^Loading this page: \d+ requests/);
+  await expect
+    .poll(async () => {
+      const text = await summary.textContent();
+      return (
+        text ===
+        `Loading this page: ${String(await rows.count())} requests, none carry your files. After you added a file: 0 requests.`
+      );
+    })
+    .toBe(true);
 });
 
 test("a request after a file is added shows up, with no claim about its size", async ({ page }) => {
