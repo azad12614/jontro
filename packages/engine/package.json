@@ -19,7 +19,8 @@
     "./pdf-to-image/worker": "./src/pdf-to-image/worker.ts",
     "./image-to-pdf/worker": "./src/image-to-pdf/worker.ts",
     "./unlock/worker": "./src/unlock/worker.ts",
-    "./protect/worker": "./src/protect/worker.ts"
+    "./protect/worker": "./src/protect/worker.ts",
+    "./crop/worker": "./src/crop/worker.ts"
   },
   "scripts": {
     "test": "bun test",

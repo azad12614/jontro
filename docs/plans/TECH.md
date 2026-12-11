@@ -144,7 +144,7 @@ jontro/
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
                           zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
-    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF; organize: Organize pages; pdf-to-text: PDF to text; pdf-to-image: PDF to image; image-to-pdf: Image to PDF; unlock: Unlock PDF; protect: Protect PDF)
+    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF; organize: Organize pages; pdf-to-text: PDF to text; pdf-to-image: PDF to image; image-to-pdf: Image to PDF; unlock: Unlock PDF; protect: Protect PDF; crop: Crop PDF)
     fixtures/             real sample files for tests; README.md says how each one was made, and its license
     test/
   scripts/                repo check scripts: em dash, licenses, JS size
@@ -339,7 +339,7 @@ The CSP comes from **two places**, and the browser enforces both:
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
-**Tests that exist (M0 to M2 step 8b):**
+**Tests that exist (M0 to M2 step 9a):**
 
 | File | What it checks |
 |---|---|
@@ -361,6 +361,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/image-to-pdf.test.ts` | Image to PDF: EXIF orientation and animation read from headers, page sizes for same as image (96 pixels per inch), A4 turned to suit and margins, the orientation matrix, refusals (a PDF, no inputs, bad options, a damaged image) |
 | `packages/engine/test/unlock.test.ts` | Unlock: the qpdf fixtures (AES-256, RC4) with the user or owner password, a pdf-lib-protected PDF that pdf-lib reopens after the unlock (the spike's stale `/Encrypt`), wrong and empty passwords, an unprotected PDF and bad options refused |
 | `packages/engine/test/protect.test.ts` | Protect: AES-256 with the open password, a round trip through Unlock, the permission bits written for limits (print only, none), the owner password opens, refusals (empty or equal owner password, bad options, a protected PDF), only a signature named as lost. Poppler confirmed the output by hand |
+| `packages/engine/test/crop.test.ts` | Crop PDF: a crop as shares of the page with a per-page exception, resize to Letter scaled and centred, margins grow the page, other pages untouched, shown sides mapped onto a turned page, refusals (crop over 90%, bad sides, an exception on a page not chosen, margin over 200 mm, unknown size, a protected PDF) |
 | `apps/site/src/lib/*.test.ts` | The tool registry, search, network log text, file sizes, run error messages, and the page range and "will be lost" sentences |
 | `apps/site/e2e/header.e2e.ts`, `network-log.e2e.ts` | The menu and search, and the network log (D-051, D-055) |
 | `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, and no request after a file is added |
@@ -375,6 +376,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/image-to-pdf.e2e.ts` | The real Image to PDF page: JPG, PNG, WebP, BMP and GIF in one PDF in the order set, one image named after itself, an animated GIF's first-frame Note, a damaged image and a PDF refused on add |
 | `apps/site/e2e/unlock.e2e.ts` | The real Unlock page: a wrong password refused and the file kept, the owner password unlocks with Enter or the button, a PDF with no password refused on add |
 | `apps/site/e2e/protect.e2e.ts` | The real Protect page: passwords must match, limits need a different owner password, a protected PDF refused on add, a signed one warned about |
+| `apps/site/e2e/crop.e2e.ts` | The real Crop page: an edge dragged with the mouse and moved with the keys, a page with its own crop while the others keep the shared one, resize and margins runs, a bad margin caught |
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |

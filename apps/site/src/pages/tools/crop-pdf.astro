@@ -1,0 +1,21 @@
+---
+// Crop PDF (PRD tool 13, M2 step 9a, D-079). Live on merge, with no noindex (D-060).
+import { CropTool } from "@/islands/CropTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Crop PDF"
+  description="Crop PDF pages by dragging, resize them to A4, Letter, A3 or A5, or add margins. Free, and it runs in your browser: your files are never uploaded."
+  lead="Crop pages by dragging, change their paper size, or add margins. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="PDF tools"
+  limits="one PDF at a time. Protected PDFs must be unlocked first. A crop hides the cut areas but keeps them in the file, so do not crop to hide private content. Resize scales the content to fit the new paper size. A digital signature does not survive."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Choose Crop, Resize pages or Add margins, and the pages.",
+    "To crop, drag the edges of the box. Give a page its own crop if it needs one.",
+    "Press the button, then download the PDF.",
+  ]}
+>
+  <CropTool client:load />
+</ToolLayout>
