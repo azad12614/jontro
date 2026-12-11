@@ -1,11 +1,12 @@
-import { type CopyLoss, outputName } from "@jontro/engine";
+import { outputName } from "@jontro/engine";
 import ProtectWorker from "@jontro/engine/protect/worker?worker";
 import { useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
-import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { InputTray } from "@/islands/shell/InputTray";
 import { PasswordField } from "@/islands/shell/PasswordField";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
@@ -23,8 +24,6 @@ type Allowed = Record<(typeof PERMISSIONS)[number]["key"], boolean>;
  * own owner password, which must differ from the open one.
  */
 export function ProtectTool() {
-  const [file, setFile] = useState<TrayFile | undefined>(undefined);
-  const [losses, setLosses] = useState<readonly CopyLoss[] | undefined>(undefined);
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [limit, setLimit] = useState(false);
@@ -35,18 +34,12 @@ export function ProtectTool() {
     changing: false,
   });
   const { state, run, inspect, reset, dismiss } = useToolRunner(() => new ProtectWorker());
-
-  const choose = (next: TrayFile | undefined): void => {
-    setFile(next);
-    setLosses(undefined);
-    reset();
-    // A stopped inspect of an earlier file resolves undefined; it must not mark the new file ready.
-    if (next !== undefined) {
-      void inspect("protect-pdf", next.file).then((found) => {
-        if (found !== undefined) setLosses(found.losses);
-      });
-    }
-  };
+  const { file, info, choose, tray } = useSinglePdf({
+    tool: "protect-pdf",
+    inspect,
+    reset,
+  });
+  const losses = info?.losses;
 
   /** Any change to the settings makes an old result stale. */
   const change =
@@ -71,18 +64,7 @@ export function ProtectTool() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray
-          files={file === undefined ? [] : [file]}
-          addLabel="Add a PDF"
-          accept="application/pdf"
-          multiple={false}
-          onAdd={(added) => {
-            choose(toTrayFiles(added.slice(0, 1))[0]);
-          }}
-          onRemove={() => {
-            choose(undefined);
-          }}
-        />
+        <InputTray {...tray} />
         <CopyLossNote message={losses === undefined ? undefined : copyLossMessage(losses)} />
       </div>
       <div className="flex flex-[1_1_300px] flex-col gap-4">

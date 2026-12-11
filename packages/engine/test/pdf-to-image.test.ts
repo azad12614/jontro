@@ -1,15 +1,10 @@
 import { expect, test } from "bun:test";
 
 import { pdfToImageTool } from "../src/pdf-to-image/pdf-to-image";
+import { fixture } from "./fixture";
 
 // Drawing needs OffscreenCanvas, which Bun lacks: the real drawing is proven in all three browsers
 // (apps/site/e2e/pdf-to-image.e2e.ts). Here: the options and refusals, which fail before any drawing.
-
-async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  return new Uint8Array(
-    await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
-  );
-}
 
 async function run(name: string, options: unknown): Promise<string> {
   const result = await pdfToImageTool.run([await fixture(name)], options, () => undefined);

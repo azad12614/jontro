@@ -1,12 +1,9 @@
 // Organize pages (PRD tool 3, M2 step 6c, D-073): the real tool page, in all three browsers.
-import { fileURLToPath } from "node:url";
 
 import { expect, type Page, test } from "@playwright/test";
 
 import { waitForToolPrepared } from "./tool-ready";
-
-const fixture = (name: string): string =>
-  fileURLToPath(new URL(`../../../packages/engine/fixtures/${name}`, import.meta.url));
+import { fixture } from "./fixture";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());

@@ -1,11 +1,12 @@
-import { type CopyLoss, outputName } from "@jontro/engine";
+import { outputName } from "@jontro/engine";
 import CompressWorker from "@jontro/engine/compress/worker?worker";
 import { useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
-import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { InputTray } from "@/islands/shell/InputTray";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { compressResult } from "@/lib/compress";
 import { downloadBytes } from "@/lib/download";
@@ -24,22 +25,14 @@ type Level = (typeof LEVELS)[number]["value"];
  * is kept unchanged when the cut is under 5%.
  */
 export function CompressTool() {
-  const [file, setFile] = useState<TrayFile | undefined>(undefined);
-  const [losses, setLosses] = useState<readonly CopyLoss[] | undefined>(undefined);
   const [level, setLevel] = useState<Level>("recommended");
   const { state, run, inspect, reset, dismiss } = useToolRunner(() => new CompressWorker());
-
-  const choose = (next: TrayFile | undefined): void => {
-    setFile(next);
-    setLosses(undefined);
-    reset();
-    // A stopped inspect of an earlier file resolves undefined; it must not mark the new file ready.
-    if (next !== undefined) {
-      void inspect("compress-pdf", next.file).then((found) => {
-        if (found !== undefined) setLosses(found.losses);
-      });
-    }
-  };
+  const { file, info, choose, tray } = useSinglePdf({
+    tool: "compress-pdf",
+    inspect,
+    reset,
+  });
+  const losses = info?.losses;
 
   const [output] = state.phase === "done" ? state.outputs : [];
   const smaller = output !== undefined && file !== undefined && output.byteLength < file.file.size;
@@ -47,18 +40,7 @@ export function CompressTool() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray
-          files={file === undefined ? [] : [file]}
-          addLabel="Add a PDF"
-          accept="application/pdf"
-          multiple={false}
-          onAdd={(added) => {
-            choose(toTrayFiles(added.slice(0, 1))[0]);
-          }}
-          onRemove={() => {
-            choose(undefined);
-          }}
-        />
+        <InputTray {...tray} />
         <CopyLossNote message={losses === undefined ? undefined : copyLossMessage(losses)} />
         {output !== undefined && file !== undefined && (
           <p role="status" className="border-2 border-line bg-sunk p-4 text-ink">

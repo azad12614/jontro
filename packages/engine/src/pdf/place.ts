@@ -29,16 +29,18 @@ export function place(
   const [cos, sin] = [Math.cos(radians), Math.sin(radians)];
   const boundsWidth = width * cos + height * sin;
   const boundsHeight = width * sin + height * cos;
+  // On a page under 144pt, the edge shrinks to a quarter of the short side, so `fit` stays positive.
+  const edge = Math.min(EDGE, Math.min(shown.width, shown.height) / 4);
   const fit = Math.min(
     1,
-    (shown.width - 2 * EDGE) / boundsWidth,
-    (shown.height - 2 * EDGE) / boundsHeight,
+    (shown.width - 2 * edge) / boundsWidth,
+    (shown.height - 2 * edge) / boundsHeight,
   );
   const [halfWidth, halfHeight] = [(boundsWidth * fit) / 2, (boundsHeight * fit) / 2];
   const column = spot % 3;
   const row = Math.floor(spot / 3);
-  const centreX = [EDGE + halfWidth, shown.width / 2, shown.width - EDGE - halfWidth][column] ?? 0;
-  const centreY = [shown.height - EDGE - halfHeight, shown.height / 2, EDGE + halfHeight][row] ?? 0;
+  const centreX = [edge + halfWidth, shown.width / 2, shown.width - edge - halfWidth][column] ?? 0;
+  const centreY = [shown.height - edge - halfHeight, shown.height / 2, edge + halfHeight][row] ?? 0;
   // The mark turns about its origin (lower left), so the origin sits half the turned mark away.
   const [w, h] = [(width * fit) / 2, (height * fit) / 2];
   const shownX = centreX - (w * cos - h * sin);

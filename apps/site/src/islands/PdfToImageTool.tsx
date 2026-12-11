@@ -1,13 +1,13 @@
-import type { FileInfo } from "@jontro/engine";
 import PdfToImageWorker from "@jontro/engine/pdf-to-image/worker?worker";
 import { useCallback, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
-import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { InputTray } from "@/islands/shell/InputTray";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import {
@@ -40,31 +40,24 @@ const MIME: Record<ImageFormat, string> = { jpg: "image/jpeg", png: "image/png" 
  * typed or clicked in the preview, as in split. One image downloads as is, several as a ZIP.
  */
 export function PdfToImageTool() {
-  const [file, setFile] = useState<TrayFile | undefined>(undefined);
-  const [info, setInfo] = useState<FileInfo | undefined>(undefined);
   const [pages, setPages] = useState("1-");
   const [format, setFormat] = useState<ImageFormat>("jpg");
   const [dpi, setDpi] = useState<Dpi>(150);
   const { state, run, inspect, render, reset, dismiss } = useToolRunner(
     () => new PdfToImageWorker(),
   );
+  const { file, info, choose, tray } = useSinglePdf({
+    tool: "pdf-to-image",
+    inspect,
+    reset,
+    onChoose: () => {
+      setPages("1-");
+    },
+  });
   const renderPage = useCallback<RenderPage>(
     (pdf, page, width, rotation) => render("pdf-to-image", pdf, page, width, rotation),
     [render],
   );
-
-  const choose = (next: TrayFile | undefined): void => {
-    setFile(next);
-    setInfo(undefined);
-    setPages("1-");
-    reset();
-    // A stopped inspect of an earlier file resolves undefined; it must not clear the new file's info.
-    if (next !== undefined) {
-      void inspect("pdf-to-image", next.file).then((found) => {
-        if (found !== undefined) setInfo(found);
-      });
-    }
-  };
 
   /** Any change to the settings makes an old result stale. */
   const change =
@@ -83,18 +76,7 @@ export function PdfToImageTool() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray
-          files={file === undefined ? [] : [file]}
-          addLabel="Add a PDF"
-          accept="application/pdf"
-          multiple={false}
-          onAdd={(added) => {
-            choose(toTrayFiles(added.slice(0, 1))[0]);
-          }}
-          onRemove={() => {
-            choose(undefined);
-          }}
-        />
+        <InputTray {...tray} />
         {file !== undefined && info !== undefined && (
           <PageList
             key={file.id}

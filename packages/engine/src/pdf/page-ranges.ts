@@ -39,3 +39,11 @@ export function parsePageRanges(text: string, pageCount: number): PageRangeResul
   }
   return { ok: true, ranges };
 }
+
+/** Every page the ranges name, once each, in page order: "1-3, 2-4" is pages 1, 2, 3 and 4. */
+export function pagesInRanges(ranges: readonly PageRange[]): number[] {
+  const pages = ranges.flatMap(({ first, last }) =>
+    Array.from({ length: last - first + 1 }, (_, index) => first + index),
+  );
+  return [...new Set(pages)].sort((a, b) => a - b);
+}

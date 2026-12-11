@@ -2,9 +2,10 @@ import { outputName } from "@jontro/engine";
 import UnlockWorker from "@jontro/engine/unlock/worker?worker";
 import { useState } from "react";
 
-import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { InputTray } from "@/islands/shell/InputTray";
 import { PasswordField } from "@/islands/shell/PasswordField";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 
@@ -13,23 +14,17 @@ import { downloadBytes } from "@/lib/download";
  * no password is refused on add. A wrong password shows the Error panel; the file stays.
  */
 export function UnlockTool() {
-  const [file, setFile] = useState<TrayFile | undefined>(undefined);
-  const [ready, setReady] = useState(false);
   const [password, setPassword] = useState("");
   const { state, run, inspect, reset, dismiss } = useToolRunner(() => new UnlockWorker());
-
-  const choose = (next: TrayFile | undefined): void => {
-    setFile(next);
-    setReady(false);
-    setPassword("");
-    reset();
-    // A stopped inspect of an earlier file resolves undefined; it must not mark the new file ready.
-    if (next !== undefined) {
-      void inspect("unlock-pdf", next.file).then((found) => {
-        if (found !== undefined) setReady(true);
-      });
-    }
-  };
+  const { file, info, choose, tray } = useSinglePdf({
+    tool: "unlock-pdf",
+    inspect,
+    reset,
+    onChoose: () => {
+      setPassword("");
+    },
+  });
+  const ready = info !== undefined;
 
   const canRun = file !== undefined && ready && password !== "";
   const unlock = (): void => {
@@ -39,18 +34,7 @@ export function UnlockTool() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray
-          files={file === undefined ? [] : [file]}
-          addLabel="Add a PDF"
-          accept="application/pdf"
-          multiple={false}
-          onAdd={(added) => {
-            choose(toTrayFiles(added.slice(0, 1))[0]);
-          }}
-          onRemove={() => {
-            choose(undefined);
-          }}
-        />
+        <InputTray {...tray} />
       </div>
       <div className="flex flex-[1_1_300px] flex-col gap-4">
         {ready && (

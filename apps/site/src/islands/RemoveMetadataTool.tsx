@@ -3,8 +3,9 @@ import RemoveMetadataWorker from "@jontro/engine/remove-metadata/worker?worker";
 import { useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
-import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { InputTray } from "@/islands/shell/InputTray";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import { parseReport } from "@/lib/inspector";
@@ -17,23 +18,16 @@ type Rows = NonNullable<FileInfo["hiddenData"]>;
  * it, then shows what is left. Attached files go too, unless the person keeps them.
  */
 export function RemoveMetadataTool() {
-  const [file, setFile] = useState<TrayFile | undefined>(undefined);
-  const [info, setInfo] = useState<FileInfo | undefined>(undefined);
   const [keepAttachments, setKeepAttachments] = useState(false);
   const { state, run, inspect, reset, dismiss } = useToolRunner(() => new RemoveMetadataWorker());
-
-  const choose = (next: TrayFile | undefined): void => {
-    setFile(next);
-    setInfo(undefined);
-    setKeepAttachments(false);
-    reset();
-    // A stopped inspect of an earlier file resolves undefined; it must not mark the new file ready.
-    if (next !== undefined) {
-      void inspect("remove-pdf-metadata", next.file).then((found) => {
-        if (found !== undefined) setInfo(found);
-      });
-    }
-  };
+  const { file, info, choose, tray } = useSinglePdf({
+    tool: "remove-pdf-metadata",
+    inspect,
+    reset,
+    onChoose: () => {
+      setKeepAttachments(false);
+    },
+  });
 
   const [cleaned, leftReport] = state.phase === "done" ? state.outputs : [];
   const left = leftReport === undefined ? undefined : parseReport(leftReport)?.[0];
@@ -45,18 +39,7 @@ export function RemoveMetadataTool() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray
-          files={file === undefined ? [] : [file]}
-          addLabel="Add a PDF"
-          accept="application/pdf"
-          multiple={false}
-          onAdd={(added) => {
-            choose(toTrayFiles(added.slice(0, 1))[0]);
-          }}
-          onRemove={() => {
-            choose(undefined);
-          }}
-        />
+        <InputTray {...tray} />
         <CopyLossNote message={info === undefined ? undefined : copyLossMessage(info.losses)} />
         {left !== undefined ? (
           <HiddenDataTable title={left.title} rows={left.rows} />

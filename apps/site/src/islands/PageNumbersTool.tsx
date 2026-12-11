@@ -1,20 +1,16 @@
-import {
-  type CopyLoss,
-  firstNonLatin,
-  outputName,
-  type StampFormat,
-  stampLine,
-} from "@jontro/engine";
+import { firstNonLatin, outputName, type StampFormat, stampLine } from "@jontro/engine";
 import PageNumbersWorker from "@jontro/engine/page-numbers/worker?worker";
-import { useCallback, useId, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
-import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { InputTray } from "@/islands/shell/InputTray";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { PositionGrid } from "@/islands/shell/PositionGrid";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
+import { TextField } from "@/islands/shell/TextField";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
@@ -45,10 +41,6 @@ const PLACES = [
 const MAX_TEXT = 60;
 const MAX_PREFIX = 20;
 const MAX_START = 999_999;
-const label = "block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase";
-const field =
-  "mt-2 h-11 w-full border-2 bg-sunk px-3 font-data text-[0.9375rem] text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus";
-
 /** Today on this computer, as YYYY-MM-DD. */
 function today(): string {
   const now = new Date();
@@ -70,9 +62,6 @@ function latinError(text: string): string | undefined {
  * footer take two runs.
  */
 export function PageNumbersTool() {
-  const [file, setFile] = useState<TrayFile | undefined>(undefined);
-  const [pageCount, setPageCount] = useState<number | undefined>(undefined);
-  const [losses, setLosses] = useState<readonly CopyLoss[]>([]);
   const [pages, setPages] = useState("1-");
   const [format, setFormat] = useState<StampFormat>("page-of");
   const [prefix, setPrefix] = useState("");
@@ -81,30 +70,23 @@ export function PageNumbersTool() {
   const [start, setStart] = useState("1");
   const [place, setPlace] = useState(7);
   const [size, setSize] = useState<Size>("medium");
-  const ids = { prefix: useId(), text: useId(), start: useId() };
   const { state, run, inspect, render, reset, dismiss } = useToolRunner(
     () => new PageNumbersWorker(),
   );
+  const { file, info, choose, tray } = useSinglePdf({
+    tool: "pdf-page-numbers",
+    inspect,
+    reset,
+    onChoose: () => {
+      setPages("1-");
+    },
+  });
+  const pageCount = info?.pageCount;
+  const losses = info?.losses ?? [];
   const renderPage = useCallback<RenderPage>(
     (pdf, page, width, rotation) => render("pdf-page-numbers", pdf, page, width, rotation),
     [render],
   );
-
-  const choose = (next: TrayFile | undefined): void => {
-    setFile(next);
-    setPageCount(undefined);
-    setLosses([]);
-    setPages("1-");
-    reset();
-    // A stopped inspect of an earlier file resolves undefined; it must not clear the new file's info.
-    if (next !== undefined) {
-      void inspect("pdf-page-numbers", next.file).then((found) => {
-        if (found === undefined) return;
-        setPageCount(found.pageCount);
-        setLosses(found.losses);
-      });
-    }
-  };
 
   /** Any change to the settings makes an old result stale. */
   const change =
@@ -142,18 +124,7 @@ export function PageNumbersTool() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray
-          files={file === undefined ? [] : [file]}
-          addLabel="Add a PDF"
-          accept="application/pdf"
-          multiple={false}
-          onAdd={(added) => {
-            choose(toTrayFiles(added.slice(0, 1))[0]);
-          }}
-          onRemove={() => {
-            choose(undefined);
-          }}
-        />
+        <InputTray {...tray} />
         <CopyLossNote message={copyLossMessage(losses)} />
         {file !== undefined && pageCount !== undefined && (
           <PageList
@@ -187,7 +158,6 @@ export function PageNumbersTool() {
             />
             {format === "bates" && (
               <TextField
-                id={ids.prefix}
                 label="Bates prefix"
                 value={prefix}
                 maxLength={MAX_PREFIX}
@@ -196,7 +166,6 @@ export function PageNumbersTool() {
               />
             )}
             <TextField
-              id={ids.text}
               label="Text before the number (optional)"
               value={text}
               maxLength={MAX_TEXT}
@@ -215,7 +184,6 @@ export function PageNumbersTool() {
               Add today&apos;s date ({today()})
             </label>
             <TextField
-              id={ids.start}
               label="Start at"
               value={start}
               maxLength={6}
@@ -254,50 +222,6 @@ export function PageNumbersTool() {
           }}
         />
       </div>
-    </div>
-  );
-}
-
-function TextField({
-  id,
-  label: name,
-  value,
-  maxLength,
-  inputMode,
-  onChange,
-  error,
-}: {
-  readonly id: string;
-  readonly label: string;
-  readonly value: string;
-  readonly maxLength: number;
-  readonly inputMode?: "numeric";
-  readonly onChange: (value: string) => void;
-  readonly error: string | undefined;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className={label}>
-        {name}
-      </label>
-      <input
-        id={id}
-        value={value}
-        maxLength={maxLength}
-        inputMode={inputMode}
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-        autoComplete="off"
-        aria-invalid={error !== undefined}
-        aria-describedby={error === undefined ? undefined : `${id}-error`}
-        className={`${field} ${error === undefined ? "border-field" : "border-error"}`}
-      />
-      {error !== undefined && (
-        <p id={`${id}-error`} className="mt-1.5 text-[0.8125rem] font-semibold text-error">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

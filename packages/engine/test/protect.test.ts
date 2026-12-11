@@ -5,12 +5,7 @@ import { PDFDict, PDFDocument, PDFName, PDFNumber } from "@cantoo/pdf-lib";
 import { openPdf, openWithPassword } from "../src/pdf/open";
 import { protectTool } from "../src/protect/protect";
 import { unlockTool } from "../src/unlock/unlock";
-
-async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  return new Uint8Array(
-    await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
-  );
-}
+import { fixture } from "./fixture";
 
 async function protect(name: string, options: unknown): Promise<Uint8Array<ArrayBuffer> | string> {
   const result = await protectTool.run([await fixture(name)], options, () => undefined);

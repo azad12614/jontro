@@ -2,7 +2,7 @@ import { rgb, StandardFonts } from "@cantoo/pdf-lib";
 
 import { ownBytes } from "../pdf/copy-pages";
 import { copyLosses, openPdf } from "../pdf/open";
-import { parsePageRanges } from "../pdf/page-ranges";
+import { pagesInRanges, parsePageRanges } from "../pdf/page-ranges";
 import { createThumbnailRenderer } from "../pdf/pdfjs";
 import { place } from "../pdf/place";
 import { firstNonLatin } from "../pdf/win-ansi";
@@ -52,13 +52,7 @@ export const pageNumbersTool: WorkerTool = {
     const pages = pdf.getPages();
     const ranges = parsePageRanges(stamp.pages, pages.length);
     if (!ranges.ok) return invalidOptions;
-    const chosen = [
-      ...new Set(
-        ranges.ranges.flatMap(({ first, last }) =>
-          Array.from({ length: last - first + 1 }, (_, index) => first + index),
-        ),
-      ),
-    ].sort((a, b) => a - b);
+    const chosen = pagesInRanges(ranges.ranges);
     const font = await pdf.embedFont(StandardFonts.Helvetica);
     const size = SIZES[stamp.size];
     const height = font.heightAtSize(size, { descender: false });

@@ -1,4 +1,4 @@
-import { PDFArray, type PDFDict, PDFName, PDFNumber, PDFRawStream } from "@cantoo/pdf-lib";
+import { PDFArray, type PDFDict, PDFName, PDFNumber, PDFRawStream, PDFRef } from "@cantoo/pdf-lib";
 
 import { jpegOrientation } from "../image/read-header";
 import { ownBytes } from "../pdf/copy-pages";
@@ -49,11 +49,22 @@ export function compressTool(reencode: Reencode = reencodeJpeg): WorkerTool {
         ...pdf.getPages().map((page) => Math.max(page.getWidth(), page.getHeight())),
       );
       const maxSide = Math.ceil((longestSide / 72) * dpi);
-      const images = pdf.context
-        .enumerateIndirectObjects()
-        .flatMap(([ref, object]) =>
-          object instanceof PDFRawStream && canReencode(object) ? [{ ref, image: object }] : [],
-        );
+      const objects = pdf.context.enumerateIndirectObjects();
+      // A mask must stay gray and keep its exact values: it is never re-encoded.
+      const masks = new Set(
+        objects.flatMap(([, object]) =>
+          object instanceof PDFRawStream
+            ? [object.dict.get(name("SMask")), object.dict.get(name("Mask"))].flatMap((mask) =>
+                mask instanceof PDFRef ? [mask.tag] : [],
+              )
+            : [],
+        ),
+      );
+      const images = objects.flatMap(([ref, object]) =>
+        object instanceof PDFRawStream && !masks.has(ref.tag) && canReencode(object)
+          ? [{ ref, image: object }]
+          : [],
+      );
       for (const [index, { ref, image }] of images.entries()) {
         const smaller = await reencode(ownBytes(image.contents), maxSide, quality);
         if (smaller !== undefined && smaller.bytes.length < image.contents.length) {

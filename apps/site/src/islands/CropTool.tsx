@@ -1,14 +1,15 @@
-import { type CopyLoss, outputName } from "@jontro/engine";
+import { outputName } from "@jontro/engine";
 import CropWorker from "@jontro/engine/crop/worker?worker";
 import { useCallback, useId, useState } from "react";
 
 import { CropView } from "@/islands/CropView";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
-import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { InputTray } from "@/islands/shell/InputTray";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import { cropOptions, cutsSomething, NO_CROP, type Sides } from "@/lib/crop";
@@ -50,9 +51,6 @@ const HIDDEN_NOT_DELETED =
  * on the chosen pages. Crop has one box for every chosen page, and a page may get its own.
  */
 export function CropTool() {
-  const [file, setFile] = useState<TrayFile | undefined>(undefined);
-  const [pageCount, setPageCount] = useState<number | undefined>(undefined);
-  const [losses, setLosses] = useState<readonly CopyLoss[]>([]);
   const [mode, setMode] = useState<Mode>("crop");
   const [pages, setPages] = useState("1-");
   const [crop, setCrop] = useState<Sides>(NO_CROP);
@@ -61,28 +59,22 @@ export function CropTool() {
   const [margins, setMargins] = useState<readonly string[]>(["10", "10", "10", "10"]);
   const marginId = useId();
   const { state, run, inspect, render, reset, dismiss } = useToolRunner(() => new CropWorker());
+  const { file, info, choose, tray } = useSinglePdf({
+    tool: "crop-pdf",
+    inspect,
+    reset,
+    onChoose: () => {
+      setPages("1-");
+      setCrop(NO_CROP);
+      setExceptions(new Map());
+    },
+  });
+  const pageCount = info?.pageCount;
+  const losses = info?.losses ?? [];
   const renderPage = useCallback<RenderPage>(
     (pdf, page, width, rotation) => render("crop-pdf", pdf, page, width, rotation),
     [render],
   );
-
-  const choose = (next: TrayFile | undefined): void => {
-    setFile(next);
-    setPageCount(undefined);
-    setLosses([]);
-    setPages("1-");
-    setCrop(NO_CROP);
-    setExceptions(new Map());
-    reset();
-    // A stopped inspect of an earlier file resolves undefined; it must not clear the new file's info.
-    if (next !== undefined) {
-      void inspect("crop-pdf", next.file).then((found) => {
-        if (found === undefined) return;
-        setPageCount(found.pageCount);
-        setLosses(found.losses);
-      });
-    }
-  };
 
   /** Any change to the settings makes an old result stale. */
   const change =
@@ -120,18 +112,7 @@ export function CropTool() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray
-          files={file === undefined ? [] : [file]}
-          addLabel="Add a PDF"
-          accept="application/pdf"
-          multiple={false}
-          onAdd={(added) => {
-            choose(toTrayFiles(added.slice(0, 1))[0]);
-          }}
-          onRemove={() => {
-            choose(undefined);
-          }}
-        />
+        <InputTray {...tray} />
         {file !== undefined && pageCount !== undefined && mode === "crop" && (
           <CropView
             key={file.id}

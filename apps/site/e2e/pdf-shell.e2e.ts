@@ -1,14 +1,11 @@
 // M2 step 4: the shared PDF parts on the pdf-shell test page (test build only, D-048). The Worker
 // inspects a PDF as soon as it is added (D-067), so the warning, the page count and a refusal show
 // before the run.
-import { fileURLToPath } from "node:url";
 
 import { expect, type Page, test } from "@playwright/test";
 
 import { waitForToolPrepared } from "./tool-ready";
-
-const fixture = (name: string): string =>
-  fileURLToPath(new URL(`../../../packages/engine/fixtures/${name}`, import.meta.url));
+import { fixture } from "./fixture";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());

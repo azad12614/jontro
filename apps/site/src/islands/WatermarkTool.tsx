@@ -1,14 +1,16 @@
-import { type CopyLoss, detectFileType, firstNonLatin, outputName } from "@jontro/engine";
+import { detectFileType, firstNonLatin, outputName } from "@jontro/engine";
 import WatermarkWorker from "@jontro/engine/watermark/worker?worker";
 import { useCallback, useId, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
-import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { InputTray } from "@/islands/shell/InputTray";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { PositionGrid } from "@/islands/shell/PositionGrid";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
+import { TextField } from "@/islands/shell/TextField";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
+import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
@@ -61,9 +63,6 @@ const label = "block text-[0.8125rem] font-semibold tracking-widest text-ink upp
  * angle and a place on a 3 x 3 grid. Text outside Latin is caught as it is typed (D-036).
  */
 export function WatermarkTool() {
-  const [file, setFile] = useState<TrayFile | undefined>(undefined);
-  const [pageCount, setPageCount] = useState<number | undefined>(undefined);
-  const [losses, setLosses] = useState<readonly CopyLoss[]>([]);
   const [pages, setPages] = useState("1-");
   const [kind, setKind] = useState<Kind>("text");
   const [text, setText] = useState("DRAFT");
@@ -75,32 +74,25 @@ export function WatermarkTool() {
   const [opacity, setOpacity] = useState(30);
   const [angle, setAngle] = useState<(typeof ANGLES)[number]["value"]>(45);
   const [place, setPlace] = useState(4);
-  const textId = useId();
   const opacityId = useId();
   const imageId = useId();
   const { state, run, inspect, render, reset, dismiss } = useToolRunner(
     () => new WatermarkWorker(),
   );
+  const { file, info, choose, tray } = useSinglePdf({
+    tool: "watermark-pdf",
+    inspect,
+    reset,
+    onChoose: () => {
+      setPages("1-");
+    },
+  });
+  const pageCount = info?.pageCount;
+  const losses = info?.losses ?? [];
   const renderPage = useCallback<RenderPage>(
     (pdf, page, width, rotation) => render("watermark-pdf", pdf, page, width, rotation),
     [render],
   );
-
-  const choose = (next: TrayFile | undefined): void => {
-    setFile(next);
-    setPageCount(undefined);
-    setLosses([]);
-    setPages("1-");
-    reset();
-    // A stopped inspect of an earlier file resolves undefined; it must not clear the new file's info.
-    if (next !== undefined) {
-      void inspect("watermark-pdf", next.file).then((found) => {
-        if (found === undefined) return;
-        setPageCount(found.pageCount);
-        setLosses(found.losses);
-      });
-    }
-  };
 
   /** Any change to the settings makes an old result stale. */
   const change =
@@ -141,18 +133,7 @@ export function WatermarkTool() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray
-          files={file === undefined ? [] : [file]}
-          addLabel="Add a PDF"
-          accept="application/pdf"
-          multiple={false}
-          onAdd={(added) => {
-            choose(toTrayFiles(added.slice(0, 1))[0]);
-          }}
-          onRemove={() => {
-            choose(undefined);
-          }}
-        />
+        <InputTray {...tray} />
         <CopyLossNote message={copyLossMessage(losses)} />
         {file !== undefined && pageCount !== undefined && (
           <PageList
@@ -181,31 +162,13 @@ export function WatermarkTool() {
             <RadioGroup legend="Mark" options={KINDS} value={kind} onChange={change(setKind)} />
             {kind === "text" ? (
               <>
-                <div>
-                  <label htmlFor={textId} className={label}>
-                    Text
-                  </label>
-                  <input
-                    id={textId}
-                    value={text}
-                    maxLength={MAX_TEXT}
-                    onChange={(event) => {
-                      change(setText)(event.target.value);
-                    }}
-                    autoComplete="off"
-                    aria-invalid={textError !== undefined}
-                    aria-describedby={textError === undefined ? undefined : `${textId}-error`}
-                    className={`mt-2 h-11 w-full border-2 bg-sunk px-3 font-data text-[0.9375rem] text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${textError === undefined ? "border-field" : "border-error"}`}
-                  />
-                  {textError !== undefined && (
-                    <p
-                      id={`${textId}-error`}
-                      className="mt-1.5 text-[0.8125rem] font-semibold text-error"
-                    >
-                      {textError}
-                    </p>
-                  )}
-                </div>
+                <TextField
+                  label="Text"
+                  value={text}
+                  maxLength={MAX_TEXT}
+                  onChange={change(setText)}
+                  error={textError}
+                />
                 <RadioGroup legend="Size" options={SIZES} value={size} onChange={change(setSize)} />
                 <RadioGroup
                   legend="Colour"

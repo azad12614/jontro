@@ -3,7 +3,7 @@ import { type PDFPage, rgb, StandardFonts } from "@cantoo/pdf-lib";
 import { detectFileType } from "../file-type";
 import { ownBytes } from "../pdf/copy-pages";
 import { copyLosses, openPdf } from "../pdf/open";
-import { parsePageRanges } from "../pdf/page-ranges";
+import { pagesInRanges, parsePageRanges } from "../pdf/page-ranges";
 import { place, shownSize } from "../pdf/place";
 import { createThumbnailRenderer } from "../pdf/pdfjs";
 import { firstNonLatin } from "../pdf/win-ansi";
@@ -110,11 +110,10 @@ export const watermarkTool: WorkerTool = {
         });
       };
     }
-    for (const { first, last } of ranges.ranges) {
-      for (let number = first; number <= last; number++) {
-        const page = pages[number - 1];
-        if (page !== undefined) draw(page);
-      }
+    // Each page once: overlapping ranges ("1-3, 2-4") must not stamp a page twice.
+    for (const number of pagesInRanges(ranges.ranges)) {
+      const page = pages[number - 1];
+      if (page !== undefined) draw(page);
     }
     reportProgress(0.5);
     return { ok: true, outputs: [ownBytes(await pdf.save())] };

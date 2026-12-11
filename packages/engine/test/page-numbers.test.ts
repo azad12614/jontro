@@ -3,12 +3,7 @@ import { expect, test } from "bun:test";
 import { pageNumbersTool } from "../src/page-numbers/page-numbers";
 import { stampLine } from "../src/page-numbers/stamp-line";
 import { openPdfjs, readPageText } from "../src/pdf/pdfjs";
-
-async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  return new Uint8Array(
-    await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
-  );
-}
+import { fixture } from "./fixture";
 
 const stamp = {
   pages: "1-",

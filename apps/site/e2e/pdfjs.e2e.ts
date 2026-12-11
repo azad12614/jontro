@@ -1,11 +1,8 @@
 // PDF.js inside our own Worker (TECH.md, "File format claims to verify"), in all three browsers:
 // M2 step 1 (render, text, WASM) and step 5a (own files from /pdfjs/, protected PDFs refused, D-068).
-import { fileURLToPath } from "node:url";
 
 import { expect, type Page, test } from "@playwright/test";
-
-const fixture = (name: string): string =>
-  fileURLToPath(new URL(`../../../packages/engine/fixtures/${name}`, import.meta.url));
+import { fixture } from "./fixture";
 
 /** Runs the probe on one fixture. Returns its answer and every /pdfjs/ file request with its status. */
 async function probe(page: Page, name: string): Promise<{ result: unknown; files: string[] }> {

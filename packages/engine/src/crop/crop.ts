@@ -2,7 +2,7 @@ import { PDFName, type PDFPage } from "@cantoo/pdf-lib";
 
 import { ownBytes } from "../pdf/copy-pages";
 import { copyLosses, openPdf } from "../pdf/open";
-import { parsePageRanges } from "../pdf/page-ranges";
+import { pagesInRanges, parsePageRanges } from "../pdf/page-ranges";
 import { createThumbnailRenderer } from "../pdf/pdfjs";
 import type { WorkerTool } from "../worker/serve-tool";
 
@@ -56,11 +56,7 @@ export const cropTool: WorkerTool = {
     const pages = opened.pdf.getPages();
     const ranges = parsePageRanges(parsed.pages, pages.length);
     if (!ranges.ok) return invalidOptions;
-    const chosen = new Set(
-      ranges.ranges.flatMap(({ first, last }) =>
-        Array.from({ length: last - first + 1 }, (_, index) => first + index),
-      ),
-    );
+    const chosen = new Set(pagesInRanges(ranges.ranges));
     const { mode } = parsed;
     if (mode.mode === "crop" && mode.exceptions.some(({ page }) => !chosen.has(page))) {
       return invalidOptions;

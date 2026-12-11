@@ -4,12 +4,7 @@ import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from "@cantoo/pdf-lib";
 
 import { compressTool } from "../src/compress/compress";
 import type { Reencode } from "../src/compress/reencode";
-
-async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  return new Uint8Array(
-    await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
-  );
-}
+import { fixture } from "./fixture";
 
 /** A stand-in for the browser: returns `share` of the bytes, at the most `maxSide` pixels. */
 function fakeReencode(share: number) {
@@ -73,6 +68,29 @@ test("only plain JPEGs are touched: a JPEG 2000 image is left alone", async () =
   const { reencode, calls } = fakeReencode(0.5);
   await compress("jpx-image.pdf", reencode);
   expect(calls).toEqual([]);
+});
+
+test("a JPEG used as a soft mask is never re-encoded: it must stay gray", async () => {
+  const pdf = await PDFDocument.create();
+  pdf.addPage();
+  const jpeg = (space: string, extra: Record<string, unknown> = {}) =>
+    pdf.context.register(
+      pdf.context.stream(new Uint8Array(4000), {
+        Type: "XObject",
+        Subtype: "Image",
+        Filter: "DCTDecode",
+        ColorSpace: space,
+        BitsPerComponent: 8,
+        Width: 4000,
+        Height: 4000,
+        ...extra,
+      }),
+    );
+  jpeg("DeviceRGB", { SMask: jpeg("DeviceGray") });
+  const input = await pdf.save({ useObjectStreams: false });
+  const { reencode, calls } = fakeReencode(0.1);
+  await compressTool(reencode).run([input], { level: "recommended" }, () => undefined);
+  expect(calls).toHaveLength(1);
 });
 
 test("a protected PDF and unknown options are refused", async () => {

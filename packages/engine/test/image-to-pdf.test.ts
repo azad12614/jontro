@@ -4,15 +4,10 @@ import { PDFDocument } from "@cantoo/pdf-lib";
 
 import { imageToPdfTool, orientationMatrix } from "../src/image-to-pdf/image-to-pdf";
 import { isAnimated, jpegOrientation } from "../src/image/read-header";
+import { fixture } from "./fixture";
 
 // WebP, BMP and GIF need the browser's decoder, which Bun lacks: they are proven in all three
 // browsers (apps/site/e2e/image-to-pdf.e2e.ts). JPG and PNG go in unchanged, so they run here.
-
-async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  return new Uint8Array(
-    await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
-  );
-}
 
 async function pageSizes(names: readonly string[], options: unknown): Promise<unknown> {
   const inputs = await Promise.all(names.map(fixture));

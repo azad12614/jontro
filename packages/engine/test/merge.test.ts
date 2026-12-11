@@ -2,12 +2,7 @@ import { expect, test } from "bun:test";
 
 import { mergeTool } from "../src/merge/merge";
 import { openPdf } from "../src/pdf/open";
-
-async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  return new Uint8Array(
-    await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
-  );
-}
+import { fixture } from "./fixture";
 
 async function pageCount(bytes: Uint8Array): Promise<number> {
   const opened = await openPdf(bytes);

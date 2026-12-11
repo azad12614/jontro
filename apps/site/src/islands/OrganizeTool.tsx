@@ -1,11 +1,11 @@
-import type { FileInfo } from "@jontro/engine";
 import OrganizeWorker from "@jontro/engine/organize/worker?worker";
 import { useCallback, useId, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
-import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { InputTray } from "@/islands/shell/InputTray";
 import { PageList, type RenderPage } from "@/islands/shell/PageList";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
+import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import {
@@ -26,33 +26,27 @@ const label = "block text-[0.8125rem] font-semibold tracking-widest text-ink upp
  * at once: turn, duplicate, delete, move to a position. Reverse and start over act on the file.
  */
 export function OrganizeTool() {
-  const [file, setFile] = useState<TrayFile | undefined>(undefined);
-  const [info, setInfo] = useState<FileInfo | undefined>(undefined);
   const [plan, setPlan] = useState<readonly PlanPage[]>([]);
   const [chosen, setChosen] = useState<ReadonlySet<number>>(new Set());
   const [position, setPosition] = useState("1");
   const positionId = useId();
   const { state, run, inspect, render, reset, dismiss } = useToolRunner(() => new OrganizeWorker());
+  const { file, info, choose, tray } = useSinglePdf({
+    tool: "organize-pdf",
+    inspect,
+    reset,
+    onChoose: () => {
+      setPlan([]);
+      setChosen(new Set());
+    },
+    onInspected: (found) => {
+      setPlan(startPlan(found.pageCount));
+    },
+  });
   const renderPage = useCallback<RenderPage>(
     (pdf, page, width, rotation) => render("organize-pdf", pdf, page, width, rotation),
     [render],
   );
-
-  const choose = (next: TrayFile | undefined): void => {
-    setFile(next);
-    setInfo(undefined);
-    setPlan([]);
-    setChosen(new Set());
-    reset();
-    // A stopped inspect of an earlier file resolves undefined; it must not clear the new file's info.
-    if (next !== undefined) {
-      void inspect("organize-pdf", next.file).then((found) => {
-        if (found === undefined) return;
-        setInfo(found);
-        setPlan(startPlan(found.pageCount));
-      });
-    }
-  };
 
   /** Every edit makes an old result stale. */
   const edit = (next: readonly PlanPage[], nextChosen: ReadonlySet<number> = chosen): void => {
@@ -69,18 +63,7 @@ export function OrganizeTool() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray
-          files={file === undefined ? [] : [file]}
-          addLabel="Add a PDF"
-          accept="application/pdf"
-          multiple={false}
-          onAdd={(added) => {
-            choose(toTrayFiles(added.slice(0, 1))[0]);
-          }}
-          onRemove={() => {
-            choose(undefined);
-          }}
-        />
+        <InputTray {...tray} />
         {file !== undefined && plan.length > 0 && (
           <PageList
             key={file.id}

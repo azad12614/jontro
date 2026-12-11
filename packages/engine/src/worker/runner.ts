@@ -180,6 +180,9 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
     });
   }
 
+  /** Read through a call: a plain check after an `await` would be narrowed away by the linter. */
+  const busy = (): boolean => active !== undefined;
+
   /** The answer must match the request type; anything else leaves the Worker in an unknown state. */
   function wrongAnswer(): { readonly ok: false; readonly error: RunError } {
     stopWorker();
@@ -203,6 +206,8 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
       if (active !== undefined) return { ok: false, error: { kind: "busy" } };
       const send = file !== openFile;
       const inputs = send ? [new Uint8Array(await file.arrayBuffer())] : [];
+      // A run can take the Worker during the read. Nothing is sent then, so the open file stays known.
+      if (busy()) return { ok: false, error: { kind: "busy" } };
       // Until the Worker confirms it opened the new file, it holds no file we know of.
       if (send) openFile = undefined;
       const answer = await start(

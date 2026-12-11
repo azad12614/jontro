@@ -4,12 +4,7 @@ import { PDFDocument, PDFName } from "@cantoo/pdf-lib";
 
 import { inspectorTool, inspectReport, readFonts } from "../src/inspector/inspector";
 import { oldVersions, pdfDate } from "../src/inspector/read-pdf";
-
-async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  return new Uint8Array(
-    await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
-  );
-}
+import { fixture } from "./fixture";
 
 /** The report as { section: { label: value } }. */
 async function report(name: string): Promise<Record<string, Record<string, string>>> {
@@ -69,11 +64,21 @@ test("fonts: a subset tag is dropped, and a font file means embedded", async () 
   expect(readFonts(pdf)).toEqual([{ name: "Hind-Regular", embedded: true }]);
 });
 
-test("helpers: PDF dates and saved versions", () => {
+test("old versions: a startxref inside a stream is not counted", async () => {
+  const pdf = await PDFDocument.create();
+  pdf.addPage();
+  pdf.context.register(pdf.context.stream("an attached PDF: startxref 9 %%EOF"));
+  const bytes = await pdf.save({ useObjectStreams: false });
+  const reread = await PDFDocument.load(bytes, { updateMetadata: false });
+  expect(oldVersions(reread, bytes)).toBe(0);
+  const twice = new Uint8Array([...bytes, ...new TextEncoder().encode("\nstartxref\n0\n%%EOF\n")]);
+  expect(oldVersions(reread, twice)).toBe(1);
+});
+
+test("helpers: PDF dates", () => {
   expect(pdfDate("D:20261211093000+06'00'")).toBe("2026-12-11 09:30");
   expect(pdfDate("D:2026")).toBe("2026");
   expect(pdfDate("yesterday")).toBe("yesterday");
-  expect(oldVersions(new TextEncoder().encode("startxref startxref startxref"))).toBe(2);
 });
 
 test("the tool refuses options and a non-PDF", async () => {

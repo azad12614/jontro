@@ -82,7 +82,13 @@ const ASSET_FOLDERS: Record<string, string | undefined> = {
 class OwnAssetFactory {
   async fetch({ kind, filename }: { kind: string; filename: string }): Promise<Uint8Array> {
     const folder = ASSET_FOLDERS[kind];
-    if (assetBase === undefined || folder === undefined || !/^[\w.-]+$/.test(filename)) {
+    // Letters, digits, dots and dashes, but never only dots: ".." would climb out of the folder.
+    if (
+      assetBase === undefined ||
+      folder === undefined ||
+      !/^[\w.-]+$/.test(filename) ||
+      /^\.+$/.test(filename)
+    ) {
       throw new Error(`No PDF.js file for ${kind}: ${filename}`);
     }
     if (/liberation/i.test(filename)) throw new Error(`Not served (GPL, D-068): ${filename}`);
@@ -128,7 +134,8 @@ export async function openPdfjs(bytes: Uint8Array<ArrayBuffer>): Promise<PdfjsOp
           BinaryDataFactory: OwnAssetFactory,
         }),
   });
-  const close = (): Promise<void> => task.destroy();
+  // A failed load can fail its destroy too; that must not hide the typed error.
+  const close = (): Promise<void> => task.destroy().catch(() => undefined);
   try {
     const pdf = await task.promise;
     const { info } = await pdf.getMetadata();

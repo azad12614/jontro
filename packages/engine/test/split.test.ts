@@ -3,12 +3,7 @@ import { expect, test } from "bun:test";
 import { mergeTool } from "../src/merge/merge";
 import { openPdf } from "../src/pdf/open";
 import { splitTool } from "../src/split/split";
-
-async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  return new Uint8Array(
-    await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
-  );
-}
+import { fixture } from "./fixture";
 
 /** Each page as "A" (A4, hello.pdf) or "S" (200x200, jpx-image.pdf), so the order shows. */
 async function shapes(bytes: Uint8Array): Promise<string> {

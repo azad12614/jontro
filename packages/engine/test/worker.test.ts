@@ -16,6 +16,7 @@ import {
   type WorkerEvents,
 } from "../src/worker/runner";
 import { handleMessage, type WorkerTool } from "../src/worker/serve-tool";
+import { fixture } from "./fixture";
 
 function bytes(...values: number[]): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(values);
@@ -277,12 +278,6 @@ describe("prepare and the reverse-bytes options", () => {
 });
 
 describe("inspect (D-067)", () => {
-  async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
-    return new Uint8Array(
-      await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
-    );
-  }
-
   test("parses inspect requests and inspected answers, and rejects bad file info", () => {
     const request = { type: "inspect", jobId: 1, tool: "t", inputs: [new ArrayBuffer(1)] };
     expect(parseRunRequest(request).ok).toBe(true);
@@ -453,11 +448,20 @@ describe("render (M2 step 5b)", () => {
       const first = new Blob([bytes(1, 2, 3)]);
       expect((await runner.render("pdf-shell", first, 1, 100, 0)).ok).toBe(true);
       expect((await runner.render("pdf-shell", first, 2, 100, 0)).ok).toBe(true);
-      expect((await runner.render("pdf-shell", new Blob([bytes(9)]), 1, 100, 0)).ok).toBe(true);
+      const nine = new Blob([bytes(9)]);
+      expect((await runner.render("pdf-shell", nine, 1, 100, 0)).ok).toBe(true);
+      // A run takes the Worker while a new file is read: nothing is sent, and the Worker still
+      // holds the 1-byte file, so the next render of it sends no bytes.
+      const reading = runner.render("pdf-shell", new Blob([bytes(7, 7)]), 1, 100, 0);
+      const running = runner.run("pdf-shell", undefined, []);
+      expect(await reading).toEqual({ ok: false, error: { kind: "busy" } });
+      await running;
+      expect((await runner.render("pdf-shell", nine, 2, 100, 0)).ok).toBe(true);
       crash();
       expect((await runner.render("pdf-shell", first, 1, 100, 0)).ok).toBe(true);
-      // 3 bytes, reused, a new 1-byte file, then the first file again after the restart.
-      expect(received).toEqual([3, 0, 1, 3]);
+      // 3 bytes, reused, a new 1-byte file, reused after the busy answer, then the first file
+      // again after the restart.
+      expect(received).toEqual([3, 0, 1, 0, 3]);
     } finally {
       Reflect.deleteProperty(globalThis, "ImageBitmap");
     }

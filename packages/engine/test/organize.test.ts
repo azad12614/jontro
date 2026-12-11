@@ -3,12 +3,7 @@ import { expect, test } from "bun:test";
 import { mergeTool } from "../src/merge/merge";
 import { organizeTool } from "../src/organize/organize";
 import { openPdf } from "../src/pdf/open";
-
-async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  return new Uint8Array(
-    await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
-  );
-}
+import { fixture } from "./fixture";
 
 /** Each page as A (A4) or S (square), with its rotation when not 0, for example "A90". */
 async function shapes(bytes: Uint8Array): Promise<string[]> {
@@ -79,5 +74,16 @@ test("a plan that does not fit the file is refused", async () => {
     "1-3",
   ]) {
     expect(await organize(pages)).toBe("invalid-options");
+  }
+});
+
+test("a protected PDF is refused, even one that opens with no password (D-066)", async () => {
+  for (const name of ["restricted.pdf", "user-password.pdf"]) {
+    const result = await organizeTool.run(
+      [await fixture(name)],
+      { pages: [{ page: 1, rotation: 0 }] },
+      () => undefined,
+    );
+    expect(result.ok ? "ok" : result.error.kind).toBe("protected-pdf");
   }
 });

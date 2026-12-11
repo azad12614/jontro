@@ -2,8 +2,9 @@ import PdfToTextWorker from "@jontro/engine/pdf-to-text/worker?worker";
 import { useId, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
-import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { InputTray } from "@/islands/shell/InputTray";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
+import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import { joinPageTexts, parsePageTexts, scannedMessage } from "@/lib/pdf-text";
@@ -15,24 +16,18 @@ const BROKEN_RESULT = "Something went wrong inside the tool. Reload the page and
  * download. Pages that look scanned are named in a Note; when every page does, nothing downloads.
  */
 export function PdfToTextTool() {
-  const [file, setFile] = useState<TrayFile | undefined>(undefined);
-  const [ready, setReady] = useState(false);
   const [copied, setCopied] = useState<string | undefined>(undefined);
   const textId = useId();
   const { state, run, inspect, reset } = useToolRunner(() => new PdfToTextWorker());
-
-  const choose = (next: TrayFile | undefined): void => {
-    setFile(next);
-    setReady(false);
-    setCopied(undefined);
-    reset();
-    // A stopped inspect of an earlier file resolves undefined; it must not mark the new file ready.
-    if (next !== undefined) {
-      void inspect("pdf-to-text", next.file).then((found) => {
-        if (found !== undefined) setReady(true);
-      });
-    }
-  };
+  const { file, info, choose, tray } = useSinglePdf({
+    tool: "pdf-to-text",
+    inspect,
+    reset,
+    onChoose: () => {
+      setCopied(undefined);
+    },
+  });
+  const ready = info !== undefined;
 
   const [output] = state.phase === "done" ? state.outputs : [];
   const pages = output === undefined ? undefined : parsePageTexts(output);
@@ -48,18 +43,7 @@ export function PdfToTextTool() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray
-          files={file === undefined ? [] : [file]}
-          addLabel="Add a PDF"
-          accept="application/pdf"
-          multiple={false}
-          onAdd={(added) => {
-            choose(toTrayFiles(added.slice(0, 1))[0]);
-          }}
-          onRemove={() => {
-            choose(undefined);
-          }}
-        />
+        <InputTray {...tray} />
         <CopyLossNote message={note} />
         {pages !== undefined && !allScanned && (
           <div>

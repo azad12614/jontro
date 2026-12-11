@@ -6,12 +6,7 @@ import { openPdfjs, readPageText } from "../src/pdf/pdfjs";
 import { firstNonLatin } from "../src/pdf/win-ansi";
 import { place } from "../src/pdf/place";
 import { watermarkTool } from "../src/watermark/watermark";
-
-async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  return new Uint8Array(
-    await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
-  );
-}
+import { fixture } from "./fixture";
 
 const text = { kind: "text", pages: "1-", opacity: 0.3, angle: 45, place: 4 };
 const mark = { ...text, text: "DRAFT", size: "large", color: "red" };
@@ -48,6 +43,23 @@ test("a text mark is written on the chosen pages only", async () => {
   expect(await readPageText(opened.document.pdf, 1)).not.toContain("DRAFT");
   expect(await readPageText(opened.document.pdf, 2)).toContain("DRAFT");
   await opened.document.close();
+});
+
+test("overlapping ranges stamp a page once", async () => {
+  const output = await run([await fixture("bookmarks.pdf")], { ...mark, pages: "1-2, 2" });
+  if (typeof output === "string") throw new Error(output);
+  const opened = await openPdfjs(new Uint8Array(output));
+  if (!opened.ok) throw new Error("open");
+  expect((await readPageText(opened.document.pdf, 2)).split("DRAFT")).toHaveLength(2);
+  await opened.document.close();
+});
+
+test("place: on a page too small for the edge, the mark still fits with a positive size", async () => {
+  const page = (await PDFDocument.create()).addPage([60, 60]);
+  const at = place(page, 100, 20, { angle: 0, place: 0 });
+  expect(at.fit).toBeGreaterThan(0);
+  expect(at.x).toBeGreaterThanOrEqual(0);
+  expect(at.x + 100 * at.fit).toBeLessThanOrEqual(60);
 });
 
 test("an image mark takes a PNG or JPG", async () => {

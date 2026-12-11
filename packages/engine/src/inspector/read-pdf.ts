@@ -5,6 +5,7 @@ import {
   PDFHexString,
   PDFName,
   PDFNumber,
+  PDFRawStream,
   PDFStream,
   PDFString,
 } from "@cantoo/pdf-lib";
@@ -39,12 +40,20 @@ export function pdfVersion(pdf: PDFDocument, bytes: Uint8Array): string | undefi
   return fromCatalog ?? /%PDF-(\d\.\d)/.exec(decoder.decode(bytes.subarray(0, 1024)))?.[1];
 }
 
-/** Earlier versions: one `startxref` per save; a linearized file has one more of its own. */
-export function oldVersions(bytes: Uint8Array): number {
-  const text = decoder.decode(bytes);
-  const saves = text.split("startxref").length - 1;
-  const linearized = text.slice(0, 1024).includes("/Linearized") ? 1 : 0;
-  return Math.max(0, saves - 1 - linearized);
+/**
+ * Earlier versions: one `startxref` per save; a linearized file has one more of its own. A marker
+ * inside a stream (an attached PDF stored uncompressed) belongs to that stream, not to this file.
+ */
+export function oldVersions(pdf: PDFDocument, bytes: Uint8Array): number {
+  const count = (data: Uint8Array): number => decoder.decode(data).split("startxref").length - 1;
+  const inStreams = pdf.context
+    .enumerateIndirectObjects()
+    .reduce(
+      (sum, [, object]) => sum + (object instanceof PDFRawStream ? count(object.contents) : 0),
+      0,
+    );
+  const linearized = decoder.decode(bytes.subarray(0, 1024)).includes("/Linearized") ? 1 : 0;
+  return Math.max(0, count(bytes) - inStreams - 1 - linearized);
 }
 
 /** The encryption of a file loaded with `ignoreEncryption`, or null when it has none. */
@@ -167,7 +176,7 @@ function readHiddenData(pdf: PDFDocument, bytes: Uint8Array): HiddenData {
     documentId,
     embeddedFiles: (files === undefined ? 0 : countNames(pdf, files)) + attachments,
     annotationAuthors: [...authors].sort(),
-    oldVersions: oldVersions(bytes),
+    oldVersions: oldVersions(pdf, bytes),
   };
 }
 

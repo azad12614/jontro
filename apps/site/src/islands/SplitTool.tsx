@@ -1,13 +1,13 @@
-import type { FileInfo } from "@jontro/engine";
 import SplitWorker from "@jontro/engine/split/worker?worker";
 import { useCallback, useId, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
-import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { InputTray } from "@/islands/shell/InputTray";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
@@ -28,30 +28,23 @@ const label = "block text-[0.8125rem] font-semibold tracking-widest text-ink upp
  * a page in the preview adds it to the field or takes it out, and the field marks the pages.
  */
 export function SplitTool() {
-  const [file, setFile] = useState<TrayFile | undefined>(undefined);
-  const [info, setInfo] = useState<FileInfo | undefined>(undefined);
   const [mode, setMode] = useState<SplitMode>("keep");
   const [pages, setPages] = useState("1");
   const [every, setEvery] = useState("2");
   const everyId = useId();
   const { state, run, inspect, render, reset, dismiss } = useToolRunner(() => new SplitWorker());
+  const { file, info, choose, tray } = useSinglePdf({
+    tool: "split-pdf",
+    inspect,
+    reset,
+    onChoose: () => {
+      setPages("1");
+    },
+  });
   const renderPage = useCallback<RenderPage>(
     (pdf, page, width, rotation) => render("split-pdf", pdf, page, width, rotation),
     [render],
   );
-
-  const choose = (next: TrayFile | undefined): void => {
-    setFile(next);
-    setInfo(undefined);
-    setPages("1");
-    reset();
-    // A stopped inspect of an earlier file resolves undefined; it must not clear the new file's info.
-    if (next !== undefined) {
-      void inspect("split-pdf", next.file).then((found) => {
-        if (found !== undefined) setInfo(found);
-      });
-    }
-  };
 
   /** Any change to the settings makes an old result stale. */
   const change =
@@ -82,18 +75,7 @@ export function SplitTool() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray
-          files={file === undefined ? [] : [file]}
-          addLabel="Add a PDF"
-          accept="application/pdf"
-          multiple={false}
-          onAdd={(added) => {
-            choose(toTrayFiles(added.slice(0, 1))[0]);
-          }}
-          onRemove={() => {
-            choose(undefined);
-          }}
-        />
+        <InputTray {...tray} />
         {file !== undefined && info !== undefined && (
           <PageList
             key={file.id}

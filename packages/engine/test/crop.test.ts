@@ -4,12 +4,7 @@ import { PDFDocument } from "@cantoo/pdf-lib";
 
 import { cropTool, storedSides } from "../src/crop/crop";
 import { organizeTool } from "../src/organize/organize";
-
-async function fixture(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  return new Uint8Array(
-    await Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).arrayBuffer(),
-  );
-}
+import { fixture } from "./fixture";
 
 interface Box {
   x: number;

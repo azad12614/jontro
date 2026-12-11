@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { parsePageRanges } from "../src/pdf/page-ranges";
+import { pagesInRanges, parsePageRanges } from "../src/pdf/page-ranges";
 
 test("parses single pages, ranges and open ranges, in the order typed", () => {
   expect(parsePageRanges("1-3, 5, 8-", 10)).toEqual({
@@ -34,4 +34,9 @@ test("rejects empty, malformed, backwards and missing pages with a typed error",
     error: { kind: "past-the-end", part: "6", pageCount: 5 },
   });
   expect(parsePageRanges("9-", 5)).toEqual({ ok: false, error: { kind: "backwards", part: "9-" } });
+});
+
+test("pagesInRanges lists each page once, in page order", () => {
+  const parsed = parsePageRanges("4-5, 1-3, 2", 5);
+  expect(parsed.ok && pagesInRanges(parsed.ranges)).toEqual([1, 2, 3, 4, 5]);
 });
