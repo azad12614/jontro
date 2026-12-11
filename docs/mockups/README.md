@@ -4,7 +4,7 @@ Static reference pages for the locked visual system (D-029), wired together as a
 
 How to click through:
 - The logo goes home. "All tools" opens the menu. The search field, or the `/` key, opens search results. `Esc` or a click on the dimmed page closes the menu or search.
-- Tool links go to the drawn pages: Merge PDF, Compress PDF and Crop image. Breadcrumbs go back to the category on the home page.
+- Tool links go to the drawn pages: Merge PDF, Split PDF, Compress PDF and Crop image. Breadcrumbs go back to the category on the home page.
 - The theme switch flips between light and dark on Home, Compress and Crop. Dark pages link to dark pages where one exists.
 - A link to a page that is not drawn shows a short note instead.
 
@@ -23,6 +23,7 @@ These are pictures of the target, not code to copy. Build the real components fr
 | Crop image, dark | `crop-dark.html` |
 | Compress PDF (with working, done and error states) | `compress.html` |
 | Compress PDF, dark | `compress-dark.html` |
+| Split PDF with the page list (one column in a scroll box, M2 step 5c) | `pages.html` |
 
 - `tokens.css`: every colour token for light and dark, as CSS custom properties. The site uses a copy in `apps/site/src/styles/tokens.css`, mapped to Tailwind utilities in `global.css`. A token change updates `DESIGN.md`, this file and the site copy.
 - Sample files, sizes and the photo are made up.

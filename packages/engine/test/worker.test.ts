@@ -402,7 +402,7 @@ describe("render (M2 step 5b)", () => {
       { page: 2, width: 100 },
       { page: 0, width: 100 },
       { page: 1, width: 0 },
-      { page: 1, width: 1025 },
+      { page: 1, width: 1601 },
       { page: 1, width: 1.5 },
       { page: 1, width: 100, extra: true },
     ]) {

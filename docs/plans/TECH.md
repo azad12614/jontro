@@ -339,7 +339,7 @@ The CSP comes from **two places**, and the browser enforces both:
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.
 
-**Tests that exist (M0 to M2 step 5b):**
+**Tests that exist (M0 to M2 step 5c):**
 
 | File | What it checks |
 |---|---|
@@ -358,7 +358,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, and no request after a file is added |
 | `apps/site/e2e/offline.e2e.ts` | The tool works with the network off after one visit, and the kill switch clears every cache (D-054) |
 | `apps/site/e2e/canvas-claims.e2e.ts` | Browser facts: black JPEG fill under transparency, EXIF orientation in `createImageBitmap`, WebP encoding |
-| `apps/site/e2e/pdf-shell.e2e.ts` | The shared PDF parts on the pdf-shell test page: the "will be lost" warning, the page count, the page range field and its errors, and a protected PDF refused on add (D-066, D-067) |
+| `apps/site/e2e/pdf-shell.e2e.ts` | The shared PDF parts on the pdf-shell test page: the "will be lost" warning, the page count, the page range field and its errors, and a protected PDF refused on add (D-066, D-067); the page preview (D-070): a real page drawn in our Worker, only pages near the view drawn (`long.pdf`, 40 pages), the "Page N of M" tag, zoom from 50% to 150%, and a run that waits for a drawing page instead of failing busy |
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |

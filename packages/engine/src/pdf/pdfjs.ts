@@ -177,8 +177,8 @@ export async function readPageText(pdf: PDFDocumentProxy, pageNumber: number): P
   return content.items.flatMap((item) => ("str" in item ? [item.str] : []));
 }
 
-/** The widest thumbnail a page may ask for, in pixels. */
-const MAX_THUMBNAIL_WIDTH = 1024;
+/** The widest thumbnail a page may ask for, in pixels: 660 px at 150% zoom on a 2x screen, capped. */
+const MAX_THUMBNAIL_WIDTH = 1600;
 
 type ThumbnailResult =
   | { readonly ok: true; readonly image: ImageBitmap }

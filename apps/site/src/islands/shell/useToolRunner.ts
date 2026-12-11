@@ -41,6 +41,8 @@ export function useToolRunner(createWorker: () => Worker) {
 
   /** Bumped by every run and reset. A run that sees it change was stopped, and stays quiet. */
   const generation = useRef(0);
+  /** The page being drawn, if any. A run waits for it, as both share the Worker's one-job slot. */
+  const drawing = useRef<Promise<unknown>>(Promise.resolve());
 
   const run = useCallback(
     async (tool: string, options: unknown, files: readonly File[]): Promise<void> => {
@@ -50,6 +52,7 @@ export function useToolRunner(createWorker: () => Worker) {
       const inputs = await Promise.all(
         files.map(async (file) => new Uint8Array(await file.arrayBuffer())),
       );
+      await drawing.current;
       // A reset during the read happened before the job existed, so there was nothing to cancel.
       if (!isCurrent()) return;
       const result = await runner.run(tool, options, inputs, (fraction) => {
@@ -85,6 +88,28 @@ export function useToolRunner(createWorker: () => Worker) {
     [runner],
   );
 
+  /**
+   * Draws one page of a PDF for the page list. Resolves the image, "retry" when the Worker was busy
+   * with a run or was stopped, or undefined when the page cannot be drawn.
+   */
+  const render = useCallback(
+    async (
+      tool: string,
+      file: File,
+      page: number,
+      width: number,
+    ): Promise<ImageBitmap | "retry" | undefined> => {
+      const job = runner.render(tool, file, page, width);
+      drawing.current = job;
+      const result = await job;
+      if (result.ok) return result.image;
+      return result.error.kind === "busy" || result.error.kind === "cancelled"
+        ? "retry"
+        : undefined;
+    },
+    [runner],
+  );
+
   /** Cancel, a new file or "again": back to ready. A running job stops, and its result never shows. */
   const reset = useCallback(() => {
     generation.current++;
@@ -92,5 +117,5 @@ export function useToolRunner(createWorker: () => Worker) {
     setState({ phase: "ready" });
   }, [runner]);
 
-  return { state, run, inspect, reset };
+  return { state, run, inspect, render, reset };
 }
