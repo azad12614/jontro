@@ -8,6 +8,8 @@ const RELOAD = "Reload the page and try again.";
  */
 const MESSAGES: Record<RunError["kind"], string> = {
   "unknown-file-type": "This tool cannot read this type of file.",
+  "unsupported-output-type":
+    "This browser cannot save images in this format. Choose another format.",
   "invalid-options": `The tool got a setting it does not know. ${RELOAD}`,
   "malformed-message": `Something went wrong inside the tool. ${RELOAD}`,
   "unknown-tool": `Something went wrong inside the tool. ${RELOAD}`,

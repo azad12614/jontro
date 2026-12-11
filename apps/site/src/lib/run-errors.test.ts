@@ -5,6 +5,7 @@ import { runErrorMessage } from "./run-errors";
 test("every error kind has a plain sentence, with no hyphenated internal names", () => {
   for (const kind of [
     "unknown-file-type",
+    "unsupported-output-type",
     "invalid-options",
     "malformed-message",
     "unknown-tool",

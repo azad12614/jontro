@@ -130,7 +130,7 @@ jontro/
   packages/codecs/        own C/C++ codecs built to WASM (mozjpeg, v1.x, D-022)
   packages/engine/        plain TypeScript, no React, no Astro
     src/pdf/              merge, split, compress, protect, ...
-    src/image/            compress, resize, convert, ...
+    src/image/            compress, resize, convert, ... encode.ts: encodeImage, which fails if the browser returns another type
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
                           zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
@@ -215,8 +215,9 @@ Each one is a [Claim] until a spike or a test confirms it. Confirm it in the mil
 | `copyPages` drops form fields, bookmarks and links | Merge a form PDF and a bookmarked PDF, inspect the output | M2 |
 | A full rewrite by pdf-lib drops old saved versions (incremental updates) | Save a PDF with an incremental update that holds old metadata, clean it, grep the bytes | M2 |
 | Readers accept `%PDF-` within the first 1024 bytes | Open a fixture with 100 junk bytes first in PDF.js and poppler | M1 (magic bytes). **Poppler confirmed:** `pdfinfo` reads `fixtures/junk-before-header.pdf`. PDF.js is checked in M2, when it is installed |
-| Canvas fills transparent pixels with black when encoding JPEG | Encode a transparent PNG to JPEG in all 3 browsers | M1 (encoder helper) |
-| `createImageBitmap` applies EXIF orientation by default in all 3 browsers | Decode an orientation-6 JPEG and check the width and height | M1 |
+| Canvas fills transparent pixels with black when encoding JPEG | Encode a transparent PNG to JPEG in all 3 browsers | M1 (encoder helper). **Confirmed** in Chromium, Firefox and WebKit (`e2e/canvas-claims.e2e.ts`). Tools must paint a background first |
+| `createImageBitmap` applies EXIF orientation by default in all 3 browsers | Decode an orientation-6 JPEG and check the width and height | M1. **Confirmed** in all 3 (`fixtures/orientation-6.jpg`, `e2e/canvas-claims.e2e.ts`) |
+| Safari cannot encode WebP from a canvas (D-028) | Encode WebP and check `blob.type` | M1 found: Playwright's WebKit on Linux **does** encode WebP, so CI cannot test the Safari fallback. Safari on macOS is still unchecked [Claim]. `encodeImage` fails on any fallback, so a wrong guess shows as an error, not a PNG |
 | `fflate` stores UTF-8 file names readable by Windows and macOS unzip | Zip a file named in Bangla, open it on both | M1 (ZIP download). **Partly confirmed:** fflate sets the UTF-8 flag (bit 11) for every non-ASCII name (its source, and an engine test), and a Bangla name round-trips in Playwright. Not yet opened in Windows or macOS unzip |
 
 ### Own WASM codecs (D-022, v1.x)

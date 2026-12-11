@@ -15,3 +15,9 @@ export {
 export { outputName, safeFileName, uniqueNames } from "./output/file-names";
 export { preferSmaller, type SizeChoice } from "./output/prefer-smaller";
 // zipFiles is not exported here: pages load it with import("@jontro/engine/zip"), outside the JS budget.
+export {
+  type Encodable,
+  encodeImage,
+  type EncodeResult,
+  type OutputImageType,
+} from "./image/encode";
