@@ -61,5 +61,5 @@ test("adding a file makes no request, so the log stays at 0", async ({ page }) =
   });
   await expect(tray(page).getByText("secret.txt")).toBeVisible();
   const log = page.getByRole("group", { name: "Network log for this page" });
-  await expect(log.getByText("0 requests, 0 B sent")).toBeVisible();
+  await expect(log.getByText("Your files have not left this device")).toBeVisible();
 });

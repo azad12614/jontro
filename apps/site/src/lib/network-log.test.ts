@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { afterFileSummary, describeRequest, pageLoadSummary } from "./network-log";
+import { describeRequest, logCounts, logStatus } from "./network-log";
 
 const ORIGIN = "https://jontro.example";
 
@@ -75,14 +75,18 @@ describe("describeRequest", () => {
 });
 
 describe("summaries", () => {
-  test("claims 0 B sent only when there were no requests", () => {
-    expect(afterFileSummary(0)).toBe("0 requests, 0 B sent");
-    expect(afterFileSummary(1)).toBe("1 request, size unknown");
-    expect(afterFileSummary(3)).toBe("3 requests, size unknown");
+  test("the closed log shows the promise while nothing happened after a file", () => {
+    expect(logStatus(0)).toBe("Your files have not left this device");
+    expect(logStatus(1)).toBe("The page made 1 request after you added a file");
+    expect(logStatus(3)).toBe("The page made 3 requests after you added a file");
   });
 
-  test("page load", () => {
-    expect(pageLoadSummary(4)).toBe("Page load: 4 requests, none carry files");
-    expect(pageLoadSummary(1)).toBe("Page load: 1 request, none carry files");
+  test("the open log counts both parts and claims no size", () => {
+    expect(logCounts(4, 0)).toBe(
+      "Loading this page: 4 requests, none carry your files. After you added a file: 0 requests.",
+    );
+    expect(logCounts(1, 1)).toBe(
+      "Loading this page: 1 request, none carry your files. After you added a file: 1 request.",
+    );
   });
 });

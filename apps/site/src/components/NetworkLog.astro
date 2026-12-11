@@ -12,18 +12,17 @@
     <span class="inline-flex items-center gap-2 font-semibold text-log-strong">
       <i aria-hidden="true" class="size-2 rounded-full bg-log-ok"></i>Network log
     </span>
-    <span>
-      After you added a file:{" "}
-      <b id="network-log-after-file" class="font-semibold text-log-ok">
-        0 requests, 0 B sent
-      </b>
-    </span>
-    <span id="network-log-page-load">Page load: counting requests</span>
+    <b id="network-log-status" class="font-semibold text-log-ok">
+      Your files have not left this device
+    </b>
     <span class="ml-auto text-log-link">
-      <span class="group-open:hidden">Show all</span>
+      <span class="group-open:hidden">Show details</span>
       <span class="hidden group-open:inline">Hide</span>
     </span>
   </summary>
+  <p id="network-log-counts" class="border-t border-log-line px-4 py-2.5">
+    Counting requests
+  </p>
   <table class="w-full border-collapse border-t border-log-line">
     <thead>
       <tr class="text-left text-log-muted">

@@ -27,7 +27,7 @@ test("one output downloads as one file with the suffix name", async ({ page }) =
   expect([...(await readFile(await download.path()))]).toEqual([4, 3, 2, 1]);
 
   const log = page.getByRole("group", { name: "Network log for this page" });
-  await expect(log.getByText("0 requests, 0 B sent")).toBeVisible();
+  await expect(log.getByText("Your files have not left this device")).toBeVisible();
 });
 
 test("several outputs download as one ZIP with unique UTF-8 names", async ({ page }) => {

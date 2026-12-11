@@ -39,7 +39,7 @@ test("a run ends in Done, and no request happens after the file is added", async
 
   // The Worker code loaded before the file arrived, so the log still shows 0 (D-052).
   const log = page.getByRole("group", { name: "Network log for this page" });
-  await expect(log.getByText("0 requests, 0 B sent")).toBeVisible();
+  await expect(log.getByText("Your files have not left this device")).toBeVisible();
 });
 
 test("Cancel stops a running job and returns to ready", async ({ page }) => {

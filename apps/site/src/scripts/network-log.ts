@@ -1,11 +1,11 @@
 // Fills the network log (DESIGN.md, "Network Log") live from the browser's own request list.
 // Plain DOM code, no React.
 import {
-  afterFileSummary,
   describeRequest,
   FILE_ADDED_EVENT,
+  logCounts,
+  logStatus,
   OFFLINE_PASS_EVENT,
-  pageLoadSummary,
 } from "@/lib/network-log";
 
 /** Finds an element by id and checks its type. A missing element is a build bug, so it throws. */
@@ -16,8 +16,8 @@ function element<T extends HTMLElement>(id: string, type: new () => T): T {
 }
 
 export function startNetworkLog(): void {
-  const afterFile = element("network-log-after-file", HTMLElement);
-  const pageLoad = element("network-log-page-load", HTMLSpanElement);
+  const status = element("network-log-status", HTMLElement);
+  const counts = element("network-log-counts", HTMLParagraphElement);
   const rows = element("network-log-rows", HTMLTableSectionElement);
 
   /** `performance.now()` when the first file was added, or undefined before that. */
@@ -65,10 +65,10 @@ export function startNetworkLog(): void {
   }
 
   function updateSummary(): void {
-    pageLoad.textContent = pageLoadSummary(pageLoadCount);
-    afterFile.textContent = afterFileSummary(afterFileCount);
-    afterFile.classList.toggle("text-log-ok", afterFileCount === 0);
-    afterFile.classList.toggle("text-log-strong", afterFileCount > 0);
+    counts.textContent = logCounts(pageLoadCount, afterFileCount);
+    status.textContent = logStatus(afterFileCount);
+    status.classList.toggle("text-log-ok", afterFileCount === 0);
+    status.classList.toggle("text-log-strong", afterFileCount > 0);
   }
 
   const observer = new PerformanceObserver((list) => {

@@ -350,7 +350,7 @@ Square corners only (0px), including inputs, chips and focus rings. Frames come 
 - **Mobile (later, D-018):** the menu becomes a full-screen sheet and search moves into it.
 
 ### Network Log (signature)
-A collapsible `details` strip in the same slot on every page, under the tool frame. The summary is at least 44px tall. Closed, it shows one line: a green live dot, "After you added a file: 0 requests, 0 B sent", and the page-load count. Open, it lists every page-load request with its owner, including the analytics beacon, so the count is honest. It looks the same in both themes.
+A collapsible `details` strip in the same slot on every page, under the tool frame. The summary is at least 44px tall. Closed, it shows one plain line with no numbers: a green live dot and "Your files have not left this device". If the page makes a request after a file is added, that line changes to "The page made N requests after you added a file" (D-055). Open, it shows the counts and lists every request with its owner, including the analytics beacon, so the count is honest. It looks the same in both themes.
 
 ### Category Band
 A full-width section. Its head is one line: the name in condensed caps (30px), the count in mono, and "See all N tools" at the right, over a 3px rule in the category ink. Below it, the tool index: a 3px carbon frame of 1px ruled cells, each with a big numeral in the category ink, the tool name and one line of description. Not built yet: a slim row with a 1px dashed soft frame, the name, a few planned tools in the category ink, and "Coming in vN".
