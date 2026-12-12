@@ -101,7 +101,7 @@ Compress (with target size), resize, convert, crop/rotate/flip, remove metadata 
 
 **Plan agreed (12 December 2026):** D-088 to D-095.
 
-**Progress:** step 1a done (12 December 2026): the `@jsquash/webp` fallback encodes in our Worker in all 3 browsers and loads one `.wasm` file from our own origin (D-096). The stop rule passed. Step 1b done: Bangla in Hind Siliguri draws in our Worker in all 3 browsers through `addFont` (D-090 holds, with two rules in its comment), `canvasFits` finds the canvas limit (D-095), and halving step by step downscales cleanly, so `@jsquash/resize` stays out (D-097). Next: step 2 (fixtures).
+**Progress:** step 1a done (12 December 2026): the `@jsquash/webp` fallback encodes in our Worker in all 3 browsers and loads one `.wasm` file from our own origin (D-096). The stop rule passed. Step 1b done: Bangla in Hind Siliguri draws in our Worker in all 3 browsers through `addFont` (D-090 holds, with two rules in its comment), `canvasFits` finds the canvas limit (D-095), and halving step by step downscales cleanly, so `@jsquash/resize` stays out (D-097). Step 2 done: six image fixtures made with Pillow (a phone JPEG with GPS, orientation 6, XMP, IPTC and a profile; a PNG and a WebP with every metadata chunk; an animated WebP; a large photo; a JPEG that grows when encoded again), with a test that our readers see them as stated. Next: step 3 (shared image engine).
 
 **[Estimate]** With the feasibility factor (1.3 to 1.5), about 52 to 60 h. Steps are in order, shared parts first (D-088). Each step is one commit and under about 400 changed lines; split a step that grows past that.
 
