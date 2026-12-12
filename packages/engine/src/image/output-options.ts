@@ -37,6 +37,7 @@ export function parseOutputOptions(value: unknown): OutputOptions | undefined {
   return { type, quality, background, forceWebpFallback };
 }
 
-function isHexColour(value: string): value is `#${string}` {
+/** `#rrggbb`, any case. */
+export function isHexColour(value: string): value is `#${string}` {
   return /^#[0-9a-f]{6}$/i.test(value);
 }

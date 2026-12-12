@@ -33,3 +33,5 @@ export {
 export { addFont } from "./image/font";
 export { canvasFits } from "./image/canvas-limit";
 export { placement, type Turn, turnedSize } from "./crop-image/crop-image";
+export { drawFrame, type Frame, framedSize } from "./image-border/image-border";
+export { type Align, type Arrangement, combineLayout, type Layout } from "./combine/layout";
