@@ -25,6 +25,8 @@ const MESSAGES: Record<RunError["kind"], string> = {
   // Also when the Worker cannot load at all, so the message does not only blame the file.
   "worker-crashed": "The tool stopped. Reload the page. If it happens again, try a smaller file.",
   busy: "A job is already running. Wait for it to finish, or cancel it.",
+  "unreadable-file":
+    "The browser cannot read this file. It may have been moved or deleted. Add it again.",
   cancelled: "The job was cancelled.",
 };
 

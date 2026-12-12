@@ -1,4 +1,10 @@
-import { createToolRunner, type FileInfo, fromWorker, type RunError } from "@jontro/engine";
+import {
+  createToolRunner,
+  type FileInfo,
+  fromWorker,
+  readBytes,
+  type RunError,
+} from "@jontro/engine";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { loadZip } from "@/lib/zip";
@@ -7,7 +13,7 @@ export type RunState =
   | { readonly phase: "ready" }
   | { readonly phase: "working"; readonly fraction: number }
   | { readonly phase: "done"; readonly outputs: readonly Uint8Array<ArrayBuffer>[] }
-  /** `fileName` names the file an inspect refused, when there is one. */
+  /** `fileName` names the file that was refused or could not be read, when there is one. */
   | { readonly phase: "error"; readonly error: RunError; readonly fileName?: string };
 
 /**
@@ -50,12 +56,16 @@ export function useToolRunner(createWorker: () => Worker) {
       const mine = ++generation.current;
       const isCurrent = (): boolean => generation.current === mine;
       setState({ phase: "working", fraction: 0 });
-      const inputs = await Promise.all(
-        files.map(async (file) => new Uint8Array(await file.arrayBuffer())),
-      );
+      const read = await Promise.all(files.map(readBytes));
       await drawing.current;
       // A reset during the read happened before the job existed, so there was nothing to cancel.
       if (!isCurrent()) return;
+      const unreadable = files.find((_, index) => read[index] === undefined);
+      if (unreadable !== undefined) {
+        setState({ phase: "error", error: { kind: "unreadable-file" }, fileName: unreadable.name });
+        return;
+      }
+      const inputs = read.filter((bytes) => bytes !== undefined);
       const result = await runner.run(tool, options, inputs, (fraction) => {
         if (isCurrent()) setState({ phase: "working", fraction });
       });
@@ -78,8 +88,12 @@ export function useToolRunner(createWorker: () => Worker) {
     async (tool: string, file: File): Promise<FileInfo | undefined> => {
       const mine = generation.current;
       const isCurrent = (): boolean => generation.current === mine;
-      const input = new Uint8Array(await file.arrayBuffer());
+      const input = await readBytes(file);
       if (!isCurrent()) return undefined;
+      if (input === undefined) {
+        setState({ phase: "error", error: { kind: "unreadable-file" }, fileName: file.name });
+        return undefined;
+      }
       const result = await runner.inspect(tool, input);
       if (!isCurrent()) return undefined;
       if (result.ok) return result.info;

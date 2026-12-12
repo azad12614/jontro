@@ -145,6 +145,7 @@ jontro/
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
                           zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
+    src/read-bytes.ts     readBytes: a file the browser cannot read gives undefined, never a throw (D-085)
     src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF; organize: Organize pages; pdf-to-text: PDF to text; pdf-to-image: PDF to image; image-to-pdf: Image to PDF; unlock: Unlock PDF; protect: Protect PDF; crop: Crop PDF; watermark: Watermark PDF; page-numbers: Page numbers; inspector: PDF inspector and the hidden data reader; remove-metadata: Remove PDF metadata; compress: Compress PDF and the browser JPEG re-encoder)
     fixtures/             real sample files for tests; README.md says how each one was made, and its license
     test/
@@ -344,6 +345,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 
 | File | What it checks |
 |---|---|
+| `packages/engine/src/read-bytes.test.ts` | `readBytes` returns the bytes, and undefined (not a throw) for a file the browser can no longer read (D-085) |
 | `packages/engine/test/file-type.test.ts` | `detectFileType` on a real PDF fixture, PNG and JPEG signatures, and the typed error for unknown, short and empty input |
 | `apps/site/e2e/csp.e2e.ts` | The theme switch island works under the meta CSP. Fetch, image, audio, iframe and font loads to another origin are blocked. A control run without the CSP reaches that origin. The CSP allows exactly two outside hosts, both for Cloudflare Web Analytics. Tests block the real beacon, so they send no page views |
 | `apps/site/e2e/design.e2e.ts` | All five self-hosted fonts load under the CSP. Colours follow the system scheme, and `data-theme` overrides it. An unknown address returns 404 with the branded page and a link home. The theme switch cycles system, light and dark, and a saved choice survives a reload |

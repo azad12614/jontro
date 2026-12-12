@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { makeUnreadable } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
 
 test.beforeEach(async ({ page }) => {
@@ -70,6 +71,18 @@ test("a typed error from the Worker shows the Error panel with a plain message",
   const error = page.getByRole("alert", { name: "Error" });
   await expect(error).toBeVisible();
   await expect(error.getByText("The tool got a setting it does not know.")).toBeVisible();
+});
+
+test("a file that cannot be read at run time shows the Error panel, not a stuck Working", async ({
+  page,
+}) => {
+  await open(page);
+  await makeUnreadable(page, "data.bin");
+  await addFile(page);
+  await page.getByRole("button", { name: "Reverse bytes" }).click();
+  const error = page.getByRole("alert", { name: "Error" });
+  await expect(error).toContainText("data.bin:");
+  await expect(error).toContainText("cannot read this file");
 });
 
 test("adding a file while a job runs stops that job, and the next run works", async ({ page }) => {

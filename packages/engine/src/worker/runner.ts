@@ -1,3 +1,4 @@
+import { readBytes } from "../read-bytes";
 import {
   type EngineError,
   type FileInfo,
@@ -13,7 +14,8 @@ export type RunError =
   | EngineError
   | { readonly kind: "cancelled" }
   | { readonly kind: "worker-crashed" }
-  | { readonly kind: "busy" };
+  | { readonly kind: "busy" }
+  | { readonly kind: "unreadable-file" };
 
 export type RunResult =
   | { readonly ok: true; readonly outputs: readonly Uint8Array<ArrayBuffer>[] }
@@ -205,7 +207,9 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
     async render(tool, file, page, width, rotation) {
       if (active !== undefined) return { ok: false, error: { kind: "busy" } };
       const send = file !== openFile;
-      const inputs = send ? [new Uint8Array(await file.arrayBuffer())] : [];
+      const bytes = send ? await readBytes(file) : undefined;
+      if (send && bytes === undefined) return { ok: false, error: { kind: "unreadable-file" } };
+      const inputs = bytes === undefined ? [] : [bytes];
       // A run can take the Worker during the read. Nothing is sent then, so the open file stays known.
       if (busy()) return { ok: false, error: { kind: "busy" } };
       // Until the Worker confirms it opened the new file, it holds no file we know of.

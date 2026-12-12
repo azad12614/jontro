@@ -1,9 +1,11 @@
 // Merge PDF (PRD tool 1, M2 step 6): the real tool page, in all three browsers.
 
+import { readFile } from "node:fs/promises";
+
 import { expect, type Page, test } from "@playwright/test";
 
 import { waitForToolPrepared } from "./tool-ready";
-import { fixture } from "./fixture";
+import { fixture, makeUnreadable } from "./fixture";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
@@ -44,6 +46,27 @@ test("a protected PDF is refused on add and named, and the others stay", async (
   await add(page, "hello.pdf", "restricted.pdf", "bookmarks.pdf");
   await expect(page.getByRole("alert")).toContainText("restricted.pdf:");
   await expect(page.getByRole("alert")).toContainText("protected with a password");
+  await expect(rows(page)).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Merge 2 PDFs" })).toBeEnabled();
+});
+
+test("a file that cannot be read is named, and later files are still checked", async ({ page }) => {
+  await makeUnreadable(page, "gone.pdf");
+  // Payloads, not paths: one file needs a name no fixture has.
+  const pdf = async (name: string, from = name) => ({
+    name,
+    mimeType: "application/pdf",
+    buffer: await readFile(fixture(from)),
+  });
+  await page
+    .getByLabel("Add PDFs")
+    .setInputFiles([
+      await pdf("hello.pdf"),
+      await pdf("gone.pdf", "hello.pdf"),
+      await pdf("bookmarks.pdf"),
+    ]);
+  await expect(page.getByRole("alert")).toContainText("gone.pdf:");
+  await expect(page.getByRole("alert")).toContainText("cannot read this file");
   await expect(rows(page)).toHaveCount(2);
   await expect(page.getByRole("button", { name: "Merge 2 PDFs" })).toBeEnabled();
 });

@@ -432,14 +432,20 @@ describe("render (M2 step 5b)", () => {
     };
     // No structured clone here: it would turn the fake bitmap into a plain object.
     let crash = (): void => undefined;
+    // A run is answered only when the test says so, so it stays active as long as the test needs.
+    let finishRun = (): void => undefined;
     const spawn: SpawnWorker = (events) => ({
       post: (message) => {
         crash = () => {
           events.onCrash();
         };
-        void handleMessage(message, tool, (response) => {
-          events.onMessage(response);
-        });
+        const answer = (): void => {
+          void handleMessage(message, tool, (response) => {
+            events.onMessage(response);
+          });
+        };
+        if (message.type === "run") finishRun = answer;
+        else answer();
       },
       terminate: () => undefined,
     });
@@ -455,6 +461,7 @@ describe("render (M2 step 5b)", () => {
       const reading = runner.render("pdf-shell", new Blob([bytes(7, 7)]), 1, 100, 0);
       const running = runner.run("pdf-shell", undefined, []);
       expect(await reading).toEqual({ ok: false, error: { kind: "busy" } });
+      finishRun();
       await running;
       expect((await runner.render("pdf-shell", nine, 2, 100, 0)).ok).toBe(true);
       crash();

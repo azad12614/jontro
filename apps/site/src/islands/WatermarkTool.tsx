@@ -1,4 +1,4 @@
-import { detectFileType, firstNonLatin, outputName } from "@jontro/engine";
+import { detectFileType, firstNonLatin, outputName, readBytes } from "@jontro/engine";
 import WatermarkWorker from "@jontro/engine/watermark/worker?worker";
 import { useCallback, useId, useState } from "react";
 
@@ -107,7 +107,11 @@ export function WatermarkTool() {
     setImage(undefined);
     setImageError(undefined);
     if (picked === undefined) return;
-    const head = new Uint8Array(await picked.slice(0, 32).arrayBuffer());
+    const head = await readBytes(picked.slice(0, 32));
+    if (head === undefined) {
+      setImageError(`${picked.name} cannot be read. It may have been moved or deleted.`);
+      return;
+    }
     const type = detectFileType(head);
     if (type.ok && (type.type === "png" || type.type === "jpeg")) setImage(picked);
     else setImageError(`${picked.name} is not a PNG or JPG image.`);
