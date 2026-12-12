@@ -15,26 +15,18 @@ import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
 import { fieldText, pagesInField } from "@/lib/split";
+import {
+  type Color,
+  COLORS,
+  type Kind,
+  KINDS,
+  MAX_TEXT,
+  PLACES,
+  type Size,
+  SIZES,
+} from "@/lib/watermark";
 import { fieldLabel } from "@/islands/shell/styles";
 
-type Kind = "text" | "image";
-type Size = "small" | "medium" | "large";
-type Color = "gray" | "red" | "blue";
-
-const KINDS: readonly { readonly value: Kind; readonly label: string }[] = [
-  { value: "text", label: "Text" },
-  { value: "image", label: "Image" },
-];
-const SIZES: readonly { readonly value: Size; readonly label: string }[] = [
-  { value: "small", label: "Small" },
-  { value: "medium", label: "Medium" },
-  { value: "large", label: "Large" },
-];
-const COLORS: readonly { readonly value: Color; readonly label: string }[] = [
-  { value: "gray", label: "Gray" },
-  { value: "red", label: "Red" },
-  { value: "blue", label: "Blue" },
-];
 const SCALES = [
   { value: 0.25, label: "25% of the page width" },
   { value: 0.5, label: "50% of the page width" },
@@ -45,19 +37,6 @@ const ANGLES = [
   { value: 45, label: "45°" },
   { value: 90, label: "90° (up the page)" },
 ] as const;
-const PLACES = [
-  "Top left",
-  "Top centre",
-  "Top right",
-  "Middle left",
-  "Centre",
-  "Middle right",
-  "Bottom left",
-  "Bottom centre",
-  "Bottom right",
-] as const;
-const MAX_TEXT = 100;
-
 /**
  * Watermark (PRD tool 6, D-080): text or a PNG or JPG image on the chosen pages, with opacity,
  * angle and a place on a 3 x 3 grid. Text outside Latin is caught as it is typed (D-036).
