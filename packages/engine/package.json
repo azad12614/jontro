@@ -26,7 +26,8 @@
     "./page-numbers/worker": "./src/page-numbers/worker.ts",
     "./inspector/worker": "./src/inspector/worker.ts",
     "./remove-metadata/worker": "./src/remove-metadata/worker.ts",
-    "./compress/worker": "./src/compress/worker.ts"
+    "./compress/worker": "./src/compress/worker.ts",
+    "./convert/worker": "./src/convert/worker.ts"
   },
   "scripts": {
     "test": "bun test",
