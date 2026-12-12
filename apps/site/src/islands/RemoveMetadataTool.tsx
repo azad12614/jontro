@@ -1,8 +1,9 @@
-import { type FileInfo, outputName } from "@jontro/engine";
+import { outputName } from "@jontro/engine";
 import RemoveMetadataWorker from "@jontro/engine/remove-metadata/worker?worker";
 import { useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
+import { ReportTable } from "@/islands/shell/ReportTable";
 import { InputTray } from "@/islands/shell/InputTray";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
@@ -10,9 +11,6 @@ import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import { parseReport } from "@/lib/inspector";
 import { copyLossMessage } from "@/lib/pdf-text";
-import { labelText } from "@/islands/shell/styles";
-
-type Rows = NonNullable<FileInfo["hiddenData"]>;
 
 /**
  * Remove PDF metadata (PRD tool 12, D-083): shows the hidden data as soon as a PDF is added, removes
@@ -43,9 +41,9 @@ export function RemoveMetadataTool() {
         <InputTray {...tray} />
         <CopyLossNote message={info === undefined ? undefined : copyLossMessage(info.losses)} />
         {left !== undefined ? (
-          <HiddenDataTable title={left.title} rows={left.rows} />
+          <ReportTable title={left.title} rows={left.rows} />
         ) : (
-          before !== undefined && <HiddenDataTable title="Hidden data" rows={before} />
+          before !== undefined && <ReportTable title="Hidden data" rows={before} />
         )}
       </div>
       <div className="flex flex-[1_1_300px] flex-col gap-4">
@@ -86,24 +84,5 @@ export function RemoveMetadataTool() {
         />
       </div>
     </div>
-  );
-}
-
-/** The report table as the inspector draws it (DESIGN.md, Report). A second use: not shared yet. */
-function HiddenDataTable({ title, rows }: { title: string; rows: Rows }) {
-  return (
-    <table className="w-full border-2 border-line bg-sunk text-[0.9375rem]">
-      <caption className={`pb-2 text-left ${labelText}`}>{title}</caption>
-      <tbody>
-        {rows.map(([label, value]) => (
-          <tr key={label} className="border-t border-line-soft first:border-t-0">
-            <th scope="row" className="w-2/5 px-4 py-2.5 text-left font-semibold text-ink">
-              {label}
-            </th>
-            <td className="px-4 py-2.5 font-data break-all text-ink">{value}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }

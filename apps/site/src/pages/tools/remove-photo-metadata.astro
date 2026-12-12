@@ -1,0 +1,20 @@
+---
+// Remove photo metadata (PRD tool 19, M3 step 6). Live on merge, with no noindex (D-060).
+import { RemovePhotoMetadataTool } from "@/islands/RemovePhotoMetadataTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Remove photo metadata"
+  description="See and remove the GPS position, camera details and other hidden data in JPG, PNG and WebP photos, without touching the pixels. Free, and it runs in your browser: your photos are never uploaded."
+  lead="See what a photo tells about you, then remove it. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="Image tools"
+  limits="JPG, PNG and WebP. The image is not encoded again, so the pixels stay exactly the same. The colour profile and the orientation are kept, so colours and the way up do not change."
+  howTo={[
+    "Add photos with the button, a drop or a paste.",
+    "Check what each one carries: GPS, camera, dates and notes.",
+    "Press Remove metadata, then download one photo or a ZIP of several.",
+  ]}
+>
+  <RemovePhotoMetadataTool client:load />
+</ToolLayout>
