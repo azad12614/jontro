@@ -1,0 +1,46 @@
+---
+// A category band on the home page (DESIGN.md, Category Band): the name, the count and "See all N
+// tools" over a 3px rule in the category ink, then the first 8 tools of the tool index.
+import ToolIndex from "@/components/ToolIndex.astro";
+import { CATEGORIES, categoryPath, type ToolCategory, TOOLS } from "@/lib/tools";
+
+interface Props {
+  category: ToolCategory;
+}
+
+/** DESIGN.md: a band shows its first 8 tools as two rows of four. */
+const BAND_TOOLS = 8;
+
+const found = CATEGORIES.find(({ id }) => id === Astro.props.category);
+if (found === undefined) throw new Error(`No category "${Astro.props.category}" in the registry`);
+const { id, label } = found;
+const tools = TOOLS.filter((tool) => tool.category === id);
+const headingId = `band-${id}`;
+
+// Full class names, so Tailwind finds them in the source.
+const RULE = { pdf: "border-pdf", image: "border-image" } as const satisfies Record<
+  ToolCategory,
+  string
+>;
+---
+
+<section aria-labelledby={headingId}>
+  <div class:list={["mb-4 flex flex-wrap items-baseline gap-4 border-b-3 pb-2", RULE[id]]}>
+    <h2
+      id={headingId}
+      class="font-display text-[1.875rem] font-bold tracking-[0.04em] text-ink uppercase"
+    >
+      {label}
+    </h2>
+    <span class="font-data text-[0.8125rem] whitespace-nowrap text-muted">
+      {tools.length} tools
+    </span>
+    <a
+      href={categoryPath(id)}
+      class="ml-auto font-semibold text-link underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    >
+      See all {tools.length} tools
+    </a>
+  </div>
+  <ToolIndex category={id} tools={tools.slice(0, BAND_TOOLS)} />
+</section>

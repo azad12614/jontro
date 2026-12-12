@@ -25,11 +25,30 @@ export const CATEGORIES: readonly {
   },
 ];
 
-/** Categories not built yet (ROADMAP.md). Shown as "Coming in vN" in the menu. */
+/**
+ * Categories not built yet (ROADMAP.md). Shown as "Coming in vN" in the menu, and on the home page
+ * with a few planned tools (D-114).
+ */
 export const UPCOMING_CATEGORIES = [
-  { id: "dev", label: "Developer tools", version: "v2" },
-  { id: "math", label: "Math and utilities", version: "v3" },
-  { id: "office", label: "Office conversion", version: "v4" },
+  {
+    id: "dev",
+    label: "Developer tools",
+    version: "v2",
+    examples: "JSON formatter, JSON to CSV, Regex tester, JWT decoder and more",
+  },
+  {
+    id: "math",
+    label: "Math and utilities",
+    version: "v3",
+    examples:
+      "Unit converter, Percentage calculator, QR code generator, Barcode generator and more",
+  },
+  {
+    id: "office",
+    label: "Office conversion",
+    version: "v4",
+    examples: "PDF to Word, Word to PDF, PDF to Excel, Excel to PDF and more",
+  },
 ] as const;
 
 /** The top folder of each category: its page and its tools live under it (D-121). */

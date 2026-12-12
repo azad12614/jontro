@@ -72,5 +72,7 @@ test("an unknown address shows the 404 page with a way home", async ({ page }) =
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
   await page.getByRole("link", { name: "Go to the home page" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Under construction");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Tools that never upload your files.",
+  );
 });

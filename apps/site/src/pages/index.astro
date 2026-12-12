@@ -1,45 +1,102 @@
 ---
+// The home page (DESIGN.md, Layout; mockup docs/mockups/index.html): the promise, the network log,
+// the "Most used" band, one band per live category, then the categories still to come (D-114).
+import CategoryBand from "@/components/CategoryBand.astro";
 import NetworkLog from "@/components/NetworkLog.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  CATEGORIES,
+  type Tool,
+  type ToolCategory,
+  toolPath,
+  TOOLS,
+  UPCOMING_CATEGORIES,
+} from "@/lib/tools";
+
+/** DESIGN.md: "Most used" holds 8 tools: the top 4 of each live category, taken in turn (D-120). */
+const MOST_USED_PER_CATEGORY = 4;
+const topOf = (id: ToolCategory): readonly Tool[] =>
+  TOOLS.filter((tool) => tool.category === id).slice(0, MOST_USED_PER_CATEGORY);
+const tops = CATEGORIES.map(({ id }) => topOf(id));
+const mostUsed = Array.from({ length: MOST_USED_PER_CATEGORY }, (_, rank) =>
+  tops.flatMap((list) => list.slice(rank, rank + 1)),
+).flat();
+
+const SHORT_LABEL = { pdf: "PDF", image: "Image" } as const satisfies Record<ToolCategory, string>;
+
+// Full class names, so Tailwind finds them in the source.
+const INK = {
+  pdf: "text-pdf",
+  image: "text-image",
+  dev: "text-dev",
+  math: "text-math",
+  office: "text-office",
+} as const;
 ---
 
 <BaseLayout
   title="Jontro | Free PDF and image tools in your browser"
-  description="Free PDF and image tools that run in your browser. Your files never leave your device. Under construction."
+  description={`${String(TOOLS.length)} free PDF and image tools that run in your browser. Your files are never uploaded, and the tools keep working with Wi-Fi off.`}
 >
-  <h1 class="font-display text-[clamp(3rem,6vw,4.75rem)] leading-[0.95] font-bold text-ink uppercase">
-    Under construction
+  <h1 class="max-w-[980px] font-display text-[clamp(3rem,6vw,4.75rem)] leading-[0.95] font-bold text-ink uppercase">
+    Tools that never upload your files.
   </h1>
-  <p class="mt-4 max-w-[60ch] text-lg text-pretty text-muted">
-    Free PDF and image tools that run in your browser. Your files never leave your device.
+  <p class="mt-4 max-w-[62ch] text-lg text-pretty text-muted">
+    {TOOLS.length} tools for PDFs and images. Each one runs inside this browser tab and keeps
+    working with Wi-Fi off.
   </p>
   <div class="mt-8 max-w-[720px]">
     <NetworkLog />
-  </div>
-  <section
-    aria-labelledby="status-title"
-    class="mt-10 max-w-[720px] border-3 border-ink bg-panel p-5 text-ink"
-  >
-    <h2
-      id="status-title"
-      class="flex items-center gap-2.5 font-display text-[1.375rem] font-bold uppercase"
-    >
-      <svg
-        aria-hidden="true"
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-      >
-        <path d="M2 14h12M3 14V6h10v8M6 14V9h4v5M1 6l7-4 7 4"></path>
-      </svg>
-      The bench is being built
-    </h2>
-    <p class="mt-3">
-      The first tools are on the way: merge, split and compress PDFs, and resize, convert and
-      compress images. Every tool will work offline once the page has loaded.
+    <p class="mt-3 text-sm text-muted">
+      Try it: open a tool, turn off Wi-Fi, and run it. Open the log to see every request the page
+      makes.
     </p>
+  </div>
+
+  <section aria-labelledby="most-used" class="mt-10">
+    <div class="mb-4 border-b-3 border-ink pb-2">
+      <h2
+        id="most-used"
+        class="font-display text-[1.875rem] font-bold tracking-[0.04em] text-ink uppercase"
+      >
+        Most used
+      </h2>
+    </div>
+    <ul class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] border-3 border-line bg-panel">
+      {mostUsed.map((tool) => (
+        <li class="-mr-px -mb-px border-r border-b border-line">
+          <a
+            href={toolPath(tool)}
+            class="block h-full p-4 text-ink no-underline hover:bg-sunk focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+          >
+            <strong class="block text-[1.0625rem] font-semibold">{tool.name}</strong>
+            <small class:list={["mt-0.5 block text-sm font-semibold", INK[tool.category]]}>
+              {SHORT_LABEL[tool.category]}
+            </small>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
+
+  <div class="mt-11 flex flex-col gap-10">
+    {CATEGORIES.map(({ id }) => (
+      <CategoryBand category={id} />
+    ))}
+  </div>
+
+  <div class="mt-8 flex flex-col gap-2.5">
+    {UPCOMING_CATEGORIES.map(({ id, label, version, examples }) => (
+      <section
+        aria-label={`${label}, coming later`}
+        class="flex flex-wrap items-baseline gap-4 border border-dashed border-line-soft px-4 py-3.5 text-muted"
+      >
+        <strong class="font-display text-xl font-bold tracking-[0.05em] text-ink uppercase">
+          {label}
+        </strong>
+        <span class={INK[id]}>{examples}</span>
+        <span class="ml-auto font-data text-[0.8125rem]">Coming in {version}</span>
+      </section>
+    ))}
+  </div>
 </BaseLayout>
