@@ -6,7 +6,7 @@ import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
-import { useSinglePdf } from "@/islands/shell/useSinglePdf";
+import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { compressResult } from "@/lib/compress";
 import { downloadBytes } from "@/lib/download";

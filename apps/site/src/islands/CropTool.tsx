@@ -9,7 +9,7 @@ import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
-import { useSinglePdf } from "@/islands/shell/useSinglePdf";
+import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
 import { cropOptions, cutsSomething, NO_CROP, type Sides } from "@/lib/crop";

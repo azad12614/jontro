@@ -43,3 +43,11 @@ export function imageOutputNames(
 ): string[] {
   return uniqueNames(names.map((name) => outputName(name, suffix, format)));
 }
+
+/** The format a file already has, so "Save as" starts there; BMP, GIF and unknown files start at PNG. */
+export function formatOf(file: File): ImageFormat {
+  const type = file.type || file.name.toLowerCase().replace(/^.*\./, "image/");
+  if (type === "image/jpeg" || type === "image/jpg") return "jpg";
+  if (type === "image/webp") return "webp";
+  return "png";
+}

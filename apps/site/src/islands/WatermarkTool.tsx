@@ -10,7 +10,7 @@ import { PositionGrid } from "@/islands/shell/PositionGrid";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { TextField } from "@/islands/shell/TextField";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
-import { useSinglePdf } from "@/islands/shell/useSinglePdf";
+import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";

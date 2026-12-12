@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { RunPanel } from "@/islands/shell/RunPanel";
-import { useSinglePdf } from "@/islands/shell/useSinglePdf";
+import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import { parseReport } from "@/lib/inspector";

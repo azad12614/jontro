@@ -6,7 +6,7 @@ import { InputTray } from "@/islands/shell/InputTray";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { RunPanel } from "@/islands/shell/RunPanel";
-import { useSinglePdf } from "@/islands/shell/useSinglePdf";
+import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";

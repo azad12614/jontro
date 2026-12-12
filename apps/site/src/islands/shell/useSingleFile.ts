@@ -3,23 +3,28 @@ import { useState } from "react";
 
 import { toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
 
-/**
- * One PDF in the input tray, inspected as soon as it is added (D-067). `onChoose` clears a tool's
- * own settings for the new file; `onInspected` sets them from what the inspect found.
- */
-export function useSinglePdf({
-  tool,
-  inspect,
-  reset,
-  onChoose,
-  onInspected,
-}: {
+interface SingleFileOptions {
   readonly tool: string;
   readonly inspect: (tool: string, file: File) => Promise<FileInfo | undefined>;
   readonly reset: () => void;
   readonly onChoose?: () => void;
   readonly onInspected?: (info: FileInfo) => void;
-}) {
+}
+
+/**
+ * One file in the input tray, inspected as soon as it is added (D-067). A new file replaces it.
+ * `onChoose` clears a tool's own settings for the new file; `onInspected` sets them from what the
+ * inspect found. `addLabel` and `accept` are the tray's button text and file types.
+ */
+export function useSingleFile({
+  tool,
+  inspect,
+  reset,
+  onChoose,
+  onInspected,
+  addLabel,
+  accept,
+}: SingleFileOptions & { readonly addLabel: string; readonly accept: string }) {
   const [file, setFile] = useState<TrayFile | undefined>(undefined);
   const [info, setInfo] = useState<FileInfo | undefined>(undefined);
 
@@ -38,11 +43,11 @@ export function useSinglePdf({
     }
   };
 
-  /** The props of a one-PDF InputTray. */
+  /** The props of a one-file InputTray. */
   const tray = {
     files: file === undefined ? [] : [file],
-    addLabel: "Add a PDF",
-    accept: "application/pdf",
+    addLabel,
+    accept,
     multiple: false,
     onAdd: (added: File[]) => {
       choose(toTrayFiles(added.slice(0, 1))[0]);
@@ -53,4 +58,9 @@ export function useSinglePdf({
   };
 
   return { file, info, choose, tray };
+}
+
+/** One PDF in the input tray (the PDF tools). */
+export function useSinglePdf(options: SingleFileOptions) {
+  return useSingleFile({ ...options, addLabel: "Add a PDF", accept: "application/pdf" });
 }

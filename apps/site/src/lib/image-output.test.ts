@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { DEFAULT_OUTPUT, imageOutputNames, outputOptions } from "@/lib/image-output";
+import { DEFAULT_OUTPUT, formatOf, imageOutputNames, outputOptions } from "@/lib/image-output";
 
 describe("outputOptions", () => {
   test("turns the picker's settings into the engine's options", () => {
@@ -26,5 +26,16 @@ describe("imageOutputNames", () => {
       "photo-converted-2.webp",
       "scan-converted.webp",
     ]);
+  });
+});
+
+describe("formatOf", () => {
+  test("keeps JPG, PNG and WebP, and starts BMP, GIF and unknown files at PNG", () => {
+    const file = (name: string, type: string) => new File([], name, { type });
+    expect(formatOf(file("a.jpg", "image/jpeg"))).toBe("jpg");
+    expect(formatOf(file("a.JPG", ""))).toBe("jpg");
+    expect(formatOf(file("a.webp", "image/webp"))).toBe("webp");
+    expect(formatOf(file("a.gif", "image/gif"))).toBe("png");
+    expect(formatOf(file("a", ""))).toBe("png");
   });
 });
