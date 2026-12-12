@@ -101,6 +101,8 @@ Compress (with target size), resize, convert, crop/rotate/flip, remove metadata 
 
 **Plan agreed (12 December 2026):** D-088 to D-095.
 
+**Progress:** step 1a done (12 December 2026): the `@jsquash/webp` fallback encodes in our Worker in all 3 browsers and loads one `.wasm` file from our own origin (D-096). The stop rule passed. Step 1b done: Bangla in Hind Siliguri draws in our Worker in all 3 browsers through `addFont` (D-090 holds, with two rules in its comment), `canvasFits` finds the canvas limit (D-095), and halving step by step downscales cleanly, so `@jsquash/resize` stays out (D-097). Next: step 2 (fixtures).
+
 **[Estimate]** With the feasibility factor (1.3 to 1.5), about 52 to 60 h. Steps are in order, shared parts first (D-088). Each step is one commit and under about 400 changed lines; split a step that grows past that.
 
 1. **Setup and spikes.** Install `@jsquash/webp` and `exif-reader` when their first user arrives (knip), each a release at least 7 days old with a `TECH.md` section 1 line. Check in all 3 browsers: `@jsquash/webp` encodes in our engine Worker under the CSP; a test-only switch forces that fallback (D-089); Hind Siliguri loads into the Worker with `FontFace` and draws Bangla with `fillText` (D-090); the canvas size limit is found at runtime (D-095); Canvas downscaling with `imageSmoothingQuality: "high"` is sharp enough, so `@jsquash/resize` stays out. **Stop rule:** if the WebP fallback cannot run in our Worker, stop and log a decision before going on. A failed font spike only switches D-090 to Latin only.

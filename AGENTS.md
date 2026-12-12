@@ -50,7 +50,7 @@ Each rule names its enforcer after the arrow. If a rule has no enforcer yet, add
 ### Architecture
 
 - The engine imports no React, Astro or UI code → `packages/engine/package.json` has no such dependency
-- **The engine never touches the network** (`fetch`, `globalThis.fetch`, `self.fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `navigator.sendBeacon`), and engine source uses no `Bun` API. One named exception: PDF.js's own static files from `/pdfjs/` on our origin, in `src/pdf/pdfjs.ts`, never user data (D-068) → `no-restricted-globals` and `no-restricted-properties` for `packages/engine/src` in `eslint.config.js`
+- **The engine never touches the network** (`fetch`, `globalThis.fetch`, `self.fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `navigator.sendBeacon`), and engine source uses no `Bun` API. Two named exceptions, both static files from our own origin and never user data: PDF.js's files from `/pdfjs/`, in `src/pdf/pdfjs.ts` (D-068), and the `.wasm` file that `@jsquash/webp`'s own glue loads, behind `src/image/webp.ts` (D-096) → `no-restricted-globals` and `no-restricted-properties` for `packages/engine/src` in `eslint.config.js`
 - The site contacts only the hosts in the CSP → Astro CSP meta (with `default-src 'self'`) + `_headers`, and a Playwright test that fetch, image, audio, iframe and font loads to another host are blocked (D-033)
 - Never put `script-src`, `style-src` or `default-src` in `_headers`. They override Astro's hashes and break every island → review (`TECH.md` section 5)
 - Heavy work runs in a Worker. Buffers are transferred, not copied → review

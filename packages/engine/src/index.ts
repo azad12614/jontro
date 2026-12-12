@@ -30,3 +30,5 @@ export {
   type EncodeResult,
   type OutputImageType,
 } from "./image/encode";
+export { addFont } from "./image/font";
+export { canvasFits } from "./image/canvas-limit";

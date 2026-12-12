@@ -90,6 +90,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `wrangler` (`apps/site` dev dependency) | Deploys `dist/` to Cloudflare from CI. Its usage metrics are off (`WRANGLER_SEND_METRICS=false`) |
 | `fflate` (engine dependency, and `apps/site` dev dependency for tests) | Writes the ZIP of several outputs, wrapped by `zipFiles` in the engine. The site reads ZIPs with it in Playwright tests. MIT. 0.8.3, because 0.8.4 was under 7 days old when added |
 | `@cantoo/pdf-lib` (engine dependency, M2) | Opens, edits and saves PDFs (every PDF tool but PDF to image and PDF to text), wrapped in `src/pdf/open.ts`. MIT. It brings `culori`, `html-entities` and `node-html-better-parser` (all MIT) for its SVG drawing |
+| `@jsquash/webp` (engine dependency, M3) | Encodes WebP where the canvas cannot (Safari, D-028), wrapped in `src/image/webp.ts`. Its glue loads its own `.wasm` file from our origin (D-096). Apache-2.0, with `libwebp` inside (BSD-3-Clause). Brings `wasm-feature-detect` (Apache-2.0) to pick the SIMD build |
 | `pdfjs-dist` (engine dependency, M2) | Reads, draws and extracts text from PDF pages, inside the engine Worker, wrapped in `src/pdf/pdfjs.ts`. Apache-2.0. Its optional dependency `@napi-rs/canvas` (MIT, native) is used only by Bun and Node; the browser build never loads it |
 | `@jontro/engine` (`apps/site` dependency, `workspace:*`) | The engine package. The site imports the runner, the output rules and each tool's worker file from it |
 
@@ -195,15 +196,15 @@ Versions read from npm on 10 December 2026 **[Fact]**. Pin exact versions at set
 | Image compress (JPEG) | Canvas `convertToBlob` with quality (v1.0). **Own mozjpeg build** (v1.x, D-022) | Browser, BSD-style | Quality changes size as expected in Chromium and Firefox [Fact, browser test] |
 | AVIF encode and decode (v1.x) | `@jsquash/avif` 2.1.1 | Apache-2.0 | Canvas returned PNG when asked for AVIF in Chromium and Firefox [Fact, browser test] |
 | HEIC input (v1.x) | `libheif-js` 1.23.7, a separate unmodified WASM file | **LGPL-3.0** [Fact] | D-023. Never bundled into our code. Notice on the credits page. The only license exception. |
-| Resize, crop, rotate, blur, watermark, convert, add text, border, rounded corners, stitch | Canvas / `OffscreenCanvas` | Browser | Jellykit does the same [Fact]. `fillText` and `roundRect` work in a Worker [Fact, browser test]. Bangla text with Hind Siliguri loaded by `FontFace` in the Worker [Claim, M3 step 1 spike, D-090] |
+| Resize, crop, rotate, blur, watermark, convert, add text, border, rounded corners, stitch | Canvas / `OffscreenCanvas` | Browser | Jellykit does the same [Fact]. `fillText` and `roundRect` work in a Worker [Fact, browser test]. Bangla text with Hind Siliguri from bytes the page hands over, through `addFont`: the Worker draws the main thread's glyphs in all 3 [Fact, M3 step 1b, D-090]. Add the font before a font string names it, and draw on a fresh canvas |
 | Filters | Own pixel loops on `ImageData` | | Not `ctx.filter`: Safari lacks it, especially on `OffscreenCanvas` [Claim] |
 | Favicon and ICO | Own ICO writer (PNG entries) | | About 30 lines. `file` and Pillow read it [Fact, spike] |
-| WebP output on Safari | `@jsquash/webp` 1.5.0, loaded only when Canvas cannot encode WebP | Apache-2.0 | D-028. Safari returns PNG for WebP [Claim]. A test-only switch forces it in CI, in all 3 browsers (D-089) |
+| WebP output on Safari | `@jsquash/webp` 1.5.0, loaded only when Canvas cannot encode WebP | Apache-2.0 | D-028. Safari returns PNG for WebP [Claim]. A test-only switch forces it in CI, in all 3 browsers (D-089). Encodes in our Worker in all 3 [Fact, M3 step 1] |
 | Remove metadata | Own segment walker: delete EXIF, XMP and IPTC segments from JPEG, PNG and WebP. Lossless, no re-encode | | About 150 lines with tests [Estimate]. D-020 |
 | OCR (v1.x) | Tesseract.js 7.0.0 | Apache-2.0 | Engine about 3.5 MB + 3 MB English data [Fact, N09] |
 | Remove background (v1.x, gated) | `@huggingface/transformers` 4.3.2 or `onnxruntime-web` 1.31.1, u2netp (4.6 MB) + SlimSAM (13.8 MB) | Apache-2.0, MIT | Quality test first |
 | ZIP output | `fflate` 0.8.3 | MIT | 0.8.4 was under 7 days old in M1 (global rule 22) |
-| High-quality resize | `@jsquash/resize` 2.1.1 | Apache-2.0 | Lanczos and similar filters. Sharper than Canvas when downscaling a lot [Claim]. Added only if the M3 step 1 spike finds Canvas `imageSmoothingQuality: "high"` too soft |
+| High-quality resize | Canvas, halving step by step (`@jsquash/resize` not used, D-097) | Browser | One direct `drawImage` makes moiré in Firefox and WebKit; halving matches a box filter in all 3 [Fact, M3 step 1b] |
 | Read EXIF (to show it before removing) | `exif-reader` 2.0.3 | MIT | Parses the EXIF bytes the segment walker finds. Used by `sharp`. `exifr` dropped (no release since 2021). D-020 |
 
 **Banned:** Ghostscript (AGPL), MuPDF / `mupdf` (AGPL), `@imgly/background-removal` (AGPL), RMBG models (non-commercial), the onnx-community ISNet copy (tagged AGPL). [D-008]
@@ -391,6 +392,8 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/inspector.e2e.ts` | The real Inspector page: the report shows on add with hidden data, a protected PDF shows two sections, a non-PDF refused |
 | `apps/site/e2e/remove-metadata.e2e.ts` | The real Remove metadata page: hidden data shown on add, removed, what is left shown, the download holds no author; no keep checkbox without attachments; a protected PDF refused |
 | `apps/site/e2e/compress.e2e.ts` | The real Compress page with each browser's own JPEG encoder: the scan shrinks by more than half and downloads as `scanned-compressed.pdf`; a PDF that cannot shrink is kept, with no download |
+| `apps/site/e2e/canvas-worker.e2e.ts` | In our Worker, in all 3 browsers: Bangla in Hind Siliguri draws the main thread's glyphs, not the fallback's (D-090); `canvasFits` finds the longest side and passes an 8192 x 8192 canvas (D-095); halving step by step downscales without moiré (D-097) |
+| `apps/site/e2e/webp.e2e.ts` | The `@jsquash/webp` fallback encodes in our Worker in all 3 browsers, keeps colour and transparency, and loads one `.wasm` file from our own origin (M3 step 1, D-096) |
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |

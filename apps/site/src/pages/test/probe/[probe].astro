@@ -1,40 +1,88 @@
 ---
 // Probe pages for spikes. They build only when JONTRO_TEST_PAGES=1, never in production (D-048).
 export function getStaticPaths() {
-  return process.env.JONTRO_TEST_PAGES === "1" ? [{ params: { probe: "pdfjs" } }] : [];
+  return process.env.JONTRO_TEST_PAGES === "1"
+    ? [
+        { params: { probe: "pdfjs" } },
+        { params: { probe: "webp" } },
+        { params: { probe: "canvas" } },
+      ]
+    : [];
 }
+
+const { probe } = Astro.params;
 ---
 
-<html lang="en">
+<html lang="en" data-probe={probe}>
   <head>
     <meta charset="utf-8" />
     <meta name="robots" content="noindex" />
-    <title>PDF.js probe</title>
+    <title>{probe} probe</title>
   </head>
   <body>
-    <input id="pdf" type="file" accept="application/pdf" />
+    {probe === "pdfjs" && <input id="pdf" type="file" accept="application/pdf" />}
+    {(probe === "webp" || probe === "canvas") && (
+      <button id="run" type="button">
+        Run
+      </button>
+    )}
     <output id="result"></output>
     <script>
       import { isPdfjsHandshake } from "@jontro/engine";
 
-      import PdfjsProbeWorker from "@/test-probes/pdfjs-worker?worker";
+      import hindSiliguri from "@fontsource/hind-siliguri/files/hind-siliguri-bengali-600-normal.woff2?url";
 
-      const input = document.querySelector<HTMLInputElement>("#pdf");
+      import { inkProfile } from "@/test-probes/ink-profile";
+      import CanvasProbeWorker from "@/test-probes/canvas-worker?worker";
+      import PdfjsProbeWorker from "@/test-probes/pdfjs-worker?worker";
+      import WebpProbeWorker from "@/test-probes/webp-worker?worker";
+
       const output = document.querySelector<HTMLOutputElement>("#result");
-      input?.addEventListener("change", async () => {
-        const file = input.files?.[0];
-        if (!file || !output) return;
-        const worker = new PdfjsProbeWorker();
+
+      function show(worker: Worker, extra: object = {}): void {
         worker.addEventListener("message", (event: MessageEvent<unknown>) => {
           // The runner's own check: if a PDF.js update changes the handshake, this test shows it.
-          if (isPdfjsHandshake(event.data)) return;
-          output.textContent = JSON.stringify(event.data);
+          if (isPdfjsHandshake(event.data) || !output) return;
+          output.textContent = JSON.stringify(
+            typeof event.data === "object" ? { ...extra, ...event.data } : event.data,
+          );
         });
         worker.addEventListener("error", (event) => {
-          output.textContent = JSON.stringify({ error: event.message });
+          if (output) output.textContent = JSON.stringify({ error: event.message });
         });
+      }
+
+      const input = document.querySelector<HTMLInputElement>("#pdf");
+      input?.addEventListener("change", async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        const worker = new PdfjsProbeWorker();
+        show(worker);
         const buffer = await file.arrayBuffer();
         worker.postMessage(buffer, [buffer]);
+      });
+
+      const probe = document.documentElement.dataset["probe"];
+      document.querySelector("#run")?.addEventListener("click", async () => {
+        if (probe === "webp") {
+          const worker = new WebpProbeWorker();
+          show(worker);
+          worker.postMessage("run");
+          return;
+        }
+        // The page fetches the font from our origin; the Worker gets bytes, never a URL (D-090).
+        const font = await (await fetch(hindSiliguri)).arrayBuffer();
+        // The same word drawn on the main thread, as the reference for correct shaping.
+        const face = new FontFace("Hind Siliguri", font.slice(0), { weight: "600" });
+        document.fonts.add(await face.load());
+        const context = Object.assign(document.createElement("canvas"), {
+          width: 200,
+          height: 80,
+        }).getContext("2d");
+        if (!context) return;
+        const worker = new CanvasProbeWorker();
+        show(worker, { main: inkProfile(context, "Hind Siliguri") });
+        worker.postMessage(font, [font]);
       });
     </script>
   </body>

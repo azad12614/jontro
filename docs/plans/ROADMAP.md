@@ -56,7 +56,7 @@ Desktop first (D-018). No models, no own WASM, no new decoders. Every tool below
 - **WebP output on Safari:** Safari returns PNG when asked for WebP [Claim, caniuse and WebKit bug 226950]. Decided (D-028): `@jsquash/webp` (Apache-2.0) as a fallback, loaded only when needed.
 - **Always check `blob.type`** after `convertToBlob`. Browsers silently fall back to PNG (AVIF did in both tested browsers [Fact, B]).
 - **Filters:** write them as own pixel loops, not `ctx.filter`. Safari does not support it, especially on `OffscreenCanvas` [Claim, caniuse, WebKit bug 275436]. Own code also gives the same result in every browser.
-- **Stitch:** Safari's canvas area limit is lower, reported between 16 MP and 268 MP depending on version [Claim, conflicting sources]. Test the limit at runtime, show the output size, and scale the result down to fit (D-095).
+- **Stitch:** Safari's canvas area limit is lower, reported between 16 MP and 268 MP depending on version [Claim, conflicting sources]. Test the limit at runtime, show the output size, and scale the result down to fit (D-095). M3 step 1b [Fact, Playwright browsers on Linux]: the longest side is 65,535 in Chromium and Firefox and over 131,071 in WebKit; one pixel over 268,435,456 pixels fails in Chromium and WebKit but works in Firefox. `canvasFits` allocates the canvas it tests, so Stitch tests a size once, not on every layout change.
 - **WebKit was not tested in this research.** It runs locally since M0 step 7 (D-042), so each tool is now tested in WebKit.
 
 ## v1.x: the rest of PDF and image
