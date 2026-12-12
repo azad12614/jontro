@@ -276,7 +276,7 @@ Each tool category owns one ink. It colours that category's heading rule, numera
 **Display Font:** Barlow Condensed (with Barlow, sans-serif)
 **Body Font:** Barlow (with system-ui)
 **Label/Mono Font:** Chivo Mono, for data only
-**Bangla:** Hind Siliguri, for the যন্ত্র mark
+**Bangla:** Hind Siliguri, for যন্ত্র in the footer line (the header brand has no Bangla since D-087)
 
 **Character:** Condensed caps read like the engraved labels on a machine face. Barlow keeps reading calm. Mono is reserved for real measurements, so a monospace line always means "this is data".
 
@@ -354,7 +354,7 @@ Square corners only (0px), including inputs, chips and focus rings. Frames come 
 - **Focus:** the standard focus ring. Error: Fault Red frame and an error line below.
 
 ### Navigation
-- **Header:** 64px black rail, in this order: brand (crosshair mark, JONTRO in condensed caps with 0.12em tracking, যন্ত্র in amber at 20px), the All tools button, the search field, then How privacy works and the theme switch at the right.
+- **Header:** 64px black rail, in this order: brand (crosshair mark, JONTRO in condensed caps at 25px with 0.12em tracking (the wordmark style), no Bangla word), the All tools button, the search field, then How privacy works and the theme switch at the right. The brand sits left, the theme switch right, and All tools with the search field form one group in the middle, at most 560px wide (D-087). Below 640px (D-087), All tools and search become 44px icon keys with their names kept for screen readers, and the focused search field opens as a full-width bar under the header. Below 380px the wordmark drops to the Title size (22px) and the icons shrink by 2 to 4px; the keys stay 44px.
 - **All tools button:** 44px tall, 1px Header Edge frame, a grid icon and the label. Open (aria-expanded true) it inverts to Rail Text fill. It opens a full-width menu under the rail: one column per category with its name, ink rule, the first 7 tools and "All N". The page behind dims to 50%.
 - **Search:** 44px field on the rail, Header Field fill, up to 440px wide, placeholder "Search N tools", a "/" key hint. Typing opens a results list under it, grouped by category with the group name and count, one row per tool (name and one-line description). The selected row inverts to carbon. The footer of the list names the keys: up and down, Enter, Esc.
 - **Theme switch:** a 44px icon button. Default follows the system; the switch overrides it and remembers the choice on this device only.

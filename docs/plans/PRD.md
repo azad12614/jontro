@@ -143,7 +143,7 @@ Settle these while building, and log each answer in `DECISIONS.md`.
 2. Max file size per tool, and what happens above it.
 3. Batch limits (how many files at once).
 4. Text on each tool page for search (a how-to, an FAQ, a "how it stays private" box).
-5. Visual style: settled (D-029, `../DESIGN.md`). Logo: the mockups use a simple gear mark and the যন্ত্র wordmark; a final logo is still open.
+5. Visual style: settled (D-029, `../DESIGN.md`). Logo: a crosshair mark and the JONTRO wordmark, with no Bangla word in the header (D-087); a final logo is still open.
 6. Team and hours (left open on purpose).
 7. The language for further custom WASM beyond mozjpeg. mozjpeg itself is C, built with Emscripten (D-022). Others stay open (D-007).
 8. When the mobile version comes, and what it changes (D-018).

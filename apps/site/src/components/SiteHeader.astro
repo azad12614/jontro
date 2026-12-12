@@ -27,115 +27,127 @@ const menuHeading =
 ---
 
 <header class="relative z-30 border-b border-log-line bg-header-bg text-header-fg">
-  <div class="mx-auto flex min-h-16 max-w-[1240px] items-center gap-6 px-6">
-    <a href="/" class:list={["flex items-center gap-2.5 text-header-fg no-underline", onDarkFocus]}>
-      <svg
-        aria-hidden="true"
-        width="28"
-        height="28"
-        viewBox="0 0 30 30"
-        fill="none"
-        class="stroke-key"
-        stroke-width="2.2"
-      >
-        <circle cx="15" cy="15" r="11"></circle>
-        <circle cx="15" cy="15" r="4"></circle>
-        <path d="M15 1v5M15 24v5M1 15h5M24 15h5"></path>
-      </svg>
-      <b class="font-display text-[1.5625rem] font-bold tracking-[0.12em] uppercase">Jontro</b>
-      <span lang="bn" class="font-bangla text-xl font-semibold text-key">
-        যন্ত্র
-      </span>
-    </a>
-
-    <button
-      id="tools-menu-button"
-      type="button"
-      aria-expanded="false"
-      aria-controls="tools-menu"
-      class:list={[
-        "inline-flex h-11 items-center gap-2 border border-header-edge px-3.5 text-[0.9375rem] font-semibold text-header-fg aria-expanded:border-header-fg aria-expanded:bg-header-fg aria-expanded:text-header-bg",
-        onDarkFocus,
-      ]}
-    >
-      <svg
-        aria-hidden="true"
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-      >
-        <rect x="2" y="2" width="5" height="5"></rect>
-        <rect x="9" y="2" width="5" height="5"></rect>
-        <rect x="2" y="9" width="5" height="5"></rect>
-        <rect x="9" y="9" width="5" height="5"></rect>
-      </svg>
-      All tools
-    </button>
-
-    <div class="relative flex max-w-[440px] flex-[1_1_280px] items-center">
-      <label for="tool-search" class="sr-only">
-        Search tools
-      </label>
-      <svg
-        aria-hidden="true"
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        class="pointer-events-none absolute left-3 text-header-muted"
-      >
-        <circle cx="7" cy="7" r="4.5"></circle>
-        <path d="M10.5 10.5L14 14"></path>
-      </svg>
-      <input
-        id="tool-search"
-        type="search"
-        role="combobox"
-        aria-expanded="false"
-        aria-controls="search-results"
-        aria-autocomplete="list"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder={`Search ${String(TOOLS.length)} tools`}
+  <!-- Logo left, All tools and search centred, theme right. Below sm the middle two are 44px icon keys (D-087). -->
+  <div class="mx-auto flex min-h-16 max-w-[1240px] items-center gap-6 px-6 max-sm:gap-2 max-sm:px-4">
+    <div class="flex flex-[1_1_0]">
+      <a
+        href="/"
         class:list={[
-          "peer h-11 w-full border border-header-edge bg-header-field pr-11 pl-[38px] text-[0.9375rem] text-header-fg placeholder:text-header-muted",
+          "flex shrink-0 items-center gap-2.5 text-header-fg no-underline max-[380px]:gap-2",
           onDarkFocus,
         ]}
-      />
-      <kbd
-        aria-hidden="true"
-        class="pointer-events-none absolute right-2.5 border border-header-edge-soft peer-[:not(:placeholder-shown)]:hidden px-1.5 font-data text-xs font-semibold text-header-muted"
       >
-        /
-      </kbd>
-
-      <div
-        id="search-panel"
-        hidden
-        class="absolute top-full left-0 mt-2 w-[min(640px,calc(100vw-48px))] border-3 border-line bg-panel text-ink"
-      >
-        <div id="search-results" role="listbox" aria-label="Search results"></div>
-        <p id="search-empty" hidden class="px-4 py-3 text-muted">
-          No tool matches your search.
-        </p>
-        <p
-          class="flex gap-4 border-t border-line-soft px-4 py-2.5 font-data text-xs text-muted"
+        <svg
           aria-hidden="true"
+          width="28"
+          height="28"
+          viewBox="0 0 30 30"
+          fill="none"
+          class="stroke-key max-[380px]:size-6"
+          stroke-width="2.2"
         >
-          <span>Up and down to move</span>
-          <span>Enter to open</span>
-          <span>Esc to close</span>
-        </p>
+          <circle cx="15" cy="15" r="11"></circle>
+          <circle cx="15" cy="15" r="4"></circle>
+          <path d="M15 1v5M15 24v5M1 15h5M24 15h5"></path>
+        </svg>
+        <b class="font-display text-[1.5625rem] font-bold tracking-[0.12em] uppercase max-[380px]:text-[1.375rem]">
+          Jontro
+        </b>
+      </a>
+    </div>
+
+    <div class="flex min-w-0 flex-[0_1_560px] items-center gap-6 max-sm:flex-none max-sm:gap-2">
+      <button
+        id="tools-menu-button"
+        type="button"
+        aria-expanded="false"
+        aria-controls="tools-menu"
+        class:list={[
+          "inline-flex h-11 shrink-0 items-center gap-2 border border-header-edge px-3.5 max-sm:w-11 max-sm:justify-center max-sm:px-0 text-[0.9375rem] font-semibold text-header-fg aria-expanded:border-header-fg aria-expanded:bg-header-fg aria-expanded:text-header-bg",
+          onDarkFocus,
+        ]}
+      >
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          class="max-[380px]:size-3.5"
+        >
+          <rect x="2" y="2" width="5" height="5"></rect>
+          <rect x="9" y="2" width="5" height="5"></rect>
+          <rect x="2" y="9" width="5" height="5"></rect>
+          <rect x="9" y="9" width="5" height="5"></rect>
+        </svg>
+        <span class="max-sm:sr-only">All tools</span>
+      </button>
+
+      <!-- On a phone the field is a 44px key. Focused, it opens as a full-width bar under the header. -->
+      <div class="group relative flex min-w-0 flex-1 items-center max-sm:w-11 max-sm:flex-none max-sm:focus-within:absolute max-sm:focus-within:inset-x-0 max-sm:focus-within:top-full max-sm:focus-within:z-10 max-sm:focus-within:w-auto max-sm:focus-within:max-w-none max-sm:focus-within:border-b max-sm:focus-within:border-log-line max-sm:focus-within:bg-header-bg max-sm:focus-within:px-4 max-sm:focus-within:py-2.5">
+        <label for="tool-search" class="sr-only">
+          Search tools
+        </label>
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          class="pointer-events-none absolute left-3 text-header-muted max-[380px]:size-3.5 max-sm:left-3.5 max-sm:text-header-fg max-sm:group-focus-within:left-7"
+        >
+          <circle cx="7" cy="7" r="4.5"></circle>
+          <path d="M10.5 10.5L14 14"></path>
+        </svg>
+        <input
+          id="tool-search"
+          type="search"
+          role="combobox"
+          aria-expanded="false"
+          aria-controls="search-results"
+          aria-autocomplete="list"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={`Search ${String(TOOLS.length)} tools`}
+          class:list={[
+            "peer h-11 w-full border border-header-edge bg-header-field pr-11 pl-[38px] text-[0.9375rem] text-header-fg placeholder:text-header-muted max-sm:pr-3 max-sm:not-focus:px-0 max-sm:not-focus:text-transparent max-sm:not-focus:placeholder:text-transparent",
+            onDarkFocus,
+          ]}
+        />
+        <kbd
+          aria-hidden="true"
+          class="pointer-events-none absolute right-2.5 border border-header-edge-soft peer-[:not(:placeholder-shown)]:hidden max-sm:hidden px-1.5 font-data text-xs font-semibold text-header-muted"
+        >
+          /
+        </kbd>
+
+        <div
+          id="search-panel"
+          hidden
+          class="absolute top-full left-0 mt-2 w-[min(640px,calc(100vw-48px))] max-sm:left-4 max-sm:mt-0 max-sm:w-[calc(100vw-32px)] border-3 border-line bg-panel text-ink"
+        >
+          <div id="search-results" role="listbox" aria-label="Search results"></div>
+          <p id="search-empty" hidden class="px-4 py-3 text-muted">
+            No tool matches your search.
+          </p>
+          <p
+            class="flex gap-4 border-t border-line-soft px-4 py-2.5 font-data text-xs text-muted max-sm:hidden"
+            aria-hidden="true"
+          >
+            <span>Up and down to move</span>
+            <span>Enter to open</span>
+            <span>Esc to close</span>
+          </p>
+        </div>
       </div>
     </div>
 
-    <div class="ml-auto">
+    <div class="flex flex-[1_1_0] justify-end">
       <ThemeSwitch client:load />
     </div>
   </div>

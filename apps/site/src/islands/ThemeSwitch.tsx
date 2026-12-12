@@ -38,6 +38,8 @@ function ThemeIcon({ choice }: { choice: ThemeChoice }) {
     stroke: "currentColor",
     strokeWidth: 1.8,
     strokeLinecap: "round",
+    // The header is tighter on the smallest phones (D-087).
+    className: "max-[380px]:size-4",
   } as const;
   if (choice === "light") {
     return (

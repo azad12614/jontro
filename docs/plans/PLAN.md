@@ -76,6 +76,8 @@ Merge, split, organize pages, image to PDF, PDF to image, watermark, page number
 
 **M2 gate passed (12 December 2026):** all 14 tools pass their engine and Playwright tests. Unlock output reopens with no password in pdf-lib and poppler. Protect output is refused without its password and opens with it in poppler and PDF.js. Remove metadata output shows no Info fields in `pdfinfo`. Every tool but Unlock refuses both protected fixtures. The code review fixed seven issues (masks in Compress, overlapping watermark ranges, the mark on tiny pages, PDF.js close errors and dot-only file names, old versions counted inside streams, a thumbnail that lost track of the open file). The ponytail audit then shared the one-PDF tray (`useSinglePdf`), the text field and the test fixture helpers.
 
+**After the gate (12 December 2026):** the M2 audit (ponytail, Impeccable 15/20, axe) led to D-085 (a file that cannot be read is a typed error), D-086 (CI retries a flaky e2e test once, with a trace) and D-087 (a centred header with icon keys on phones, no Bangla word in the brand). Shared helpers replaced copied download, name and page-count code, and the type sizes follow DESIGN.md.
+
 **Still open:** confirm D-063 on the live site after the next push. Chrome check on 12 December 2026: the live site has no tool page yet, and its `_headers` CSP has no `script-src` or `default-src` on any script, so a Worker gets no WASM rule.
 
 **[Estimate]** With the feasibility factor (1.3 to 1.5), about 45 to 53 h. Steps are in order, shared parts first (D-057). Each step is one commit and under about 400 changed lines; split a step that grows past that.

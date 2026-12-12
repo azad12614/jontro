@@ -77,3 +77,26 @@ test("opening the menu closes the search, and the scrim closes both", async ({ p
   await page.mouse.click(600, 700);
   await expect(page.getByRole("region", { name: "All tools" })).toBeHidden();
 });
+
+test("on a phone the header fits: icon keys for All tools and search, and search opens as a bar below", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/tools/merge-pdf/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+  // The keys keep their names for screen readers, and are 44px squares (D-087).
+  const tools = page.getByRole("button", { name: "All tools" });
+  const search = page.getByRole("combobox", { name: "Search tools" });
+  for (const key of [tools, search]) {
+    expect(await key.boundingBox()).toMatchObject({ width: 44, height: 44 });
+  }
+
+  await search.click();
+  const bar = await search.boundingBox();
+  const header = await page.locator("header").boundingBox();
+  expect(bar?.width).toBe(288);
+  expect(bar?.y).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0));
+  await page.keyboard.type("merge");
+  await expect(page.getByRole("option", { name: /Merge PDF/ })).toBeVisible();
+});
