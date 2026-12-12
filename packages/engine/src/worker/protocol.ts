@@ -17,6 +17,7 @@ export type EngineError =
   | { readonly kind: "broken-image" }
   | { readonly kind: "not-protected" }
   | { readonly kind: "non-latin-text" }
+  | { readonly kind: "image-too-large" }
   | { readonly kind: "internal" };
 
 const ENGINE_ERROR_KINDS = [
@@ -32,6 +33,7 @@ const ENGINE_ERROR_KINDS = [
   "broken-image",
   "not-protected",
   "non-latin-text",
+  "image-too-large",
   "internal",
 ] as const;
 
