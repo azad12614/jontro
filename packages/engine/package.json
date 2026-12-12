@@ -27,7 +27,8 @@
     "./inspector/worker": "./src/inspector/worker.ts",
     "./remove-metadata/worker": "./src/remove-metadata/worker.ts",
     "./compress/worker": "./src/compress/worker.ts",
-    "./convert/worker": "./src/convert/worker.ts"
+    "./convert/worker": "./src/convert/worker.ts",
+    "./crop-image/worker": "./src/crop-image/worker.ts"
   },
   "scripts": {
     "test": "bun test",

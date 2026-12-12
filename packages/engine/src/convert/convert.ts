@@ -1,4 +1,4 @@
-import { decodeImage } from "../image/decode";
+import { decodeImage, inspectImage } from "../image/decode";
 import { encodeOutput } from "../image/encode-output";
 import { parseOutputOptions } from "../image/output-options";
 import type { WorkerTool } from "../worker/serve-tool";
@@ -13,12 +13,7 @@ const invalidOptions = { ok: false, error: { kind: "invalid-options" } } as cons
  */
 export const convertTool: WorkerTool = {
   name: "convert",
-  async inspect(input) {
-    const decoded = await decodeImage(input);
-    if (!decoded.ok) return decoded;
-    decoded.bitmap.close();
-    return { ok: true, info: { pageCount: 1, losses: decoded.animated ? ["animation"] : [] } };
-  },
+  inspect: inspectImage,
   async run(inputs, options, reportProgress) {
     if (typeof options !== "object" || options === null || Object.keys(options).length !== 1) {
       return invalidOptions;

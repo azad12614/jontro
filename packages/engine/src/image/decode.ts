@@ -2,7 +2,7 @@
 // orientation, so the pixels are the right way up (M1 step 7). Animated images give their first
 // frame, and the tool says so (D-037).
 import { detectFileType, type FileType } from "../file-type";
-import type { EngineError } from "../worker/protocol";
+import type { EngineError, FileInfo } from "../worker/protocol";
 import { isAnimated } from "./read-header";
 
 type ImageType = Exclude<FileType, "pdf">;
@@ -29,4 +29,17 @@ export async function decodeImage(bytes: Uint8Array<ArrayBuffer>): Promise<Decod
   } catch {
     return { ok: false, error: { kind: "broken-image" } };
   }
+}
+
+/** The `inspect` answer of a one-image tool: refused if not an image, and the first-frame loss. */
+export async function inspectImage(
+  bytes: Uint8Array<ArrayBuffer>,
+): Promise<
+  | { readonly ok: true; readonly info: FileInfo }
+  | { readonly ok: false; readonly error: EngineError }
+> {
+  const decoded = await decodeImage(bytes);
+  if (!decoded.ok) return decoded;
+  decoded.bitmap.close();
+  return { ok: true, info: { pageCount: 1, losses: decoded.animated ? ["animation"] : [] } };
 }

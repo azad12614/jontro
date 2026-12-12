@@ -32,3 +32,4 @@ export {
 } from "./image/encode";
 export { addFont } from "./image/font";
 export { canvasFits } from "./image/canvas-limit";
+export { placement, type Turn, turnedSize } from "./crop-image/crop-image";
