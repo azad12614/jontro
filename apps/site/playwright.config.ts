@@ -5,8 +5,12 @@ export default defineConfig({
   // .e2e.ts, not .spec.ts: bun test picks up *.spec.ts, and these files are for Playwright only.
   testMatch: "**/*.e2e.ts",
   forbidOnly: Boolean(process.env.CI),
+  // CI retries a failed test once and records a trace of the retry, so a flaky test does not block
+  // the deploy, still shows as "flaky" in the log and leaves evidence in the report (D-086).
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   workers: 1,
-  use: { baseURL: "http://localhost:4329" },
+  use: { baseURL: "http://localhost:4329", trace: "on-first-retry" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },

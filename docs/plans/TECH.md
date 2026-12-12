@@ -107,7 +107,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `apps/site/astro.config.ts` | Astro, React, Tailwind, the meta CSP, and no Markdown highlighting (Shiki adds inline styles the CSP blocks) |
 | `apps/site/wrangler.jsonc` | The Cloudflare Worker: name `jontro`, static files from `dist/` only, `workers.dev` on, preview URLs off |
 | `apps/site/components.json` | Where shadcn/ui parts go when a tool needs one (none in use since D-056) |
-| `apps/site/playwright.config.ts` | Browsers, the test port 4329, the test servers |
+| `apps/site/playwright.config.ts` | Browsers, the test port 4329, the test servers. On CI: one retry with a trace, and the HTML report (D-086) |
 | `apps/site/public/_headers` | Cloudflare response headers, including the rest of the CSP, and `no-cache` for `sw.js` |
 | `apps/site/public/sw.js` | The service worker: offline use after one visit (D-054) |
 | `apps/site/public/sw-kill-switch.js` | The kill switch: copy it over `sw.js` and deploy to clear every cache (D-036, D-054) |
