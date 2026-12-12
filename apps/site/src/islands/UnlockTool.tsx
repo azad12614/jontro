@@ -7,7 +7,7 @@ import { PasswordField } from "@/islands/shell/PasswordField";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadBytes } from "@/lib/download";
+import { downloadPdf } from "@/lib/download";
 
 /**
  * Unlock PDF (PRD tool 9, D-077): one protected PDF and the password the person knows. A PDF with
@@ -57,10 +57,7 @@ export function UnlockTool() {
           onCancel={reset}
           downloadLabel="Download PDF"
           onDownload={() => {
-            const [output] = state.phase === "done" ? state.outputs : [];
-            if (output !== undefined && file !== undefined) {
-              downloadBytes(output, outputName(file.file.name, "unlocked"), "application/pdf");
-            }
+            if (file !== undefined) downloadPdf(state, outputName(file.file.name, "unlocked"));
           }}
           againLabel="Unlock another PDF"
           onAgain={() => {

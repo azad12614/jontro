@@ -1,7 +1,7 @@
 import { parsePageRanges } from "@jontro/engine";
 import { useId } from "react";
 
-import { pageRangeMessage } from "@/lib/pdf-text";
+import { pageCountText, pageRangeMessage } from "@/lib/pdf-text";
 
 interface PageRangeFieldProps {
   readonly value: string;
@@ -48,8 +48,7 @@ export function PageRangeField({
         id={`${id}-help`}
         className={`mt-1.5 text-[0.8125rem] ${error === undefined ? "text-muted" : "font-semibold text-error"}`}
       >
-        {error ??
-          `For example 1-3, 5, 8- (to the end). This PDF has ${String(pageCount)} ${pageCount === 1 ? "page" : "pages"}.`}
+        {error ?? `For example 1-3, 5, 8- (to the end). This PDF has ${pageCountText(pageCount)}.`}
       </p>
     </div>
   );

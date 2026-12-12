@@ -121,7 +121,7 @@ export function RunPanel({
           type="button"
           disabled={!canRun || state.phase === "working"}
           onClick={onRun}
-          className={`${keyButton} text-[1.3125rem]`}
+          className={`${keyButton} text-[1.375rem]`}
         >
           {runLabel}
         </button>

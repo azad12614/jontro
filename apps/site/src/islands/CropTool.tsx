@@ -11,7 +11,7 @@ import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadBytes } from "@/lib/download";
+import { downloadPdf } from "@/lib/download";
 import { cropOptions, cutsSomething, NO_CROP, type Sides } from "@/lib/crop";
 import { copyLossMessage } from "@/lib/pdf-text";
 import { fieldText, pagesInField } from "@/lib/split";
@@ -218,10 +218,7 @@ export function CropTool() {
           onCancel={reset}
           downloadLabel="Download PDF"
           onDownload={() => {
-            const [output] = state.phase === "done" ? state.outputs : [];
-            if (output !== undefined && file !== undefined) {
-              downloadBytes(output, outputName(file.file.name, SUFFIXES[mode]), "application/pdf");
-            }
+            if (file !== undefined) downloadPdf(state, outputName(file.file.name, SUFFIXES[mode]));
           }}
           againLabel="Use another PDF"
           onAgain={() => {

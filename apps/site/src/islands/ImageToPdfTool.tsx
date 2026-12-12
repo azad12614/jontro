@@ -8,8 +8,8 @@ import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { TextField } from "@/islands/shell/TextField";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadBytes } from "@/lib/download";
-import { filesLossMessage, pdfFileName } from "@/lib/pdf-text";
+import { downloadPdf } from "@/lib/download";
+import { filesLossMessage, pageCountText, pdfFileName } from "@/lib/pdf-text";
 
 type PageSize = "image" | "a4" | "letter";
 type Margin = "none" | "small" | "large";
@@ -82,7 +82,7 @@ export function ImageToPdfTool() {
     files.length === 1 && first !== undefined
       ? first.file.name.replace(/\.[^.]*$/, "") + ".pdf"
       : "images.pdf";
-  const pages = `${String(files.length)} ${files.length === 1 ? "page" : "pages"}`;
+  const pages = pageCountText(files.length);
   return (
     <div className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
@@ -142,10 +142,7 @@ export function ImageToPdfTool() {
           onCancel={reset}
           downloadLabel={`Download PDF (${pages})`}
           onDownload={() => {
-            const [output] = state.phase === "done" ? state.outputs : [];
-            if (output !== undefined) {
-              downloadBytes(output, pdfFileName(name, defaultName), "application/pdf");
-            }
+            downloadPdf(state, pdfFileName(name, defaultName));
           }}
           againLabel="Make a PDF from other images"
           onAgain={() => {

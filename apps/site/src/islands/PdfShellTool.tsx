@@ -8,7 +8,7 @@ import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadBytes } from "@/lib/download";
+import { downloadPdf } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
 
 /** The M2 step 4 and 5 test tool: the shared PDF parts on one page. Test build only (D-048). */
@@ -56,8 +56,7 @@ export function PdfShellTool() {
           onCancel={reset}
           downloadLabel="Download PDF"
           onDownload={() => {
-            const [output] = state.phase === "done" ? state.outputs : [];
-            if (output !== undefined) downloadBytes(output, "checked.pdf", "application/pdf");
+            downloadPdf(state, "checked.pdf");
           }}
           againLabel="Check another PDF"
           onAgain={() => {

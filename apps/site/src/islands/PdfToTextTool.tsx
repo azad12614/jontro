@@ -1,3 +1,4 @@
+import { safeFileName } from "@jontro/engine";
 import PdfToTextWorker from "@jontro/engine/pdf-to-text/worker?worker";
 import { useId, useState } from "react";
 
@@ -99,7 +100,7 @@ export function PdfToTextTool() {
           canDownload={pages !== undefined && !allScanned}
           onDownload={() => {
             if (file === undefined) return;
-            const name = file.file.name.replace(/\.pdf$/i, "") + ".txt";
+            const name = safeFileName(file.file.name.replace(/\.pdf$/i, "") + ".txt");
             downloadBytes(new TextEncoder().encode(text), name, "text/plain;charset=utf-8");
           }}
           againLabel="Get text from another PDF"

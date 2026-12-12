@@ -1,3 +1,4 @@
+import { outputName } from "@jontro/engine";
 import OrganizeWorker from "@jontro/engine/organize/worker?worker";
 import { useCallback, useId, useState } from "react";
 
@@ -7,7 +8,7 @@ import { PageList, type RenderPage } from "@/islands/shell/PageList";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
 import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadBytes } from "@/lib/download";
+import { downloadPdf } from "@/lib/download";
 import {
   duplicate,
   moveTo,
@@ -17,7 +18,7 @@ import {
   startPlan,
   turn,
 } from "@/lib/organize";
-import { copyLossMessage } from "@/lib/pdf-text";
+import { copyLossMessage, pageCountText } from "@/lib/pdf-text";
 
 const label = "block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase";
 
@@ -202,13 +203,9 @@ export function OrganizeTool() {
             if (file !== undefined) void run("organize-pdf", planOptions(plan), [file.file]);
           }}
           onCancel={reset}
-          downloadLabel={`Download PDF (${String(plan.length)} pages)`}
+          downloadLabel={`Download PDF (${pageCountText(plan.length)})`}
           onDownload={() => {
-            const [output] = state.phase === "done" ? state.outputs : [];
-            if (output !== undefined && file !== undefined) {
-              const name = file.file.name.replace(/\.pdf$/i, "") + "-organized.pdf";
-              downloadBytes(output, name, "application/pdf");
-            }
+            if (file !== undefined) downloadPdf(state, outputName(file.file.name, "organized"));
           }}
           againLabel="Organize another PDF"
           onAgain={() => {

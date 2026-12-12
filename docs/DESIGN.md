@@ -72,6 +72,11 @@ typography:
     fontWeight: 700
     lineHeight: 1.1
     letterSpacing: "0.04em"
+  wordmark:
+    fontFamily: "Barlow Condensed, Barlow, sans-serif"
+    fontSize: "1.5625rem"
+    fontWeight: 700
+    letterSpacing: "0.12em"
   title:
     fontFamily: "Barlow Condensed, Barlow, sans-serif"
     fontSize: "1.375rem"

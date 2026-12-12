@@ -2,6 +2,11 @@ import type { CopyLoss, PageRangeResult } from "@jontro/engine";
 
 type PageRangeError = Extract<PageRangeResult, { ok: false }>["error"];
 
+/** "1 page", "12 pages". */
+export function pageCountText(count: number): string {
+  return `${String(count)} ${count === 1 ? "page" : "pages"}`;
+}
+
 /** One plain sentence per page range error, shown under the field (DESIGN.md, "Inputs"). */
 export function pageRangeMessage(error: PageRangeError): string {
   switch (error.kind) {
@@ -12,7 +17,7 @@ export function pageRangeMessage(error: PageRangeError): string {
     case "backwards":
       return `"${error.part}" runs backwards. Put the smaller page number first.`;
     case "past-the-end":
-      return `This PDF has ${String(error.pageCount)} ${error.pageCount === 1 ? "page" : "pages"}, so "${error.part}" is not in it.`;
+      return `This PDF has ${pageCountText(error.pageCount)}, so "${error.part}" is not in it.`;
   }
 }
 

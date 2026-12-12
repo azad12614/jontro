@@ -12,7 +12,7 @@ import { TextField } from "@/islands/shell/TextField";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
 import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadBytes } from "@/lib/download";
+import { downloadPdf } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
 import { fieldText, pagesInField } from "@/lib/split";
 
@@ -253,10 +253,7 @@ export function WatermarkTool() {
           onCancel={reset}
           downloadLabel="Download PDF"
           onDownload={() => {
-            const [output] = state.phase === "done" ? state.outputs : [];
-            if (output !== undefined && file !== undefined) {
-              downloadBytes(output, outputName(file.file.name, "watermarked"), "application/pdf");
-            }
+            if (file !== undefined) downloadPdf(state, outputName(file.file.name, "watermarked"));
           }}
           againLabel="Mark another PDF"
           onAgain={() => {

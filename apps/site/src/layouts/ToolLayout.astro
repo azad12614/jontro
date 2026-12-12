@@ -36,7 +36,7 @@ const { name, description, lead, categoryLabel, limits, howTo, noindex = false }
   <div class="mt-8">
     <slot />
   </div>
-  <p class="mt-4 text-sm text-muted">Limits: {limits}</p>
+  <p class="mt-4 max-w-[60ch] text-sm text-muted">Limits: {limits}</p>
 
   <div class="mt-6">
     <NetworkLog />
@@ -44,7 +44,7 @@ const { name, description, lead, categoryLabel, limits, howTo, noindex = false }
 
   <div class="mt-12 grid gap-10 md:grid-cols-2">
     <section aria-labelledby="how-to-title">
-      <h2 id="how-to-title" class="font-display text-[1.75rem] font-bold text-ink uppercase">
+      <h2 id="how-to-title" class="font-display text-[1.875rem] font-bold text-ink uppercase">
         How to use it
       </h2>
       <ol class="mt-4 list-decimal space-y-2 pl-6 text-ink">
@@ -54,7 +54,7 @@ const { name, description, lead, categoryLabel, limits, howTo, noindex = false }
       </ol>
     </section>
     <section aria-labelledby="device-title">
-      <h2 id="device-title" class="font-display text-[1.75rem] font-bold text-ink uppercase">
+      <h2 id="device-title" class="font-display text-[1.875rem] font-bold text-ink uppercase">
         Stays on your device
       </h2>
       <p class="mt-4 max-w-[60ch] text-ink">

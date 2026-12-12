@@ -1,13 +1,14 @@
 import type { FileInfo } from "@jontro/engine";
 import MergeWorker from "@jontro/engine/merge/worker?worker";
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { TextField } from "@/islands/shell/TextField";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadBytes } from "@/lib/download";
-import { filesLossMessage, pdfFileName } from "@/lib/pdf-text";
+import { downloadPdf } from "@/lib/download";
+import { filesLossMessage, pageCountText, pdfFileName } from "@/lib/pdf-text";
 
 const DEFAULT_NAME = "merged.pdf";
 
@@ -23,7 +24,6 @@ export function MergeTool() {
   const [files, setFiles] = useState<readonly MergeFile[]>([]);
   const [checking, setChecking] = useState(0);
   const [name, setName] = useState(DEFAULT_NAME);
-  const nameId = useId();
   const { state, run, inspect, reset, dismiss } = useToolRunner(() => new MergeWorker());
   // Batches of added files are inspected one after another, in the Worker's one-job slot.
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -77,9 +77,7 @@ export function MergeTool() {
           onMove={move}
           describe={(id) => {
             const count = files.find((file) => file.id === id)?.info.pageCount;
-            return count === undefined
-              ? undefined
-              : `${String(count)} ${count === 1 ? "page" : "pages"}`;
+            return count === undefined ? undefined : pageCountText(count);
           }}
         />
         <CopyLossNote
@@ -89,23 +87,7 @@ export function MergeTool() {
         />
       </div>
       <div className="flex flex-[1_1_300px] flex-col gap-4">
-        <div>
-          <label
-            htmlFor={nameId}
-            className="block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase"
-          >
-            Output file name
-          </label>
-          <input
-            id={nameId}
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-            autoComplete="off"
-            className="mt-2 h-11 w-full border-2 border-field bg-sunk px-3 font-data text-[0.9375rem] text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          />
-        </div>
+        <TextField label="Output file name" value={name} onChange={setName} />
         <RunPanel
           state={state}
           runLabel={files.length < 2 ? "Merge PDFs" : `Merge ${String(files.length)} PDFs`}
@@ -118,12 +100,9 @@ export function MergeTool() {
             );
           }}
           onCancel={reset}
-          downloadLabel={`Download PDF (${String(pages)} pages)`}
+          downloadLabel={`Download PDF (${pageCountText(pages)})`}
           onDownload={() => {
-            const [output] = state.phase === "done" ? state.outputs : [];
-            if (output !== undefined) {
-              downloadBytes(output, pdfFileName(name, DEFAULT_NAME), "application/pdf");
-            }
+            downloadPdf(state, pdfFileName(name, DEFAULT_NAME));
           }}
           againLabel="Merge other PDFs"
           onAgain={() => {
