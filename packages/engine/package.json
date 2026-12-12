@@ -35,7 +35,9 @@
     "./image-border/worker": "./src/image-border/worker.ts",
     "./combine/worker": "./src/combine/worker.ts",
     "./filters/worker": "./src/filters/worker.ts",
-    "./blur/worker": "./src/blur/worker.ts"
+    "./blur/worker": "./src/blur/worker.ts",
+    "./watermark-image/worker": "./src/watermark-image/worker.ts",
+    "./add-text/worker": "./src/add-text/worker.ts"
   },
   "scripts": {
     "test": "bun test",

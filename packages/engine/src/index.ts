@@ -37,3 +37,6 @@ export { drawFrame, type Frame, framedSize } from "./image-border/image-border";
 export { type Align, type Arrangement, combineLayout, type Layout } from "./combine/layout";
 export { type FilterSettings, NO_FILTERS } from "./filters/pixels";
 export type { Effect } from "./blur/pixels";
+export { drawMark, type Mark } from "./watermark-image/mark";
+export { firstUnwritable, fontFamilies, TEXT_FONTS, type TextFont } from "./image/text-fonts";
+export { renderText, type TextSettings } from "./add-text/text-layout";

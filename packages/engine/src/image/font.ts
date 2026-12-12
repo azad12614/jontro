@@ -7,7 +7,7 @@
  * for that string), and draw on a canvas that has not drawn text yet (WebKit keeps a canvas's first
  * font). M3 step 1b, all 3 browsers.
  */
-export async function addFont(family: string, bytes: ArrayBuffer, weight: string): Promise<void> {
+export async function addFont(family: string, bytes: BufferSource, weight: string): Promise<void> {
   const face = new FontFace(family, bytes, { weight });
   await face.load();
   self.fonts.add(face);
