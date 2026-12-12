@@ -92,6 +92,8 @@ These four gaps come from the devil's advocate review. All of them ship in v1.x,
 | N-up and booklet | 144, 145 | Page imposition maths |
 | Other image tools: colour extractor, meme, mockups, image to SVG, sprite sheet, ... | 20, 58 to 62, 82, 86, 593 | Lower demand |
 | More image filters: hue, warmth, sharpen, presets | 26 to 46 | v1.0 ships six (D-092). Own pixel code, same result in every browser |
+| FAQ on each tool page | | D-116. Shared questions plus a few per tool; the slot returns in `ToolLayout.astro` |
+| "Related tools" row on each tool page | | D-122. The design is in `DESIGN.md` (Related Tools) |
 
 ## v2: developer tools
 

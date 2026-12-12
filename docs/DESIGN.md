@@ -373,7 +373,7 @@ A collapsible `details` strip in the same slot on every page, under the tool fra
 A full-width section. Its head is one line: the name in condensed caps (30px), the count in mono, and "See all N tools" at the right, over a 3px rule in the category ink. Below it, the tool index: a 3px carbon frame of 1px ruled cells, each with a big numeral in the category ink, the tool name and one line of description. Not built yet: a slim row with a 1px dashed soft frame, the name, a few planned tools in the category ink, and "Coming in vN".
 
 ### Related Tools
-A row after the how-to: a label, then 4 outlined 44px links to nearby tools, then a dashed "All PDF tools" link.
+A row after the how-to: a label, then 4 outlined 44px links to nearby tools, then a dashed "All PDF tools" link. Not built in v1.0; it comes in v1.x (D-122).
 
 ### Photo Stage
 Photos sit on the Mat inside a 3px frame. The crop box is a 2px white line with a 1px carbon outer line, eight square handles, thirds guides, and a 60% dim outside the selection.

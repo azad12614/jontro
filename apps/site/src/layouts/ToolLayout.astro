@@ -1,7 +1,7 @@
 ---
 // The shared tool page (PLAN.md M1 step 5, DESIGN.md "Layout"): title, lead, the tool frame, the
-// limits line, the network log, the how-to, and the "stays on your device" box. The FAQ and the
-// Schema.org data get slots now and their content in M4 (D-047).
+// limits line, the network log, the how-to, and the "stays on your device" box. The Schema.org data
+// gets its slot now and its content in M4 step 5 (D-117). The FAQ waits for v1.x (D-116).
 import NetworkLog from "@/components/NetworkLog.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
@@ -65,6 +65,5 @@ const { name, description, lead, categoryLabel, limits, howTo, noindex = false }
     </section>
   </div>
 
-  <slot name="faq" />
   <slot name="schema" />
 </BaseLayout>

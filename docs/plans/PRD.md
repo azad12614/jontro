@@ -115,7 +115,7 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 |---|---|
 | Privacy | A strict CSP. `connect-src` allows only the site itself, the analytics endpoint, and the model/WASM file host. No cookies. [D-011] |
 | Analytics | Cloudflare Web Analytics, page views only. [D-011] |
-| Speed | Each tool page: JS under 100 KB gzipped before the engine loads. Lighthouse 90+ in CI from M4. [D-013, D-034] |
+| Speed | Each tool page: JS under 100 KB gzipped before the engine loads. Lighthouse 90+ (desktop profile) in CI from M4. [D-013, D-034, D-119] |
 | Browsers | Last 2 versions of Chrome, Edge, Firefox and Safari, **on desktop** [D-018]. Mobile is a later version: pages must render on a phone, but tools are not tuned there. |
 | Large files | Large files show a warning instead of crashing. Limits are set on a mid-range laptop (8 GB RAM) [Guess]. |
 | Accessibility | Keyboard use and screen reader labels on every control (Radix handles the hard parts). [D-012] |
@@ -133,16 +133,16 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 | The pdf-lib fork for encryption stops being maintained | **[Fact, spike]** Works today. Backup: qpdf as WASM (Apache-2.0). |
 | Background removal quality | Moved to v1.x. Gated by the 10-photo test there. |
 | A crowded market, a new domain | **[Guess]** Search traffic will be slow. Accepted under D-002 and D-015. |
-| Memory limits with large PDFs or photos | Open. To test on a mid-range laptop in milestone M4 (step 3) of `PLAN.md`. |
+| Memory limits with large PDFs or photos | Open. To test on a mid-range laptop in milestone M4 (step 7) of `PLAN.md`; soft and hard limits per category (D-118). |
 
 ## 10. Open questions
 
 Settle these while building, and log each answer in `DECISIONS.md`.
 
-1. Domain: `jontro.app`, `jontro.dev` or `jontro.tools` (all looked free on 10 December 2026, and `jontro.com` is taken).
-2. Max file size per tool, and what happens above it.
-3. Batch limits (how many files at once).
-4. Text on each tool page for search (a how-to, an FAQ, a "how it stays private" box).
+1. Domain: `jontro.app`, `jontro.dev` or `jontro.tools` (all looked free on 10 December 2026, and `jontro.com` is taken). Chosen at the last M4 step (D-113).
+2. Max file size per tool, and what happens above it. Settled: a soft (warn) and a hard (refuse) limit per category, measured in M4 step 7 (D-118).
+3. Batch limits (how many files at once). Settled: a measured file count and total size per category, from M4 step 7 (D-123).
+4. Text on each tool page for search (a how-to, an FAQ, a "how it stays private" box). Settled: the how-to and the box ship in v1.0, the FAQ in v1.x (D-116).
 5. Visual style: settled (D-029, `../DESIGN.md`). Logo: a crosshair mark and the JONTRO wordmark, with no Bangla word in the header (D-087); a final logo is still open.
 6. Team and hours (left open on purpose).
 7. The language for further custom WASM beyond mozjpeg. mozjpeg itself is C, built with Emscripten (D-022). Others stay open (D-007).

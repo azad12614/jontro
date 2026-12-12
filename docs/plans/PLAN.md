@@ -123,13 +123,23 @@ Compress (with target size), resize, convert, crop/rotate/flip, remove metadata 
 
 ## M4. Launch (about 20 h)
 
-1. Home page: the 27 tools, the privacy promise, the "try it with Wi-Fi off" demo. The PDF and image category pages, from the registry, and the menu's "All N" links to them (D-049).
-2. Privacy page: how the CSP works, what it does not block (navigation, D-033), and how to watch the network tab in DevTools. Credits page: every third-party license.
-3. Test on a mid-range laptop (8 GB RAM). Set file size limits from what breaks. Check that pages still render on a phone.
-4. Sitemap, robots.txt, Open Graph images. The FAQ and Schema.org data on every tool page (D-047).
-5. Choose and connect the domain (D-024).
-6. Add Lighthouse CI (D-034). Every tool page scores 90+ and stays under the JS budget.
-7. Tag `v1.0.0` and write `CHANGELOG.md`.
+**Plan agreed (12 December 2026):** D-113 to D-123.
+
+**Progress:** step 1a done (12 December 2026): `site` is the `workers.dev` address in `astro.config.ts`, and the empty `faq` slot is gone from `ToolLayout.astro`. Next: step 1b (routes).
+
+**[Estimate]** With the feasibility factor (1.3 to 1.5), about 26 to 30 h. Steps are in order, shared parts first. Each step is one commit and under about 400 changed lines; split a step that grows past that.
+
+1. **Site URL and routes.**
+   - **1a.** Set `site` in `astro.config.ts` to the `workers.dev` address, the one place the domain lives until step 9 (D-113). Remove the empty `faq` slot from `ToolLayout.astro` (D-116).
+   - **1b.** Move every tool page from `/tools/<slug>/` to `/pdf/<slug>/` or `/images/<slug>/` by its registry category (D-121). One path helper in the registry builds every link. A 301 redirect from each old URL (check first that Workers static assets honour `_redirects`; read the installed docs). Update the e2e tests, the search and every link.
+2. **Category pages and the All tools menu.** The PDF and image pages at `/pdf/` and `/images/` (D-121), each listing every tool of its category, built from the registry with the Category Band (`DESIGN.md`). The menu keeps 7 tools per column, now in the registry's demand order, with an "All N" link to each category page (D-049, D-120). The tool page breadcrumb takes its category from the registry, not a label typed on each page, and the category becomes a link to its category page in Signal Blue (`DESIGN.md`, Navigation). The Schema.org breadcrumb in step 5 adds Home in front.
+3. **Home page** from `docs/mockups/index.html`: the hero with the privacy promise, the large search field (the header search, D-050), the "Most used" band (the demand order, D-120), the PDF and image bands (reusing step 2), the "try it with Wi-Fi off" demo with the network log, and the "Coming in v2, v3, v4" rows (D-114).
+4. **Privacy and credits pages.** Privacy: how the CSP works, what it does not block (navigation, D-033), and how to watch the network tab in DevTools. Credits: every third-party license, generated at build time from the license check data (D-119). The header gets its "How privacy works" link, and the footer its privacy and credits links (DESIGN.md, Navigation and Footer).
+5. **Schema.org** on every tool page: `WebApplication` and `BreadcrumbList` JSON-LD from the registry (D-117).
+6. **Sitemap, robots.txt, Open Graph.** Canonical links and Open Graph tags on every page, with three static images: the site, PDF tools, image tools (D-115).
+7. **Limits.** Test every tool on a mid-range laptop (8 GB RAM). Replace the 200 MB placeholder with a soft (warn) and a hard (refuse, typed error) limit per category from what breaks (D-118). Measure the batch too: the most files and total bytes per category, and refuse files past it with a typed error (D-123). Check that every page still renders on a phone.
+8. **Lighthouse CI** (`@lhci/cli`): every page scores 90+ on the desktop profile or CI fails; mobile scores go to the log only (D-119). The JS size check stays.
+9. **Launch.** Choose, buy and connect the domain (D-113, D-024), set `site` to it, then tag `v1.0.0` and write `CHANGELOG.md`.
 
 **Done when:** the site is live on its domain.
 

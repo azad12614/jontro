@@ -288,7 +288,7 @@ Every library sits behind the engine's own functions (global rule 25), so a swap
 
 ## 4. Site design
 
-- One static page per tool at `/tools/<slug>/`, with a title, a description, a how-to, an FAQ and Schema.org `SoftwareApplication` data. **[Guess]** for the exact content (PRD open question 4).
+- One static page per tool at `/pdf/<slug>/` or `/images/<slug>/`, by its category (D-121), with a title, a description, a how-to and Schema.org `WebApplication` and `BreadcrumbList` data (D-117). The FAQ waits for v1.x (D-116). **[Guess]** for the exact content (PRD open question 4).
 - The page HTML holds the text for search. The React island holds the tool.
 - The engine Worker and its WASM files load when the page is idle, after first paint and before any file is added (D-052). The JS budget counts only what loads before the engine.
 - The service worker caches the shell, the islands and the engine after the first visit. Large models are cached only once used. Built in M1 (D-054): `apps/site/public/sw.js`, the kill switch `sw-kill-switch.js`, registration in `src/scripts/offline.ts`, tests in `e2e/offline.e2e.ts`.
@@ -337,7 +337,7 @@ The CSP comes from **two places**, and the browser enforces both:
 |---|---|---|
 | Engine | `bun test` on `packages/engine/fixtures/` | The output is valid (reopens, page count, size, encryption flag). Spike checks become tests. |
 | Browser | Playwright: Chromium, Firefox, WebKit | Per tool: drop a file, run, check the download. Plus the "no request outside the CSP list" check. |
-| Speed | JS size check from M0, Lighthouse CI from M4 (D-034) | Tool page JS under 100 KB **gzipped** before the engine loads (size check), score 90+ (Lighthouse). A pull request fails over budget. React alone uses about 69 KB of it [Fact, spike]. |
+| Speed | JS size check from M0, Lighthouse CI from M4 (D-034) | Tool page JS under 100 KB **gzipped** before the engine loads (size check), score 90+ on the desktop profile (Lighthouse, D-119). A pull request fails over budget. React alone uses about 69 KB of it [Fact, spike]. |
 | Licenses | A license check in CI | Two SPDX allowlists (D-038): a strict one for code shipped to the browser (plus `OFL-1.1` for fonts) and a wider one for dev tools. Fails on GPL, AGPL or any license on neither list |
 
 Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC with GPS data, a large PNG). No personal data in fixtures.

@@ -37,7 +37,7 @@ Free PDF and image tools that run entirely in the browser. v1.0 has 27 tools (14
 - Desktop first. Pages must render on a phone, but tools are not tuned there (D-018).
 - Tool page JS under 100 KB gzipped before the engine loads, Lighthouse 90+ (D-013).
 - Accessible: keyboard and screen reader support on every control (Radix).
-- Open: domain (D-024), visual style and logo, max file sizes, batch limits.
+- Open: domain (chosen at the last M4 step, D-113), the final logo. Max file sizes and batch limits: M4 step 7 (D-118, D-123). Visual style: settled (D-029).
 
 ## Brand Commitments
 
