@@ -10,6 +10,7 @@ import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import { parseReport } from "@/lib/inspector";
 import { copyLossMessage } from "@/lib/pdf-text";
+import { labelText } from "@/islands/shell/styles";
 
 type Rows = NonNullable<FileInfo["hiddenData"]>;
 
@@ -92,9 +93,7 @@ export function RemoveMetadataTool() {
 function HiddenDataTable({ title, rows }: { title: string; rows: Rows }) {
   return (
     <table className="w-full border-2 border-line bg-sunk text-[0.9375rem]">
-      <caption className="pb-2 text-left text-[0.8125rem] font-semibold tracking-widest text-ink uppercase">
-        {title}
-      </caption>
+      <caption className={`pb-2 text-left ${labelText}`}>{title}</caption>
       <tbody>
         {rows.map(([label, value]) => (
           <tr key={label} className="border-t border-line-soft first:border-t-0">

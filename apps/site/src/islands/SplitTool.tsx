@@ -9,10 +9,10 @@ import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadBytes } from "@/lib/download";
+import { downloadFiles } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
 import { fieldText, pagesInField, type SplitMode, splitNames } from "@/lib/split";
-import { loadZip } from "@/lib/zip";
+import { fieldLabel } from "@/islands/shell/styles";
 
 const MODES: readonly { readonly value: SplitMode; readonly label: string }[] = [
   { value: "keep", label: "Pages to keep, in one PDF" },
@@ -20,8 +20,6 @@ const MODES: readonly { readonly value: SplitMode; readonly label: string }[] = 
   { value: "every", label: "Every N pages" },
   { value: "odd-even", label: "Odd and even pages" },
 ];
-
-const label = "block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase";
 
 /**
  * Split PDF (PRD tool 2, D-072): four modes, one PDF or a ZIP out. In "Pages to keep", a click on
@@ -114,7 +112,7 @@ export function SplitTool() {
             )}
             {mode === "every" && (
               <div>
-                <label htmlFor={everyId} className={label}>
+                <label htmlFor={everyId} className={fieldLabel}>
                   Pages in each file
                 </label>
                 <input
@@ -160,15 +158,8 @@ export function SplitTool() {
               name: names[index] ?? `part-${String(index + 1)}.pdf`,
               bytes,
             }));
-            const [only] = outputs;
-            if (outputs.length === 1 && only !== undefined) {
-              downloadBytes(only.bytes, only.name, "application/pdf");
-            } else {
-              const zipName = file.file.name.replace(/\.pdf$/i, "") + "-split.zip";
-              void loadZip().then(({ zipFiles }) => {
-                downloadBytes(zipFiles(outputs), zipName, "application/zip");
-              });
-            }
+            const zipName = file.file.name.replace(/\.pdf$/i, "") + "-split.zip";
+            downloadFiles(outputs, "application/pdf", zipName);
           }}
           againLabel="Split another PDF"
           onAgain={() => {

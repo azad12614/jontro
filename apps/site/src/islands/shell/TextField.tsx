@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { fieldLabel } from "@/islands/shell/styles";
 
 /** A labelled one-line text field, with its error under it (DESIGN.md, "Inputs / Fields"). */
 export function TextField({
@@ -21,10 +22,7 @@ export function TextField({
   const id = useId();
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase"
-      >
+      <label htmlFor={id} className={fieldLabel}>
         {label}
       </label>
       <input

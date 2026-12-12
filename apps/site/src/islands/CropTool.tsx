@@ -15,6 +15,7 @@ import { downloadPdf } from "@/lib/download";
 import { cropOptions, cutsSomething, NO_CROP, type Sides } from "@/lib/crop";
 import { copyLossMessage } from "@/lib/pdf-text";
 import { fieldText, pagesInField } from "@/lib/split";
+import { fieldLabel } from "@/islands/shell/styles";
 
 type Mode = "crop" | "resize" | "margins";
 type Size = "a4" | "letter" | "a3" | "a5";
@@ -173,9 +174,7 @@ export function CropTool() {
             )}
             {mode === "margins" && (
               <fieldset>
-                <legend className="block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase">
-                  Margins (mm)
-                </legend>
+                <legend className={fieldLabel}>Margins (mm)</legend>
                 <div className="mt-2 grid grid-cols-2 gap-3">
                   {MARGIN_SIDES.map((side, index) => (
                     <div key={side}>

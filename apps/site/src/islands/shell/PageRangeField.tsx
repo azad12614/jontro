@@ -2,6 +2,7 @@ import { parsePageRanges } from "@jontro/engine";
 import { useId } from "react";
 
 import { pageCountText, pageRangeMessage } from "@/lib/pdf-text";
+import { fieldLabel } from "@/islands/shell/styles";
 
 interface PageRangeFieldProps {
   readonly value: string;
@@ -26,10 +27,7 @@ export function PageRangeField({
   const error = parsed.ok ? undefined : pageRangeMessage(parsed.error);
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase"
-      >
+      <label htmlFor={id} className={fieldLabel}>
         {label}
       </label>
       <input

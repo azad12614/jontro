@@ -15,6 +15,7 @@ import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
 import { fieldText, pagesInField } from "@/lib/split";
+import { fieldLabel } from "@/islands/shell/styles";
 
 type Kind = "text" | "image";
 type Size = "small" | "medium" | "large";
@@ -56,7 +57,6 @@ const PLACES = [
   "Bottom right",
 ] as const;
 const MAX_TEXT = 100;
-const label = "block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase";
 
 /**
  * Watermark (PRD tool 6, D-080): text or a PNG or JPG image on the chosen pages, with opacity,
@@ -184,7 +184,7 @@ export function WatermarkTool() {
             ) : (
               <>
                 <div>
-                  <span className={label}>Image</span>
+                  <span className={fieldLabel}>Image</span>
                   <div className="mt-2 flex flex-wrap items-center gap-3">
                     <label htmlFor={imageId} className={`${secondaryButton} cursor-pointer`}>
                       Choose a PNG or JPG
@@ -216,7 +216,7 @@ export function WatermarkTool() {
               </>
             )}
             <div>
-              <label htmlFor={opacityId} className={label}>
+              <label htmlFor={opacityId} className={fieldLabel}>
                 Opacity {opacity}%
               </label>
               <input

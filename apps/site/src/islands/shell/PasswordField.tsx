@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { fieldLabel } from "@/islands/shell/styles";
 
 /** A password input with a help line that turns into the error when there is one (Protect, Unlock). */
 export function PasswordField({
@@ -20,10 +21,7 @@ export function PasswordField({
   const line = error ?? help;
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase"
-      >
+      <label htmlFor={id} className={fieldLabel}>
         {label}
       </label>
       <input

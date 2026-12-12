@@ -6,6 +6,7 @@ import { secondaryButton } from "@/islands/shell/RunPanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { parseReport, reportText } from "@/lib/inspector";
 import { runErrorMessage } from "@/lib/run-errors";
+import { labelText } from "@/islands/shell/styles";
 
 /**
  * PDF inspector (PRD tool 14, D-082): read only. The report shows as soon as a PDF is added, with
@@ -73,9 +74,7 @@ export function InspectorTool() {
           </div>
           {sections.map(({ title, rows }) => (
             <table key={title} className="w-full border-2 border-line bg-sunk text-[0.9375rem]">
-              <caption className="pb-2 text-left text-[0.8125rem] font-semibold tracking-widest text-ink uppercase">
-                {title}
-              </caption>
+              <caption className={`pb-2 text-left ${labelText}`}>{title}</caption>
               <tbody>
                 {rows.map(([label, value]) => (
                   <tr key={label} className="border-t border-line-soft first:border-t-0">

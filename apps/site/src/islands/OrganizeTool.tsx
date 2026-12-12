@@ -19,8 +19,7 @@ import {
   turn,
 } from "@/lib/organize";
 import { copyLossMessage, pageCountText } from "@/lib/pdf-text";
-
-const label = "block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase";
+import { fieldLabel } from "@/islands/shell/styles";
 
 /**
  * Organize pages (PRD tool 3, D-073). Choose pages in the preview, then act on all chosen pages
@@ -84,7 +83,7 @@ export function OrganizeTool() {
         {info !== undefined && plan.length > 0 && (
           <>
             <section aria-label="Page actions" className="flex flex-col gap-3">
-              <p className={label} aria-live="polite">
+              <p className={fieldLabel} aria-live="polite">
                 {count === 0
                   ? "Click pages to choose them"
                   : `${String(count)} of ${String(plan.length)} pages chosen`}
@@ -134,7 +133,7 @@ export function OrganizeTool() {
               </div>
               <div className="flex items-end gap-2">
                 <div className="min-w-0 flex-1">
-                  <label htmlFor={positionId} className={label}>
+                  <label htmlFor={positionId} className={fieldLabel}>
                     Move to position
                   </label>
                   <input

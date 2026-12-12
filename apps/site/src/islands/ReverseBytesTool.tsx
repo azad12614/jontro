@@ -5,8 +5,7 @@ import { useState } from "react";
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadBytes } from "@/lib/download";
-import { loadZip } from "@/lib/zip";
+import { downloadFiles } from "@/lib/download";
 
 /** Test only: `?pause=<ms>` slows the run, so Playwright can see Working and press Cancel. */
 function testPauseMs(): number {
@@ -59,14 +58,7 @@ export function ReverseBytesTool() {
               name: outputName(files[index]?.file.name ?? "file", "reversed"),
               bytes,
             }));
-            const [only] = outputs;
-            if (outputs.length === 1 && only !== undefined) {
-              downloadBytes(only.bytes, only.name, "application/octet-stream");
-            } else {
-              void loadZip().then(({ zipFiles }) => {
-                downloadBytes(zipFiles(outputs), "reversed-files.zip", "application/zip");
-              });
-            }
+            downloadFiles(outputs, "application/octet-stream", "reversed-files.zip");
           }}
           againLabel="Reverse other files"
           onAgain={() => {

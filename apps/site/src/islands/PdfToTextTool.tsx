@@ -9,6 +9,7 @@ import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
 import { joinPageTexts, parsePageTexts, scannedMessage } from "@/lib/pdf-text";
+import { fieldLabel } from "@/islands/shell/styles";
 
 const BROKEN_RESULT = "Something went wrong inside the tool. Reload the page and try again.";
 
@@ -49,10 +50,7 @@ export function PdfToTextTool() {
         {pages !== undefined && !allScanned && (
           <div>
             <div className="flex items-end justify-between gap-3">
-              <label
-                htmlFor={textId}
-                className="block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase"
-              >
+              <label htmlFor={textId} className={fieldLabel}>
                 Text
               </label>
               <span className="flex items-center gap-3">

@@ -1,3 +1,4 @@
+import { fieldLabel } from "@/islands/shell/styles";
 /** Where a mark goes (DESIGN.md, "Position grid"): 44px buttons in 3 columns, one pressed. */
 export function PositionGrid({
   places,
@@ -11,9 +12,7 @@ export function PositionGrid({
 }) {
   return (
     <fieldset>
-      <legend className="block text-[0.8125rem] font-semibold tracking-widest text-ink uppercase">
-        Position
-      </legend>
+      <legend className={fieldLabel}>Position</legend>
       <div className="mt-2 grid w-fit grid-cols-3 gap-1">
         {places.map(({ spot, name }) => (
           <button
