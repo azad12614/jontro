@@ -1,4 +1,5 @@
 import type { RunState } from "@/islands/shell/useToolRunner";
+import { loadZip } from "@/lib/zip";
 
 /**
  * Saves bytes as a file on this device. The bytes go into a local blob: URL, so nothing is sent
@@ -22,4 +23,20 @@ export function downloadBytes(bytes: Uint8Array<ArrayBuffer>, name: string, type
 export function downloadPdf(state: RunState, name: string): void {
   const [output] = state.phase === "done" ? state.outputs : [];
   if (output !== undefined) downloadBytes(output, name, "application/pdf");
+}
+
+/** Saves one file as it is, or several as one ZIP named `zipName`. */
+export function downloadFiles(
+  files: readonly { readonly name: string; readonly bytes: Uint8Array<ArrayBuffer> }[],
+  type: string,
+  zipName: string,
+): void {
+  const [only] = files;
+  if (files.length === 1 && only !== undefined) {
+    downloadBytes(only.bytes, only.name, type);
+    return;
+  }
+  void loadZip().then(({ zipFiles }) => {
+    downloadBytes(zipFiles(files), zipName, "application/zip");
+  });
 }

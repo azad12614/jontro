@@ -1,0 +1,30 @@
+import { describe, expect, test } from "bun:test";
+
+import { DEFAULT_OUTPUT, imageOutputNames, outputOptions } from "@/lib/image-output";
+
+describe("outputOptions", () => {
+  test("turns the picker's settings into the engine's options", () => {
+    expect(outputOptions({ format: "webp", quality: 75, background: "#102030" }, "")).toEqual({
+      type: "image/webp",
+      quality: 0.75,
+      background: "#102030",
+      forceWebpFallback: false,
+    });
+  });
+
+  test("?webp-fallback in the URL forces our WebP encoder (D-098)", () => {
+    expect(outputOptions(DEFAULT_OUTPUT, "?webp-fallback").forceWebpFallback).toBe(true);
+    expect(outputOptions(DEFAULT_OUTPUT, "?a=1&webp-fallback=").forceWebpFallback).toBe(true);
+    expect(outputOptions(DEFAULT_OUTPUT, "?webp=fallback").forceWebpFallback).toBe(false);
+  });
+});
+
+describe("imageOutputNames", () => {
+  test("adds the suffix and the new extension, and keeps names unique", () => {
+    expect(imageOutputNames(["photo.png", "photo.jpg", "scan"], "converted", "webp")).toEqual([
+      "photo-converted.webp",
+      "photo-converted-2.webp",
+      "scan-converted.webp",
+    ]);
+  });
+});

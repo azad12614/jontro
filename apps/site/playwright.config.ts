@@ -13,7 +13,17 @@ export default defineConfig({
   use: { baseURL: "http://localhost:4329", trace: "on-first-retry" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    {
+      name: "firefox",
+      use: {
+        ...devices["Desktop Firefox"],
+        // Firefox saves a WebP, then opens it in a tab because it can show WebP itself, and Playwright
+        // then reports no download. An empty list makes it a plain download, as in the other two.
+        launchOptions: {
+          firefoxUserPrefs: { "browser.download.viewableInternally.enabledTypes": "" },
+        },
+      },
+    },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
   // Port 4329, not 4321: a preview you run yourself keeps 4321. Astro 7 keeps a lock file and exits when

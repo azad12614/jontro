@@ -9,7 +9,7 @@ import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useSinglePdf } from "@/islands/shell/useSinglePdf";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadBytes } from "@/lib/download";
+import { downloadFiles } from "@/lib/download";
 import {
   type ImageFormat,
   imageNames,
@@ -18,7 +18,6 @@ import {
   shrunkMessage,
 } from "@/lib/pdf-to-image";
 import { fieldText, pagesInField } from "@/lib/split";
-import { loadZip } from "@/lib/zip";
 
 const FORMATS: readonly { readonly value: ImageFormat; readonly label: string }[] = [
   { value: "jpg", label: "JPG (smaller files)" },
@@ -132,15 +131,8 @@ export function PdfToImageTool() {
               name: names[index] ?? `image-${String(index + 1)}.${format}`,
               bytes,
             }));
-            const [only] = outputs;
-            if (outputs.length === 1 && only !== undefined) {
-              downloadBytes(only.bytes, only.name, MIME[format]);
-            } else {
-              const zipName = file.file.name.replace(/\.pdf$/i, "") + "-images.zip";
-              void loadZip().then(({ zipFiles }) => {
-                downloadBytes(zipFiles(outputs), zipName, "application/zip");
-              });
-            }
+            const zipName = file.file.name.replace(/\.pdf$/i, "") + "-images.zip";
+            downloadFiles(outputs, MIME[format], zipName);
           }}
           againLabel="Make images from another PDF"
           onAgain={() => {

@@ -108,7 +108,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `apps/site/astro.config.ts` | Astro, React, Tailwind, the meta CSP, and no Markdown highlighting (Shiki adds inline styles the CSP blocks) |
 | `apps/site/wrangler.jsonc` | The Cloudflare Worker: name `jontro`, static files from `dist/` only, `workers.dev` on, preview URLs off |
 | `apps/site/components.json` | Where shadcn/ui parts go when a tool needs one (none in use since D-056) |
-| `apps/site/playwright.config.ts` | Browsers, the test port 4329, the test servers. On CI: one retry with a trace, and the HTML report (D-086) |
+| `apps/site/playwright.config.ts` | Browsers, the test port 4329, the test servers. On CI: one retry with a trace, and the HTML report (D-086). Firefox gets an empty `browser.download.viewableInternally.enabledTypes`: it saves a WebP and then opens it in a tab, and Playwright reports no download (M3 step 4a) |
 | `apps/site/public/_headers` | Cloudflare response headers, including the rest of the CSP, and `no-cache` for `sw.js` |
 | `apps/site/public/sw.js` | The service worker: offline use after one visit (D-054) |
 | `apps/site/public/sw-kill-switch.js` | The kill switch: copy it over `sw.js` and deploy to clear every cache (D-036, D-054) |
@@ -147,7 +147,7 @@ jontro/
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
                           zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
     src/read-bytes.ts     readBytes: a file the browser cannot read gives undefined, never a throw (D-085)
-    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF; organize: Organize pages; pdf-to-text: PDF to text; pdf-to-image: PDF to image; image-to-pdf: Image to PDF; unlock: Unlock PDF; protect: Protect PDF; crop: Crop PDF; watermark: Watermark PDF; page-numbers: Page numbers; inspector: PDF inspector and the hidden data reader; remove-metadata: Remove PDF metadata; compress: Compress PDF and the browser JPEG re-encoder)
+    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF; organize: Organize pages; pdf-to-text: PDF to text; pdf-to-image: PDF to image; image-to-pdf: Image to PDF; unlock: Unlock PDF; protect: Protect PDF; crop: Crop PDF; watermark: Watermark PDF; page-numbers: Page numbers; inspector: PDF inspector and the hidden data reader; remove-metadata: Remove PDF metadata; compress: Compress PDF and the browser JPEG re-encoder; convert: Convert image)
     fixtures/             real sample files for tests; README.md says how each one was made, and its license
     test/
   scripts/                repo check scripts: em dash, licenses, JS size
@@ -364,6 +364,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/split.test.ts` | Split PDF on a 5-page source of A4 and square pages: keep (in typed order), one PDF per range, every N, odd and even, a 1-page odd and even, options that do not fit refused, a protected PDF refused |
 | `packages/engine/test/organize.test.ts` | Organize pages: one plan reorders, duplicates, deletes and turns pages; a turn adds to the page's own rotation; a plan that does not fit the file is refused; a protected PDF refused, even one that opens with no password |
 | `packages/engine/test/pdf-to-text.test.ts` | PDF to text: one entry per page; a short text page without an image is text, a scan with only a watermark is marked scanned; protected, non-PDF and options refused; inspect with PDF.js alone |
+| `packages/engine/test/convert.test.ts` | The shared output options: the four settings read, anything else refused; Convert refuses bad options and an empty run; its inspect refuses a PDF and reports an animated WebP |
 | `packages/engine/test/pdf-to-image.test.ts` | PDF to image options and refusals (drawing needs OffscreenCanvas, so it is proven in the browser test) |
 | `packages/engine/test/image-to-pdf.test.ts` | Image to PDF: EXIF orientation and animation read from headers, page sizes for same as image (96 pixels per inch), A4 turned to suit and margins, the orientation matrix, refusals (a PDF, no inputs, bad options, a damaged image) |
 | `packages/engine/test/unlock.test.ts` | Unlock: the qpdf fixtures (AES-256, RC4) with the user or owner password, a pdf-lib-protected PDF that pdf-lib reopens after the unlock (the spike's stale `/Encrypt`), wrong and empty passwords, an unprotected PDF and bad options refused |
@@ -384,6 +385,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/split.e2e.ts` | The real Split PDF page: pages chosen by click and Space stay in step with the field, a download name, every N with its field error and a ZIP of 4, odd and even with the warning and a read-only preview, a protected PDF refused on add |
 | `apps/site/e2e/organize.e2e.ts` | The real Organize page: chosen pages turn (drawn turned, A4 on its side), duplicate and move, the save and its download name; delete keeps one page; reverse and start over; the warning |
 | `apps/site/e2e/pdf-to-text.e2e.ts` | The real PDF to text page: text by page in a scroll box and a TXT download, a watermarked scan named scanned with no download, a protected PDF refused on add |
+| `apps/site/e2e/convert.e2e.ts` | The real Convert image page: a transparent PNG to JPG with white behind it; `?webp-fallback` makes an upright WebP with no EXIF through our encoder (D-098); a batch as a ZIP with unique names; the first-frame note and a refused PDF; the format picker shows only what the format uses; before and after show sizes |
 | `apps/site/e2e/pdf-to-image.e2e.ts` | The real PDF to image page: a PNG at 72 DPI is 595 x 842 pixels for A4, chosen pages become a ZIP of JPGs, an A0 poster at 300 DPI is drawn under Safari's canvas area in its own shape and the Note says so (`poster.pdf`) |
 | `apps/site/e2e/image-to-pdf.e2e.ts` | The real Image to PDF page: JPG, PNG, WebP, BMP and GIF in one PDF in the order set, one image named after itself, an animated GIF's first-frame Note, a damaged image and a PDF refused on add |
 | `apps/site/e2e/unlock.e2e.ts` | The real Unlock page: a wrong password refused and the file kept, the owner password unlocks with Enter or the button, a PDF with no password refused on add |
