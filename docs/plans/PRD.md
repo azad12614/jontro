@@ -71,19 +71,19 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 
 | # | Tool | N09 | Done when |
 |---|---|---|---|
-| 15 | Compress | 3, 10, 14, 578 | Quality slider, or a **target size** (for example 20 KB). Batch. Before and after preview. Transparent areas become white (or a chosen colour) in JPEG. |
+| 15 | Compress | 3, 10, 14, 578 | Quality slider, or a **target size** (for example 20 KB): quality first, then a smaller pixel size if needed, shown on the page (D-091). Batch. Before and after preview. Transparent areas become white (or a chosen colour) in JPEG. |
 | 16 | Resize | 5, 12 | By pixels, percent or preset. Keeps the aspect ratio. Batch. |
 | 17 | Convert | 4, 13, 63 to 68, 71, 72 | JPG, PNG, WebP out (WebP on Safari through a fallback encoder, D-028). JPG, PNG, WebP, BMP, GIF in. Batch. Transparent areas become white (or a chosen colour) in JPEG. Animated GIF and WebP: says only the first frame is used. |
 | 18 | Crop, rotate, flip | 6, 7, 49, 50, 55 | Free crop, ratio presets, circle crop, rotate, flip. |
 | 19 | Remove metadata | 9 | Shows EXIF and GPS data, then removes it **without re-encoding** (pixels unchanged). Keeps the colour profile and the orientation, so the photo stays the right way up. Removes the PNG `tIME` chunk too. Batch. |
-| 20 | Watermark | 24 | Text or image, opacity, position, tile. Batch. |
+| 20 | Watermark | 24 | Text or image, opacity, position, tile. Batch. Latin and Bangla text (D-090). |
 | 21 | Blur and pixelate | 15, 16, 42 | Draw boxes to blur, pixelate or black out. The original pixels are gone in the output. |
-| 22 | Filters | 26 to 46 | Grayscale, sepia, invert, brightness, contrast, saturation, and more. Live preview. Same result in every browser. |
-| 23 | Add text | 83, 84 | Text with font, size, colour, outline and position. Caption bar above or below. |
+| 22 | Filters | 26 to 46 | Grayscale, sepia, invert, brightness, contrast, saturation (D-092). Live preview. Same result in every browser. |
+| 23 | Add text | 83, 84 | Text with font, size, colour, outline and position. Caption bar above or below. Latin and Bangla text (D-090). |
 | 24 | Border and rounded corners | 53, 54 | Border width and colour, corner radius, transparent corners in PNG. |
 | 25 | Favicon and ICO maker | 74 to 76 | One image in. ICO (16, 32, 48, 256) plus PNG sizes and the HTML snippet out. |
 | 26 | Image to Base64 | 88 | Data URL and raw Base64, copy buttons, size shown. |
-| 27 | Combine and stitch | 18, 56, 57 | Stack images vertically or horizontally, or in a grid, with a gap and background colour. Warns before the browser's canvas limit. |
+| 27 | Combine and stitch | 18, 56, 57 | Stack images vertically or horizontally, or in a grid, with a gap and background colour. Shows the output size as the layout changes, warns past the browser's canvas limit, and scales the result down to fit (D-095). |
 
 ### Common to every tool
 

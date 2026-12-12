@@ -195,15 +195,15 @@ Versions read from npm on 10 December 2026 **[Fact]**. Pin exact versions at set
 | Image compress (JPEG) | Canvas `convertToBlob` with quality (v1.0). **Own mozjpeg build** (v1.x, D-022) | Browser, BSD-style | Quality changes size as expected in Chromium and Firefox [Fact, browser test] |
 | AVIF encode and decode (v1.x) | `@jsquash/avif` 2.1.1 | Apache-2.0 | Canvas returned PNG when asked for AVIF in Chromium and Firefox [Fact, browser test] |
 | HEIC input (v1.x) | `libheif-js` 1.23.7, a separate unmodified WASM file | **LGPL-3.0** [Fact] | D-023. Never bundled into our code. Notice on the credits page. The only license exception. |
-| Resize, crop, rotate, blur, watermark, convert, add text, border, rounded corners, stitch | Canvas / `OffscreenCanvas` | Browser | Jellykit does the same [Fact]. `fillText` and `roundRect` work in a Worker [Fact, browser test] |
+| Resize, crop, rotate, blur, watermark, convert, add text, border, rounded corners, stitch | Canvas / `OffscreenCanvas` | Browser | Jellykit does the same [Fact]. `fillText` and `roundRect` work in a Worker [Fact, browser test]. Bangla text with Hind Siliguri loaded by `FontFace` in the Worker [Claim, M3 step 1 spike, D-090] |
 | Filters | Own pixel loops on `ImageData` | | Not `ctx.filter`: Safari lacks it, especially on `OffscreenCanvas` [Claim] |
 | Favicon and ICO | Own ICO writer (PNG entries) | | About 30 lines. `file` and Pillow read it [Fact, spike] |
-| WebP output on Safari | `@jsquash/webp` 1.5.0, loaded only when Canvas cannot encode WebP | Apache-2.0 | D-028. Safari returns PNG for WebP [Claim] |
+| WebP output on Safari | `@jsquash/webp` 1.5.0, loaded only when Canvas cannot encode WebP | Apache-2.0 | D-028. Safari returns PNG for WebP [Claim]. A test-only switch forces it in CI, in all 3 browsers (D-089) |
 | Remove metadata | Own segment walker: delete EXIF, XMP and IPTC segments from JPEG, PNG and WebP. Lossless, no re-encode | | About 150 lines with tests [Estimate]. D-020 |
 | OCR (v1.x) | Tesseract.js 7.0.0 | Apache-2.0 | Engine about 3.5 MB + 3 MB English data [Fact, N09] |
 | Remove background (v1.x, gated) | `@huggingface/transformers` 4.3.2 or `onnxruntime-web` 1.31.1, u2netp (4.6 MB) + SlimSAM (13.8 MB) | Apache-2.0, MIT | Quality test first |
 | ZIP output | `fflate` 0.8.3 | MIT | 0.8.4 was under 7 days old in M1 (global rule 22) |
-| High-quality resize | `@jsquash/resize` 2.1.1 | Apache-2.0 | Lanczos and similar filters. Sharper than Canvas when downscaling a lot [Claim] |
+| High-quality resize | `@jsquash/resize` 2.1.1 | Apache-2.0 | Lanczos and similar filters. Sharper than Canvas when downscaling a lot [Claim]. Added only if the M3 step 1 spike finds Canvas `imageSmoothingQuality: "high"` too soft |
 | Read EXIF (to show it before removing) | `exif-reader` 2.0.3 | MIT | Parses the EXIF bytes the segment walker finds. Used by `sharp`. `exifr` dropped (no release since 2021). D-020 |
 
 **Banned:** Ghostscript (AGPL), MuPDF / `mupdf` (AGPL), `@imgly/background-removal` (AGPL), RMBG models (non-commercial), the onnx-community ISNet copy (tagged AGPL). [D-008]
@@ -232,7 +232,7 @@ Each one is a [Claim] until a spike or a test confirms it. Confirm it in the mil
 | Readers accept `%PDF-` within the first 1024 bytes | Open a fixture with 100 junk bytes first in PDF.js and poppler | M1 (magic bytes). **Poppler confirmed:** `pdfinfo` reads `fixtures/junk-before-header.pdf`. **PDF.js confirmed** in M2 step 1 (`test/pdfjs.test.ts`) |
 | Canvas fills transparent pixels with black when encoding JPEG | Encode a transparent PNG to JPEG in all 3 browsers | M1 (encoder helper). **Confirmed** in Chromium, Firefox and WebKit (`e2e/canvas-claims.e2e.ts`). Tools must paint a background first |
 | `createImageBitmap` applies EXIF orientation by default in all 3 browsers | Decode an orientation-6 JPEG and check the width and height | M1. **Confirmed** in all 3 (`fixtures/orientation-6.jpg`, `e2e/canvas-claims.e2e.ts`) |
-| Safari cannot encode WebP from a canvas (D-028) | Encode WebP and check `blob.type` | M1 found: Playwright's WebKit on Linux **does** encode WebP, so CI cannot test the Safari fallback. Safari on macOS is still unchecked [Claim]. `encodeImage` fails on any fallback, so a wrong guess shows as an error, not a PNG |
+| Safari cannot encode WebP from a canvas (D-028) | Encode WebP and check `blob.type` | M1 found: Playwright's WebKit on Linux **does** encode WebP, so CI cannot test the Safari fallback without a test-only switch that forces it (D-089). Safari on macOS stays unchecked [Claim]. `encodeImage` fails on any fallback, so a wrong guess shows as an error, not a PNG |
 | `fflate` stores UTF-8 file names readable by Windows and macOS unzip | Zip a file named in Bangla, open it on both | M1 (ZIP download). **Partly confirmed:** fflate sets the UTF-8 flag (bit 11) for every non-ASCII name (its source, and an engine test), and a Bangla name round-trips in Playwright. Not yet opened in Windows or macOS unzip |
 
 ### Own WASM codecs (D-022, v1.x)

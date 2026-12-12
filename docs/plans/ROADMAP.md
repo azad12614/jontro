@@ -44,7 +44,7 @@ Desktop first (D-018). No models, no own WASM, no new decoders. Every tool below
 | 19 | Remove metadata (own segment walker, lossless) | 9 | S |
 | 20 | Watermark | 24 | B |
 | 21 | Blur and pixelate (manual boxes) | 15, 16, 42 | B |
-| 22 | **New:** Filters (grayscale, sepia, invert, brightness, contrast, ...) | 26 to 46 | B. Own pixel code, because Safari lacks `ctx.filter` |
+| 22 | **New:** Filters (grayscale, sepia, invert, brightness, contrast, saturation; D-092) | 26 to 46 | B. Own pixel code, because Safari lacks `ctx.filter` |
 | 23 | **New:** Add text and caption | 83, 84 | B: `fillText` works in a Worker |
 | 24 | **New:** Border and rounded corners | 53, 54 | B: `roundRect` works |
 | 25 | **New:** Favicon and ICO maker | 74 to 76 | S: own ICO writer |
@@ -56,7 +56,7 @@ Desktop first (D-018). No models, no own WASM, no new decoders. Every tool below
 - **WebP output on Safari:** Safari returns PNG when asked for WebP [Claim, caniuse and WebKit bug 226950]. Decided (D-028): `@jsquash/webp` (Apache-2.0) as a fallback, loaded only when needed.
 - **Always check `blob.type`** after `convertToBlob`. Browsers silently fall back to PNG (AVIF did in both tested browsers [Fact, B]).
 - **Filters:** write them as own pixel loops, not `ctx.filter`. Safari does not support it, especially on `OffscreenCanvas` [Claim, caniuse, WebKit bug 275436]. Own code also gives the same result in every browser.
-- **Stitch:** Safari's canvas area limit is lower, reported between 16 MP and 268 MP depending on version [Claim, conflicting sources]. Test the limit at runtime and split very long outputs into parts, or cap them.
+- **Stitch:** Safari's canvas area limit is lower, reported between 16 MP and 268 MP depending on version [Claim, conflicting sources]. Test the limit at runtime, show the output size, and scale the result down to fit (D-095).
 - **WebKit was not tested in this research.** It runs locally since M0 step 7 (D-042), so each tool is now tested in WebKit.
 
 ## v1.x: the rest of PDF and image
@@ -91,6 +91,7 @@ These four gaps come from the devil's advocate review. All of them ship in v1.x,
 | Redact PDF (real removal) | 115 | Must remove the text, not cover it |
 | N-up and booklet | 144, 145 | Page imposition maths |
 | Other image tools: colour extractor, meme, mockups, image to SVG, sprite sheet, ... | 20, 58 to 62, 82, 86, 593 | Lower demand |
+| More image filters: hue, warmth, sharpen, presets | 26 to 46 | v1.0 ships six (D-092). Own pixel code, same result in every browser |
 
 ## v2: developer tools
 

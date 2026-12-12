@@ -78,7 +78,7 @@ Merge, split, organize pages, image to PDF, PDF to image, watermark, page number
 
 **After the gate (12 December 2026):** the M2 audit (ponytail, Impeccable 15/20, axe) led to D-085 (a file that cannot be read is a typed error), D-086 (CI retries a flaky e2e test once, with a trace) and D-087 (a centred header with icon keys on phones, no Bangla word in the brand). Shared helpers replaced copied download, name and page-count code, and the type sizes follow DESIGN.md.
 
-**Still open:** confirm D-063 on the live site after the next push. Chrome check on 12 December 2026: the live site has no tool page yet, and its `_headers` CSP has no `script-src` or `default-src` on any script, so a Worker gets no WASM rule.
+**D-063 confirmed on the live site (12 December 2026, after the M2 deploy):** the live Worker script is served with no `script-src` in its CSP, and PDF to text and the Split page preview work in Chromium, Firefox and WebKit with no CSP or WASM error. No fixture makes PDF.js load its WASM (JPEG 2000, JBIG2, colour profiles), so the check shows nothing blocks WASM, not that it ran.
 
 **[Estimate]** With the feasibility factor (1.3 to 1.5), about 45 to 53 h. Steps are in order, shared parts first (D-057). Each step is one commit and under about 400 changed lines; split a step that grows past that.
 
@@ -99,9 +99,21 @@ Merge, split, organize pages, image to PDF, PDF to image, watermark, page number
 
 Compress (with target size), resize, convert, crop/rotate/flip, remove metadata (segment walker), watermark, blur and pixelate, filters (own pixel code), add text, border and rounded corners, favicon and ICO, image to Base64, combine and stitch.
 
-- WebP on Safari: the `@jsquash/webp` fallback (D-028), tested in WebKit CI. Then add WebP output to PDF to image (D-058).
-- Stitch: detect the canvas limit at runtime.
-- Fixtures and tests for the file format rules (D-037): a phone JPEG with EXIF orientation 6 through remove metadata and image to PDF (right way up), a transparent PNG to JPEG (white, not black), an animated GIF (first-frame notice), a PNG with a `tIME` chunk, and a compress run that would grow the file (original kept).
+**Plan agreed (12 December 2026):** D-088 to D-095.
+
+**[Estimate]** With the feasibility factor (1.3 to 1.5), about 52 to 60 h. Steps are in order, shared parts first (D-088). Each step is one commit and under about 400 changed lines; split a step that grows past that.
+
+1. **Setup and spikes.** Install `@jsquash/webp` and `exif-reader` when their first user arrives (knip), each a release at least 7 days old with a `TECH.md` section 1 line. Check in all 3 browsers: `@jsquash/webp` encodes in our engine Worker under the CSP; a test-only switch forces that fallback (D-089); Hind Siliguri loads into the Worker with `FontFace` and draws Bangla with `fillText` (D-090); the canvas size limit is found at runtime (D-095); Canvas downscaling with `imageSmoothingQuality: "high"` is sharp enough, so `@jsquash/resize` stays out. **Stop rule:** if the WebP fallback cannot run in our Worker, stop and log a decision before going on. A failed font spike only switches D-090 to Latin only.
+2. **Fixtures (D-037).** No personal data. A phone JPEG with GPS, EXIF orientation 6 and an ICC profile; a PNG with `tIME` and text chunks; a WebP with EXIF and XMP; an animated WebP; a large photo for compress; a small JPEG that compress would make bigger. `transparent.png`, `animated.gif` and `orientation-6.jpg` exist.
+3. **Shared image engine.** Decode with typed errors and the first-frame note for animated images. Encode to JPG, PNG or WebP through `encodeImage`, with the WebP fallback (D-028). Transparent areas become white or a chosen colour in JPEG. Keep the original when the output is bigger (M1 step 4).
+4. **Shared image site parts.**
+   - **4a.** Batch tray for many images, the format and quality picker, the before and after preview.
+   - **4b.** The region selector (D-094): drag and resize with a pointer, arrow keys move the box, X, Y, width and height fields.
+5. **Format tools:** convert, resize, compress with target size (D-091). Then WebP output in PDF to image (D-058).
+6. **Metadata:** the segment walker for JPEG, PNG and WebP (`TECH.md` spike learning 4), the EXIF and GPS display with `exif-reader`, and Remove metadata. Pixels unchanged, colour profile and orientation kept, PNG `tIME` removed.
+7. **Geometry tools:** crop, rotate and flip (circle crop gives PNG); border and rounded corners; combine and stitch with the output size shown and the scale-down to fit (D-095).
+8. **Pixel tools:** filters with the six of D-092 and the Worker preview (D-093); blur and pixelate (original pixels gone); watermark (text or image, tile); add text with caption bar (D-090).
+9. **Small output tools:** favicon and ICO (own ICO writer: 16, 32, 48, 256, PNG sizes and the HTML snippet), image to Base64.
 
 **Done when:** all 13 pass their engine and Playwright tests. A JPEG with GPS data comes out with no EXIF, the same pixels, and its colour profile kept.
 
