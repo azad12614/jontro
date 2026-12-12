@@ -12,6 +12,12 @@ interface Props {
 }
 
 const { title, description, noindex = false } = Astro.props;
+
+const FOOTER_LINKS = [
+  { href: "/privacy/", label: "How privacy works" },
+  { href: "https://github.com/azad12614/jontro", label: "Source code" },
+  { href: "/credits/", label: "Credits" },
+];
 ---
 
 <!doctype html>
@@ -44,12 +50,16 @@ const { title, description, noindex = false } = Astro.props;
           </span>{" "}
           (jontro) means machine.
         </p>
-        <a
-          href="https://github.com/azad12614/jontro"
-          class="ml-auto text-header-fg underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus-on-dark"
-        >
-          Source code
-        </a>
+        <nav aria-label="Site" class="ml-auto flex flex-wrap gap-x-6 gap-y-2">
+          {FOOTER_LINKS.map(({ href, label }) => (
+            <a
+              href={href}
+              class="text-header-fg underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus-on-dark"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
       </div>
     </footer>
     <script>

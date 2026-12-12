@@ -1,0 +1,111 @@
+---
+// How privacy works (M4 step 4): what the CSP blocks, what it cannot block (D-033), and how to check
+// it in DevTools. The policy shown is read from public/_headers at build time, so the page always
+// shows the rules the site really sends.
+import { readFileSync } from "node:fs";
+import NetworkLog from "@/components/NetworkLog.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const headers = readFileSync(`${process.cwd()}/public/_headers`, "utf8");
+const cspLine = headers
+  .split("\n")
+  .map((line) => line.trim())
+  .find((line) => line.startsWith("Content-Security-Policy:"));
+if (cspLine === undefined)
+  throw new Error("privacy: no Content-Security-Policy in public/_headers");
+const directives = cspLine
+  .slice("Content-Security-Policy:".length)
+  .split(";")
+  .map((directive) => directive.trim())
+  .filter((directive) => directive !== "");
+
+// Inline code at the body size: the mono face runs large next to Barlow.
+const mono = "font-data text-[0.875em]";
+const h2 = "mt-12 font-display text-[1.75rem] leading-tight font-bold text-ink uppercase";
+const prose = "mt-3 max-w-[65ch] text-pretty text-ink";
+const link =
+  "text-link underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus";
+---
+
+<BaseLayout
+  title="How privacy works | Jontro"
+  description="Why your files never leave your device on Jontro, what the browser blocks, and how to check it yourself in DevTools."
+>
+  <h1 class="font-display text-[clamp(3rem,6vw,4.75rem)] leading-[0.95] font-bold text-ink uppercase">
+    How privacy works
+  </h1>
+  <p class="mt-4 max-w-[60ch] text-lg text-pretty text-muted">
+    Your files never leave this device. Each tool reads your file inside this browser tab, works on
+    it there, and gives the result back as a download. No server sees the file.
+  </p>
+  <div class="mt-8 max-w-[720px]">
+    <NetworkLog />
+  </div>
+
+  <h2 class={h2}>The browser enforces it</h2>
+  <p class={prose}>
+    Each page sends a Content Security Policy (CSP). The CSP is a list of rules that the browser
+    enforces. It names the only hosts the page may contact. The browser blocks every other request,
+    and our own code cannot turn the rules off.
+  </p>
+  <p class={prose}>The rules this site sends today:</p>
+  <ul class="mt-3 max-w-[720px] border-3 border-line bg-sunk px-4 py-3 font-data text-sm text-ink">
+    {directives.map((directive) => (
+      <li class="py-1 break-words">{directive}</li>
+    ))}
+  </ul>
+  <p class={prose}>
+    <code class={mono}>connect-src</code> lists two hosts: this site, and{" "}
+    <code class={mono}>cloudflareinsights.com</code> for page view counts. The page also sets{" "}
+    <code class={mono}>default-src 'self'</code>, so a font, audio, video or frame load to any other
+    host is blocked too. A test runs in three browsers on every change. It tries to send data to
+    another host by fetch, image, audio, frame and font, and checks that the browser blocks each
+    one.
+  </p>
+
+  <h2 class={h2}>What the rules cannot block</h2>
+  <p class={prose}>
+    No CSP can stop the page itself from going to a new address. A page could put data in a link and
+    open it. We do not do this, but the rules alone do not prove it. The network tab does, so watch
+    it.
+  </p>
+
+  <h2 class={h2}>Check it yourself</h2>
+  <ol class="mt-3 max-w-[65ch] list-decimal space-y-2 pl-6 text-ink">
+    <li>Open a tool.</li>
+    <li>
+      Open the developer tools. Press <kbd class={mono}>F12</kbd>, or{" "}
+      <kbd class={mono}>Ctrl+Shift+I</kbd> (<kbd class={mono}>Cmd+Option+I</kbd> on a Mac).
+    </li>
+    <li>Select the Network tab.</li>
+    <li>Add your file and run the tool.</li>
+    <li>
+      Read the list. Each request goes to this site (the tool's own code and files) or to{" "}
+      <code class={mono}>cloudflareinsights.com</code> (one page view count). No request carries
+      your file.
+    </li>
+  </ol>
+  <p class={prose}>
+    The network log on each page shows the same list without the developer tools. You can also turn
+    off Wi-Fi after the page loads. The tools keep working, because they need no server.
+  </p>
+
+  <h2 class={h2}>Page view counts</h2>
+  <p class={prose}>
+    We count page views with Cloudflare Web Analytics. It sets no cookies and does not follow you to
+    other sites. It sees the page address, not your files.
+  </p>
+
+  <h2 class={h2}>Read the code</h2>
+  <p class={prose}>
+    All the code is public. Read it on{" "}
+    <a href="https://github.com/azad12614/jontro" class={link}>
+      GitHub
+    </a>
+    . The{" "}
+    <a href="/credits/" class={link}>
+      credits
+    </a>{" "}
+    list the open source code the tools use.
+  </p>
+</BaseLayout>

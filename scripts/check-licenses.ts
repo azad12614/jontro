@@ -29,8 +29,9 @@ const EXCEPTIONS = new Map<string, string>();
 const WORKSPACES = ["apps/site", "packages/engine"];
 const STORE = "node_modules/.bun";
 
-interface Manifest {
+export interface Manifest {
   name: string;
+  version: string | undefined;
   license: string | undefined;
   dependencies: string[];
 }
@@ -57,13 +58,15 @@ export function licenseFromManifest(json: object): string | undefined {
   return spdx;
 }
 
-async function readManifest(dir: string): Promise<Manifest> {
+export async function readManifest(dir: string): Promise<Manifest> {
   const json: unknown = await Bun.file(join(dir, "package.json")).json();
   if (typeof json !== "object" || json === null) throw new Error(`Bad package.json in ${dir}`);
   const name: unknown = Reflect.get(json, "name");
   if (typeof name !== "string") throw new Error(`No name in ${dir}/package.json`);
+  const version: unknown = Reflect.get(json, "version");
   return {
     name,
+    version: typeof version === "string" ? version : undefined,
     license: licenseFromManifest(json),
     dependencies: [
       ...stringKeys(Reflect.get(json, "dependencies")),
@@ -95,11 +98,14 @@ function resolveFrom(root: string, name: string): string | undefined {
   }
 }
 
-async function main(): Promise<void> {
-  // 1. The shipped closure.
+/**
+ * The shipped closure: the folders of every package the site and engine depend on at runtime,
+ * followed through all their dependencies. `root` is the repo root. The credits page reads it too.
+ */
+export async function shippedPackageDirs(root: string): Promise<Set<string>> {
   const shipped = new Set<string>();
   const queue: string[] = [];
-  for (const workspace of WORKSPACES) {
+  for (const workspace of WORKSPACES.map((path) => join(root, path))) {
     const manifest = await readManifest(workspace);
     for (const dep of stringKeys(
       Reflect.get(await Bun.file(join(workspace, "package.json")).json(), "dependencies"),
@@ -119,6 +125,11 @@ async function main(): Promise<void> {
       if (depDir !== undefined) queue.push(depDir);
     }
   }
+  return shipped;
+}
+
+async function main(): Promise<void> {
+  const shipped = await shippedPackageDirs(".");
 
   // 2. Every installed package, from Bun's store.
   const installed: string[] = [];

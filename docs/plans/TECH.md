@@ -465,7 +465,7 @@ minimumReleaseAge = 604800  # 7 days
 - Files added by hand (a font, a committed `.wasm`). Fonts therefore come from `@fontsource` packages (D-041).
 - Fixture files from elsewhere. They never ship, but they sit in this public repo: `signed.pdf` (pyHanko test data, MIT, full notice in `fixtures/signed.pdf.LICENSE`, D-061) and `scanned.pdf` (the user's scan of a book's covers, D-064).
 - Code bundled inside a package under another license. **[Claim]** `@jsquash/webp` (Apache-2.0) contains `libwebp` (BSD-3-Clause). **[Fact, M2 step 5]** PDF.js files served from `/pdfjs/`: Foxit fonts BSD-3-Clause (PDFium), Adobe cmaps BSD-3-Clause, the JBIG2 decoder BSD-3-Clause and Apache-2.0, OpenJPEG BSD-2-Clause, qcms MIT. Their license files are served next to them. Not served: Liberation Sans (GPLv2 with a font exception, D-068) and QuickJS (not needed). The license check reads npm fields only, so this list is checked by review; the M4 credits page lists them.
-- **Follow-up:** one credits page that lists all bundled third-party code and its notices, including `libheif-js` (D-023). Own mozjpeg (v1.x) adds the IJG license, which is not on the shipped list and needs its own decision.
+- **Done (M4 step 4, D-125):** `/credits/` lists the shipped packages and the code above with their license texts, from `apps/site/src/lib/credits.ts`. Add `libheif-js` there in v1.x (D-023). Own mozjpeg (v1.x) adds the IJG license, which is not on the shipped list and needs its own decision.
 
 ## 10. Later, not now
 

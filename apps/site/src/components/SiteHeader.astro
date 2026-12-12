@@ -1,7 +1,7 @@
 ---
 // The rail header from DESIGN.md (Navigation): brand, the All tools menu, the search and the theme
-// switch. The menu is plain HTML built from the registry. Menu and search behaviour is a plain
-// script, no React (D-047, D-050). No "How privacy works" link until its page exists in M4 step 4.
+// switch, with How privacy works next to it. The menu is plain HTML built from the registry. Menu and
+// search behaviour is a plain script, no React (D-047, D-050).
 import { ThemeSwitch } from "@/islands/ThemeSwitch";
 import { CATEGORIES, categoryPath, TOOLS, toolPath, UPCOMING_CATEGORIES } from "@/lib/tools";
 
@@ -146,7 +146,17 @@ const menuHeading =
       </div>
     </div>
 
-    <div class="flex flex-[1_1_0] justify-end">
+    <div class="flex flex-[1_1_0] items-center justify-end gap-5">
+      <!-- Below lg the rail has no room for it; the footer link stays (D-125). -->
+      <a
+        href="/privacy/"
+        class:list={[
+          "shrink-0 font-semibold whitespace-nowrap text-header-fg hover:underline max-lg:hidden",
+          onDarkFocus,
+        ]}
+      >
+        How privacy works
+      </a>
       <ThemeSwitch client:load />
     </div>
   </div>
