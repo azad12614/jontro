@@ -40,3 +40,5 @@ export type { Effect } from "./blur/pixels";
 export { drawMark, type Mark } from "./watermark-image/mark";
 export { firstUnwritable, fontFamilies, TEXT_FONTS, type TextFont } from "./image/text-fonts";
 export { renderText, type TextSettings } from "./add-text/text-layout";
+export { ICO_SIZES, PNG_SIZES } from "./favicon/favicon";
+export { dataUrl, toBase64 } from "./base64/base64";

@@ -37,7 +37,8 @@
     "./filters/worker": "./src/filters/worker.ts",
     "./blur/worker": "./src/blur/worker.ts",
     "./watermark-image/worker": "./src/watermark-image/worker.ts",
-    "./add-text/worker": "./src/add-text/worker.ts"
+    "./add-text/worker": "./src/add-text/worker.ts",
+    "./favicon/worker": "./src/favicon/worker.ts"
   },
   "scripts": {
     "test": "bun test",
