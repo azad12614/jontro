@@ -64,6 +64,8 @@ function arrowStep(event: KeyboardEvent): readonly [number, number] | undefined 
  * The region selector (D-094): a box on the image. Drag the box to move it and a corner to resize
  * it; with the box focused, the arrow keys move it (Shift for 10 pixels), and on a corner they move
  * that corner. The X, Y, width and height fields give exact values. All in pixels of `image`.
+ * Blur and pixelate has several boxes: `others` are drawn as outlines a click selects, and `shade`
+ * is off, as the image outside the box stays.
  */
 export function RegionSelector({
   label,
@@ -73,6 +75,9 @@ export function RegionSelector({
   ratio,
   shape,
   onChange,
+  shade = true,
+  others = [],
+  onSelect,
 }: {
   readonly label: string;
   /** The image's size as shown (turned and flipped), in pixels. */
@@ -83,6 +88,11 @@ export function RegionSelector({
   readonly ratio: number | undefined;
   readonly shape: "rectangle" | "circle";
   readonly onChange: (region: Region) => void;
+  /** Darken the image outside the box (crop: that part goes). */
+  readonly shade?: boolean;
+  /** The boxes that are not selected, with their names, such as "Box 2, pixelate". */
+  readonly others?: readonly { readonly region: Region; readonly name: string }[];
+  readonly onSelect?: (index: number) => void;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -175,17 +185,36 @@ export function RegionSelector({
             className="block h-auto w-full"
             style={{ aspectRatio: `${String(image.width)} / ${String(image.height)}` }}
           />
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div
-              className={`absolute shadow-[0_0_0_9999px_rgb(0_0_0/0.45)] ${shape === "circle" ? "rounded-full" : ""}`}
+          {shade && (
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div
+                className={`absolute shadow-[0_0_0_9999px_rgb(0_0_0/0.45)] ${shape === "circle" ? "rounded-full" : ""}`}
+                style={{
+                  left: percent(region.x, image.width),
+                  top: percent(region.y, image.height),
+                  width: percent(region.width, image.width),
+                  height: percent(region.height, image.height),
+                }}
+              />
+            </div>
+          )}
+          {others.map((other, index) => (
+            <button
+              key={other.name}
+              type="button"
+              aria-label={`Select ${other.name}`}
+              onClick={() => {
+                onSelect?.(index);
+              }}
+              className="absolute border-2 border-dashed border-ink/70 bg-ink/10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
               style={{
-                left: percent(region.x, image.width),
-                top: percent(region.y, image.height),
-                width: percent(region.width, image.width),
-                height: percent(region.height, image.height),
+                left: percent(other.region.x, image.width),
+                top: percent(other.region.y, image.height),
+                width: percent(other.region.width, image.width),
+                height: percent(other.region.height, image.height),
               }}
             />
-          </div>
+          ))}
           <div
             role="group"
             tabIndex={0}

@@ -1,0 +1,223 @@
+import { type FilterSettings, NO_FILTERS, outputName } from "@jontro/engine";
+import FiltersWorker from "@jontro/engine/filters/worker?worker";
+import { useEffect, useId, useRef, useState } from "react";
+
+import { BeforeAfter } from "@/islands/shell/BeforeAfter";
+import { CopyLossNote } from "@/islands/shell/CopyLossNote";
+import { InputTray } from "@/islands/shell/InputTray";
+import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
+import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
+import { fieldLabel } from "@/islands/shell/styles";
+import { useSingleFile } from "@/islands/shell/useSingleFile";
+import { useToolRunner } from "@/islands/shell/useToolRunner";
+import { downloadBytes } from "@/lib/download";
+import {
+  DEFAULT_OUTPUT,
+  formatOf,
+  IMAGE_MIME,
+  type ImageOutput,
+  outputOptions,
+} from "@/lib/image-output";
+import { copyLossMessage } from "@/lib/pdf-text";
+
+type Toggle = "grayscale" | "sepia" | "invert";
+type Level = "brightness" | "contrast" | "saturation";
+
+const TOGGLES: readonly { readonly key: Toggle; readonly label: string }[] = [
+  { key: "grayscale", label: "Grayscale" },
+  { key: "sepia", label: "Sepia" },
+  { key: "invert", label: "Invert" },
+];
+const LEVELS: readonly { readonly key: Level; readonly label: string }[] = [
+  { key: "brightness", label: "Brightness" },
+  { key: "contrast", label: "Contrast" },
+  { key: "saturation", label: "Saturation" },
+];
+/** How long to wait before asking again when the Worker was busy with a run. */
+const RETRY_DELAY = 150;
+
+/**
+ * Filters (PRD tool 22, M3 step 8): the six of D-092. The live preview is drawn in the Worker on a
+ * small copy, by the same code as Run (D-093). Only the newest settings are drawn: while one preview
+ * is being drawn, later changes wait, and only the last of them is sent.
+ */
+export function FiltersTool() {
+  const [settings, setSettings] = useState<FilterSettings>(NO_FILTERS);
+  const [output, setOutput] = useState<ImageOutput>(DEFAULT_OUTPUT);
+  const [image, setImage] = useState<ImageBitmap>();
+  const { state, run, inspect, preview, reset, dismiss } = useToolRunner(() => new FiltersWorker());
+  const { file, info, choose, tray } = useSingleFile({
+    tool: "filters",
+    inspect,
+    reset,
+    addLabel: "Add an image",
+    accept: "image/jpeg,image/png,image/webp,image/bmp,image/gif",
+    onChoose: () => {
+      setSettings(NO_FILTERS);
+      setImage(undefined);
+    },
+  });
+  useEffect(() => {
+    if (file !== undefined) setOutput((current) => ({ ...current, format: formatOf(file.file) }));
+  }, [file]);
+  const levelIds = useId();
+
+  // One preview in flight; the newest settings wait in `next`.
+  const next = useRef<FilterSettings | undefined>(undefined);
+  const drawing = useRef(false);
+  useEffect(() => {
+    if (file === undefined || info === undefined) return;
+    next.current = settings;
+    if (drawing.current) return;
+    drawing.current = true;
+    void (async () => {
+      while (next.current !== undefined) {
+        const wanted = next.current;
+        next.current = undefined;
+        const drawn = await preview("filters", file.file, { settings: wanted });
+        if (drawn === "retry") {
+          next.current ??= wanted;
+          await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY));
+        } else if (drawn !== undefined) {
+          setImage((old) => {
+            old?.close();
+            return drawn;
+          });
+        }
+      }
+      drawing.current = false;
+    })();
+  }, [file, info, settings, preview]);
+
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const target = canvas.current;
+    if (image === undefined || target === null) return;
+    target.width = image.width;
+    target.height = image.height;
+    target.getContext("2d")?.drawImage(image, 0, 0);
+  }, [image]);
+
+  const change = (update: Partial<FilterSettings>): void => {
+    setSettings((current) => ({ ...current, ...update }));
+    dismiss();
+  };
+
+  const result = state.phase === "done" ? state.outputs : undefined;
+  return (
+    <div className="flex flex-wrap items-start gap-6">
+      <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
+        <InputTray {...tray} />
+        <CopyLossNote message={info === undefined ? undefined : copyLossMessage(info.losses)} />
+        {info !== undefined && (
+          <figure className="flex flex-col gap-2">
+            <figcaption className="text-[0.9375rem] text-muted">Preview</figcaption>
+            <div className="flex h-[520px] items-center justify-center border-2 border-line bg-sunk p-2">
+              {image === undefined ? (
+                <span className="text-muted">Drawing the preview…</span>
+              ) : (
+                <canvas
+                  ref={canvas}
+                  role="img"
+                  aria-label="Preview with the filters"
+                  className="max-h-full max-w-full object-contain"
+                />
+              )}
+            </div>
+          </figure>
+        )}
+        {file !== undefined && result !== undefined && (
+          <BeforeAfter
+            files={[file.file]}
+            results={result}
+            resultType={IMAGE_MIME[output.format]}
+          />
+        )}
+      </div>
+      <div className="flex flex-[1_1_300px] flex-col gap-4">
+        {info !== undefined && (
+          <>
+            <fieldset>
+              <legend className={fieldLabel}>Effects</legend>
+              <div className="mt-2 flex flex-col gap-1">
+                {TOGGLES.map(({ key, label }) => (
+                  <label key={key} className="flex min-h-11 items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={settings[key]}
+                      onChange={(event) => {
+                        change({ [key]: event.target.checked });
+                      }}
+                      className="size-5 accent-image"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {LEVELS.map(({ key, label }) => (
+              <div key={key}>
+                <label htmlFor={`${levelIds}-${key}`} className={fieldLabel}>
+                  {label} {settings[key] > 0 ? `+${String(settings[key])}` : settings[key]}
+                </label>
+                <input
+                  id={`${levelIds}-${key}`}
+                  type="range"
+                  min={-100}
+                  max={100}
+                  value={settings[key]}
+                  onChange={(event) => {
+                    change({ [key]: Number(event.target.value) });
+                  }}
+                  className="mt-2 w-full accent-image"
+                />
+              </div>
+            ))}
+            <button
+              type="button"
+              className={secondaryButton}
+              onClick={() => {
+                change(NO_FILTERS);
+              }}
+            >
+              Reset filters
+            </button>
+            <OutputFormatPicker
+              value={output}
+              onChange={(value) => {
+                setOutput(value);
+                dismiss();
+              }}
+            />
+          </>
+        )}
+        <RunPanel
+          state={state}
+          runLabel="Apply filters"
+          canRun={file !== undefined && info !== undefined}
+          onRun={() => {
+            if (file === undefined) return;
+            void run("filters", { settings, output: outputOptions(output, location.search) }, [
+              file.file,
+            ]);
+          }}
+          onCancel={reset}
+          downloadLabel={`Download ${output.format.toUpperCase()}`}
+          onDownload={() => {
+            const [bytes] = result ?? [];
+            if (file === undefined || bytes === undefined) return;
+            downloadBytes(
+              bytes,
+              outputName(file.file.name, "filtered", output.format),
+              IMAGE_MIME[output.format],
+            );
+          }}
+          againLabel="Filter another image"
+          onAgain={() => {
+            choose(undefined);
+          }}
+        />
+      </div>
+    </div>
+  );
+}

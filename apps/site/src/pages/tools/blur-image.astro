@@ -1,0 +1,20 @@
+---
+// Blur and pixelate (PRD tool 21, M3 step 8). Live on merge, with no noindex (D-060).
+import { BlurTool } from "@/islands/BlurTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Blur and pixelate"
+  description="Hide faces, number plates or numbers in a photo with blur, pixelate or a black box. Free, and it runs in your browser: your photos are never uploaded."
+  lead="Hide parts of an image before you share it. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="Image tools"
+  limits="JPG, PNG, WebP, BMP and GIF in. Inside each box no original pixel is left in the output. For numbers and text, a black box is the safest."
+  howTo={[
+    "Add an image with the button, a drop or a paste.",
+    "Drag the box over what to hide, choose its effect, and add more boxes if you need them.",
+    "Press Apply, then download the image.",
+  ]}
+>
+  <BlurTool client:load />
+</ToolLayout>

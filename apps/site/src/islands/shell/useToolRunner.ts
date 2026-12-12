@@ -104,18 +104,17 @@ export function useToolRunner(createWorker: () => Worker) {
   );
 
   /**
-   * Draws one page of a PDF for the page list. Resolves the image, "retry" when the Worker was busy
-   * with a run or was stopped, or undefined when the page cannot be drawn.
+   * Draws a preview with the tool's own options: a PDF page for the page list, or the Filters copy
+   * (D-093). Resolves the image, "retry" when the Worker was busy with a run or was stopped, or
+   * undefined when it cannot be drawn.
    */
-  const render = useCallback(
+  const preview = useCallback(
     async (
       tool: string,
       file: File,
-      page: number,
-      width: number,
-      rotation: number,
+      options: unknown,
     ): Promise<ImageBitmap | "retry" | undefined> => {
-      const job = runner.render(tool, file, page, width, rotation);
+      const job = runner.preview(tool, file, options);
       drawing.current = job;
       const result = await job;
       if (result.ok) return result.image;
@@ -124,6 +123,13 @@ export function useToolRunner(createWorker: () => Worker) {
         : undefined;
     },
     [runner],
+  );
+
+  /** A PDF page as a thumbnail, through `preview`. */
+  const render = useCallback(
+    (tool: string, file: File, page: number, width: number, rotation: number) =>
+      preview(tool, file, { page, width, rotation }),
+    [preview],
   );
 
   /** Cancel, a new file or "again": back to ready. A running job stops, and its result never shows. */
@@ -141,5 +147,5 @@ export function useToolRunner(createWorker: () => Worker) {
     setState((before) => (before.phase === "working" ? before : { phase: "ready" }));
   }, []);
 
-  return { state, run, inspect, render, reset, dismiss };
+  return { state, run, inspect, render, preview, reset, dismiss };
 }
