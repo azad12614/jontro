@@ -10,18 +10,14 @@ import { RunPanel } from "@/islands/shell/RunPanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadFiles } from "@/lib/download";
-import {
-  type ImageFormat,
-  imageNames,
-  pagesInOrder,
-  parseShrunk,
-  shrunkMessage,
-} from "@/lib/pdf-to-image";
+import { IMAGE_MIME, type ImageFormat, webpFallbackForced } from "@/lib/image-output";
+import { imageNames, pagesInOrder, parseShrunk, shrunkMessage } from "@/lib/pdf-to-image";
 import { fieldText, pagesInField } from "@/lib/split";
 
 const FORMATS: readonly { readonly value: ImageFormat; readonly label: string }[] = [
   { value: "jpg", label: "JPG (smaller files)" },
   { value: "png", label: "PNG (sharp text, bigger files)" },
+  { value: "webp", label: "WebP (smallest files, newer apps)" },
 ];
 
 const DPIS = [
@@ -32,10 +28,8 @@ const DPIS = [
 
 type Dpi = (typeof DPIS)[number]["value"];
 
-const MIME: Record<ImageFormat, string> = { jpg: "image/jpeg", png: "image/png" };
-
 /**
- * PDF to image (PRD tool 5, D-075): chosen pages to JPG or PNG at 72, 150 or 300 DPI. Pages are
+ * PDF to image (PRD tool 5, D-075): chosen pages to JPG, PNG or WebP (D-058) at 72, 150 or 300 DPI. Pages are
  * typed or clicked in the preview, as in split. One image downloads as is, several as a ZIP.
  */
 export function PdfToImageTool() {
@@ -116,7 +110,12 @@ export function PdfToImageTool() {
           runLabel="Make images"
           canRun={file !== undefined && info !== undefined && isValidPageRange(pages, pageCount)}
           onRun={() => {
-            if (file !== undefined) void run("pdf-to-image", { format, dpi, pages }, [file.file]);
+            if (file === undefined) return;
+            void run(
+              "pdf-to-image",
+              { format, dpi, pages, forceWebpFallback: webpFallbackForced(location.search) },
+              [file.file],
+            );
           }}
           onCancel={reset}
           downloadLabel={
@@ -132,7 +131,7 @@ export function PdfToImageTool() {
               bytes,
             }));
             const zipName = file.file.name.replace(/\.pdf$/i, "") + "-images.zip";
-            downloadFiles(outputs, MIME[format], zipName);
+            downloadFiles(outputs, IMAGE_MIME[format], zipName);
           }}
           againLabel="Make images from another PDF"
           onAgain={() => {

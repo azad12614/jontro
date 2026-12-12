@@ -1,17 +1,20 @@
-import { encodeImage } from "../image/encode";
+import { encodeOutput } from "../image/encode-output";
 import { parsePageRanges } from "../pdf/page-ranges";
 import { createThumbnailRenderer, inspectPdfjs, openPdfjs, renderPage } from "../pdf/pdfjs";
 import type { WorkerTool } from "../worker/serve-tool";
 
 /** Safari refuses a canvas over 4096 x 4096 pixels in area; bigger pages are drawn smaller (D-075). */
 const MAX_PIXELS = 4096 * 4096;
-const JPEG_QUALITY = 0.9;
-const FORMATS = { jpg: "image/jpeg", png: "image/png" } as const;
+/** JPG and WebP quality. */
+const QUALITY = 0.9;
+const FORMATS = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
+const FORMAT_NAMES = ["jpg", "png", "webp"] as const;
 const DPIS = [72, 150, 300] as const;
 
 /**
- * PDF to image (PRD tool 5, D-075). One input. Options: `{ format: "jpg" | "png", dpi: 72 | 150 |
- * 300, pages }`, pages as typed in the field. Outputs: one image per page, in the order typed, then
+ * PDF to image (PRD tool 5, D-075). One input. Options: `{ format: "jpg" | "png" | "webp", dpi: 72
+ * | 150 | 300, pages, forceWebpFallback }`, pages as typed in the field. WebP takes our own encoder
+ * where the canvas has none, or when `forceWebpFallback` is set (D-058, D-098). Outputs: one image per page, in the order typed, then
  * a UTF-8 JSON report `{ shrunk: [page numbers] }` naming pages drawn smaller to fit the canvas.
  * PDF.js only, so this Worker never loads pdf-lib.
  */
@@ -39,7 +42,11 @@ export const pdfToImageTool: WorkerTool = {
         const scale = fittingScale(width, height, parsed.dpi / 72);
         if (scale < parsed.dpi / 72 && !shrunk.includes(number)) shrunk.push(number);
         const canvas = await renderPage(pdf, number, scale);
-        const encoded = await encodeImage(canvas, FORMATS[parsed.format], JPEG_QUALITY);
+        const encoded = await encodeOutput(
+          canvas,
+          { type: FORMATS[parsed.format], quality: QUALITY },
+          parsed.forceWebpFallback,
+        );
         if (!encoded.ok) return encoded;
         outputs.push(encoded.bytes);
         reportProgress((index + 1) / pages.length);
@@ -66,16 +73,24 @@ function parseOptions(options: unknown):
       readonly format: keyof typeof FORMATS;
       readonly dpi: (typeof DPIS)[number];
       readonly pages: string;
+      readonly forceWebpFallback: boolean;
     }
   | undefined {
-  if (typeof options !== "object" || options === null || Object.keys(options).length !== 3) {
+  if (typeof options !== "object" || options === null || Object.keys(options).length !== 4) {
     return undefined;
   }
-  if (!("format" in options) || !("dpi" in options) || !("pages" in options)) return undefined;
-  const { format, pages } = options;
+  if (
+    !("format" in options) ||
+    !("dpi" in options) ||
+    !("pages" in options) ||
+    !("forceWebpFallback" in options)
+  ) {
+    return undefined;
+  }
+  const { pages, forceWebpFallback } = options;
+  const format = FORMAT_NAMES.find((known) => known === options.format);
   const dpi = DPIS.find((known) => known === options.dpi);
-  if ((format !== "jpg" && format !== "png") || dpi === undefined || typeof pages !== "string") {
-    return undefined;
-  }
-  return { format, dpi, pages };
+  if (format === undefined || dpi === undefined || typeof pages !== "string") return undefined;
+  if (typeof forceWebpFallback !== "boolean") return undefined;
+  return { format, dpi, pages, forceWebpFallback };
 }

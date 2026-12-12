@@ -39,6 +39,25 @@ test("one page as PNG at 72 DPI is the page's own size in pixels", async ({ page
   expect(pngSize(await bytesOf(await download))).toEqual([595, 842]);
 });
 
+test("WebP works through our own encoder too (D-058, ?webp-fallback)", async ({ page }) => {
+  const wasm: string[] = [];
+  page.on("response", (response) => {
+    if (new URL(response.url()).pathname.endsWith(".wasm")) wasm.push(response.url());
+  });
+  await page.goto("/tools/pdf-to-image/?webp-fallback");
+  await waitForToolPrepared(page);
+  await addPdf(page, "hello.pdf");
+  await page.getByLabel("WebP (smallest files, newer apps)").check();
+  await page.getByLabel("72 DPI (screen)").check();
+  await page.getByRole("button", { name: "Make images" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download WEBP" }).click();
+  expect((await download).suggestedFilename()).toBe("hello-page-1.webp");
+  const bytes = await bytesOf(await download);
+  expect(bytes.subarray(8, 12).toString("latin1")).toBe("WEBP");
+  expect(wasm).toHaveLength(1);
+});
+
 test("chosen pages become a ZIP of JPGs", async ({ page }) => {
   await addPdf(page, "long.pdf");
   await page.getByRole("textbox", { name: "Pages to turn into images" }).fill("2, 5");

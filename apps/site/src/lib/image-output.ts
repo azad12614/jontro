@@ -31,8 +31,13 @@ export function outputOptions(output: ImageOutput, search: string) {
     type: IMAGE_MIME[output.format],
     quality: output.quality / 100,
     background: output.background,
-    forceWebpFallback: new URLSearchParams(search).has("webp-fallback"),
+    forceWebpFallback: webpFallbackForced(search),
   };
+}
+
+/** `?webp-fallback` in the page's URL: use our own WebP encoder, the one Safari uses (D-098). */
+export function webpFallbackForced(search: string): boolean {
+  return new URLSearchParams(search).has("webp-fallback");
 }
 
 /** `photo.png` to WebP with suffix "converted" becomes `photo-converted.webp`; repeats get "-2". */

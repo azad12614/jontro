@@ -11,14 +11,17 @@ async function run(name: string, options: unknown): Promise<string> {
   return result.ok ? "ok" : result.error.kind;
 }
 
+const valid = { format: "webp", dpi: 150, pages: "1", forceWebpFallback: false };
+
 test("unknown or out-of-range options are refused", async () => {
   for (const options of [
+    { ...valid, format: "gif" },
+    { ...valid, dpi: 600 },
+    { ...valid, pages: "3" },
+    { ...valid, pages: "" },
+    { ...valid, forceWebpFallback: "yes" },
     { format: "webp", dpi: 150, pages: "1" },
-    { format: "jpg", dpi: 600, pages: "1" },
-    { format: "jpg", dpi: 150, pages: "3" },
-    { format: "jpg", dpi: 150, pages: "" },
-    { format: "jpg", dpi: 150 },
-    { format: "jpg", dpi: 150, pages: "1", quality: 1 },
+    { ...valid, quality: 1 },
     undefined,
   ]) {
     expect(await run("bookmarks.pdf", options)).toBe("invalid-options");
@@ -26,7 +29,7 @@ test("unknown or out-of-range options are refused", async () => {
 });
 
 test("a protected PDF or a non-PDF is refused", async () => {
-  const options = { format: "png", dpi: 72, pages: "1" };
+  const options = { ...valid, format: "png", dpi: 72 };
   expect(await run("restricted.pdf", options)).toBe("protected-pdf");
   expect(await run("transparent.png", options)).toBe("broken-pdf");
 });

@@ -1,6 +1,6 @@
 import { outputName, parsePageRanges, uniqueNames } from "@jontro/engine";
 
-export type ImageFormat = "jpg" | "png";
+import type { ImageFormat } from "@/lib/image-output";
 
 /** The pages a valid field names, in the order typed, repeats kept (the engine draws the same). */
 export function pagesInOrder(text: string, pageCount: number): number[] {
