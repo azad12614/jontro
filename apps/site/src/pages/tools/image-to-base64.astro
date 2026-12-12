@@ -1,0 +1,19 @@
+---
+// Image to Base64 (PRD tool 26, M3 step 9). Live on merge, with no noindex (D-060).
+import { Base64Tool } from "@/islands/Base64Tool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Image to Base64"
+  description="Turn an image into a Base64 data URL for HTML, CSS or JSON, with copy buttons. Free, and it runs in your browser: your image is never uploaded."
+  lead="Get an image as text, ready to paste into code. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="Image tools"
+  limits="JPG, PNG, WebP, BMP and GIF. Base64 is about a third bigger than the image. Very long results are not shown, but Copy still works."
+  howTo={[
+    "Add an image with the button, a drop or a paste.",
+    "Copy the data URL, for an img src or CSS, or the raw Base64.",
+  ]}
+>
+  <Base64Tool client:load />
+</ToolLayout>

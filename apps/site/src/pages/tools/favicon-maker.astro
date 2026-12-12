@@ -1,0 +1,20 @@
+---
+// Favicon and ICO maker (PRD tool 25, M3 step 9). Live on merge, with no noindex (D-060).
+import { FaviconTool } from "@/islands/FaviconTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Favicon and ICO maker"
+  description="Make favicon.ico, the PNG icon sizes and the HTML to link them from one image. Free, and it runs in your browser: your image is never uploaded."
+  lead="Turn a logo into every icon a website needs. The machine runs on this computer: nothing is uploaded."
+  categoryLabel="Image tools"
+  limits="JPG, PNG, WebP, BMP and GIF in. Out: favicon.ico (16, 32, 48 and 256 px), PNG icons at 16, 32, 180, 192 and 512 px, and a web manifest, in one ZIP."
+  howTo={[
+    "Add an image with the button, a drop or a paste. A square image works best.",
+    "Choose a see-through or coloured background, and press Make favicon.",
+    "Download the ZIP, put its files at your site's root, and paste the HTML into your page.",
+  ]}
+>
+  <FaviconTool client:load />
+</ToolLayout>

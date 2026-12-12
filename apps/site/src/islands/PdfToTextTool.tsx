@@ -1,10 +1,11 @@
 import { safeFileName } from "@jontro/engine";
 import PdfToTextWorker from "@jontro/engine/pdf-to-text/worker?worker";
-import { useId, useState } from "react";
+import { useId } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
-import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
+import { CopyButton } from "@/islands/shell/CopyButton";
+import { RunPanel } from "@/islands/shell/RunPanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
@@ -18,16 +19,12 @@ const BROKEN_RESULT = "Something went wrong inside the tool. Reload the page and
  * download. Pages that look scanned are named in a Note; when every page does, nothing downloads.
  */
 export function PdfToTextTool() {
-  const [copied, setCopied] = useState<string | undefined>(undefined);
   const textId = useId();
   const { state, run, inspect, reset } = useToolRunner(() => new PdfToTextWorker());
   const { file, info, choose, tray } = useSinglePdf({
     tool: "pdf-to-text",
     inspect,
     reset,
-    onChoose: () => {
-      setCopied(undefined);
-    },
   });
   const ready = info !== undefined;
 
@@ -53,27 +50,7 @@ export function PdfToTextTool() {
               <label htmlFor={textId} className={fieldLabel}>
                 Text
               </label>
-              <span className="flex items-center gap-3">
-                <span aria-live="polite" className="text-sm text-muted">
-                  {copied}
-                </span>
-                <button
-                  type="button"
-                  className={secondaryButton}
-                  onClick={() => {
-                    navigator.clipboard.writeText(text).then(
-                      () => {
-                        setCopied("Copied");
-                      },
-                      () => {
-                        setCopied("Copy did not work. Select the text and copy it.");
-                      },
-                    );
-                  }}
-                >
-                  Copy text
-                </button>
-              </span>
+              <CopyButton label="Copy text" text={text} what="the text" />
             </div>
             <textarea
               id={textId}
@@ -90,7 +67,6 @@ export function PdfToTextTool() {
           runLabel="Get text"
           canRun={file !== undefined && ready}
           onRun={() => {
-            setCopied(undefined);
             if (file !== undefined) void run("pdf-to-text", undefined, [file.file]);
           }}
           onCancel={reset}

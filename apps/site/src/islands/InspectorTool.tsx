@@ -2,7 +2,7 @@ import InspectorWorker from "@jontro/engine/inspector/worker?worker";
 import { useState } from "react";
 
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
-import { secondaryButton } from "@/islands/shell/RunPanel";
+import { CopyButton } from "@/islands/shell/CopyButton";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { parseReport, reportText } from "@/lib/inspector";
 import { runErrorMessage } from "@/lib/run-errors";
@@ -14,12 +14,10 @@ import { ReportTable } from "@/islands/shell/ReportTable";
  */
 export function InspectorTool() {
   const [file, setFile] = useState<TrayFile | undefined>(undefined);
-  const [copied, setCopied] = useState<string | undefined>(undefined);
   const { state, run, reset } = useToolRunner(() => new InspectorWorker());
 
   const choose = (next: TrayFile | undefined): void => {
     setFile(next);
-    setCopied(undefined);
     reset();
     if (next !== undefined) void run("pdf-inspector", undefined, [next.file]);
   };
@@ -52,25 +50,11 @@ export function InspectorTool() {
       {sections !== undefined && file !== undefined && (
         <section aria-label="Report" className="flex flex-col gap-5">
           <div className="flex items-center justify-end gap-3">
-            <span aria-live="polite" className="text-sm text-muted">
-              {copied}
-            </span>
-            <button
-              type="button"
-              className={secondaryButton}
-              onClick={() => {
-                navigator.clipboard.writeText(reportText(file.file.name, sections)).then(
-                  () => {
-                    setCopied("Copied");
-                  },
-                  () => {
-                    setCopied("Copy did not work. Select the report and copy it.");
-                  },
-                );
-              }}
-            >
-              Copy report
-            </button>
+            <CopyButton
+              label="Copy report"
+              text={reportText(file.file.name, sections)}
+              what="the report"
+            />
           </div>
           {sections.map(({ title, rows }) => (
             <ReportTable key={title} title={title} rows={rows} />
