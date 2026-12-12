@@ -7,10 +7,19 @@ import { formatFileSize } from "@/lib/file-size";
 const PREVIEW_SIDE = 600;
 
 /**
- * One side of the preview. The image is decoded and drawn on a canvas, as page thumbnails are: the
+ * One image of a preview, with its file size and pixel size: a side of Before and after, or a
+ * single result. The image is decoded and drawn on a canvas, as page thumbnails are: the
  * CSP allows no blob: images, and the decode applies EXIF orientation like the engine does.
  */
-function Side({ title, blob, note }: { title: string; blob: Blob | undefined; note?: string }) {
+export function ImageFigure({
+  title,
+  blob,
+  note,
+}: {
+  title: string;
+  blob: Blob | undefined;
+  note?: string;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState<string>();
   useEffect(() => {
@@ -126,8 +135,8 @@ export function BeforeAfter({
       )}
       <div className="flex flex-wrap gap-4">
         {/* Keyed by image, so a pixel size never shows under the wrong image. */}
-        <Side key={`before-${String(index)}`} title="Before" blob={file} />
-        <Side
+        <ImageFigure key={`before-${String(index)}`} title="Before" blob={file} />
+        <ImageFigure
           key={`after-${String(index)}`}
           title="After"
           blob={result}

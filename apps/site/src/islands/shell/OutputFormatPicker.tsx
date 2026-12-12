@@ -11,9 +11,12 @@ import { IMAGE_FORMATS, type ImageOutput } from "@/lib/image-output";
 export function OutputFormatPicker({
   value,
   onChange,
+  showBackground = true,
 }: {
   readonly value: ImageOutput;
   readonly onChange: (value: ImageOutput) => void;
+  /** False where the tool has its own background colour (Combine). */
+  readonly showBackground?: boolean;
 }) {
   const qualityId = useId();
   const backgroundId = useId();
@@ -47,7 +50,7 @@ export function OutputFormatPicker({
           />
         </div>
       )}
-      {value.format === "jpg" && (
+      {value.format === "jpg" && showBackground && (
         <div>
           <label htmlFor={backgroundId} className={fieldLabel}>
             Background for transparent areas
