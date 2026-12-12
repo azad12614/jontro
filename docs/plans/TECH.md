@@ -142,7 +142,7 @@ jontro/
   packages/engine/        plain TypeScript, no React, no Astro
     src/pdf/              pdfjs.ts: the PDF.js wrapper (renderPage, readPageText, M2 step 1); open.ts: openPdf (refuses encrypted PDFs),
                           openWithPassword (Unlock) and copyLosses; page-ranges.ts: parsePageRanges (M2 step 3); then merge, split, compress, protect, ...
-    src/image/            compress, resize, convert, ... encode.ts: encodeImage, which fails if the browser returns another type
+    src/image/            shared image parts: encode.ts (encodeImage fails if the browser returns another type), decode.ts (decodeImage), encode-output.ts (encodeOutput: JPEG background, WebP fallback), webp.ts, font.ts, canvas-limit.ts
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
                           zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
@@ -199,7 +199,7 @@ Versions read from npm on 10 December 2026 **[Fact]**. Pin exact versions at set
 | Resize, crop, rotate, blur, watermark, convert, add text, border, rounded corners, stitch | Canvas / `OffscreenCanvas` | Browser | Jellykit does the same [Fact]. `fillText` and `roundRect` work in a Worker [Fact, browser test]. Bangla text with Hind Siliguri from bytes the page hands over, through `addFont`: the Worker draws the main thread's glyphs in all 3 [Fact, M3 step 1b, D-090]. Add the font before a font string names it, and draw on a fresh canvas |
 | Filters | Own pixel loops on `ImageData` | | Not `ctx.filter`: Safari lacks it, especially on `OffscreenCanvas` [Claim] |
 | Favicon and ICO | Own ICO writer (PNG entries) | | About 30 lines. `file` and Pillow read it [Fact, spike] |
-| WebP output on Safari | `@jsquash/webp` 1.5.0, loaded only when Canvas cannot encode WebP | Apache-2.0 | D-028. Safari returns PNG for WebP [Claim]. A test-only switch forces it in CI, in all 3 browsers (D-089). Encodes in our Worker in all 3 [Fact, M3 step 1] |
+| WebP output on Safari | `@jsquash/webp` 1.5.0, loaded only when Canvas cannot encode WebP | Apache-2.0 | D-028. Safari returns PNG for WebP [Claim]. `?webp-fallback` in a tool page's URL forces it, so CI runs it in all 3 browsers (D-089, D-098). Encodes in our Worker in all 3 [Fact, M3 step 1] |
 | Remove metadata | Own segment walker: delete EXIF, XMP and IPTC segments from JPEG, PNG and WebP. Lossless, no re-encode | | About 150 lines with tests [Estimate]. D-020 |
 | OCR (v1.x) | Tesseract.js 7.0.0 | Apache-2.0 | Engine about 3.5 MB + 3 MB English data [Fact, N09] |
 | Remove background (v1.x, gated) | `@huggingface/transformers` 4.3.2 or `onnxruntime-web` 1.31.1, u2netp (4.6 MB) + SlimSAM (13.8 MB) | Apache-2.0, MIT | Quality test first |
@@ -233,7 +233,7 @@ Each one is a [Claim] until a spike or a test confirms it. Confirm it in the mil
 | Readers accept `%PDF-` within the first 1024 bytes | Open a fixture with 100 junk bytes first in PDF.js and poppler | M1 (magic bytes). **Poppler confirmed:** `pdfinfo` reads `fixtures/junk-before-header.pdf`. **PDF.js confirmed** in M2 step 1 (`test/pdfjs.test.ts`) |
 | Canvas fills transparent pixels with black when encoding JPEG | Encode a transparent PNG to JPEG in all 3 browsers | M1 (encoder helper). **Confirmed** in Chromium, Firefox and WebKit (`e2e/canvas-claims.e2e.ts`). Tools must paint a background first |
 | `createImageBitmap` applies EXIF orientation by default in all 3 browsers | Decode an orientation-6 JPEG and check the width and height | M1. **Confirmed** in all 3 (`fixtures/orientation-6.jpg`, `e2e/canvas-claims.e2e.ts`) |
-| Safari cannot encode WebP from a canvas (D-028) | Encode WebP and check `blob.type` | M1 found: Playwright's WebKit on Linux **does** encode WebP, so CI cannot test the Safari fallback without a test-only switch that forces it (D-089). Safari on macOS stays unchecked [Claim]. `encodeImage` fails on any fallback, so a wrong guess shows as an error, not a PNG |
+| Safari cannot encode WebP from a canvas (D-028) | Encode WebP and check `blob.type` | M1 found: Playwright's WebKit on Linux **does** encode WebP, so CI cannot test the Safari fallback without a switch that forces it (`?webp-fallback`, D-089, D-098). Safari on macOS stays unchecked [Claim]. `encodeImage` fails on any fallback, so a wrong guess shows as an error, not a PNG |
 | `fflate` stores UTF-8 file names readable by Windows and macOS unzip | Zip a file named in Bangla, open it on both | M1 (ZIP download). **Partly confirmed:** fflate sets the UTF-8 flag (bit 11) for every non-ASCII name (its source, and an engine test), and a Bangla name round-trips in Playwright. Not yet opened in Windows or macOS unzip |
 
 ### Own WASM codecs (D-022, v1.x)
@@ -354,6 +354,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/fixture.ts` | Not a test: the one `fixture(name)` helper the engine tests share |
 | `packages/engine/test/worker.test.ts` | Protocol parsing, the Worker side, the runner (one job at a time, cancel, crash, unreadable message), the PDF.js handshake skip (D-062), `inspect` and its answer parser (D-067), `render` (bad requests, the file sent once per Worker), the pdf-shell test tool, and reverse-bytes in a real module Worker; a render that loses the Worker to a run while it reads its file keeps the open file known |
 | `packages/engine/test/output.test.ts` | Output names (suffix, unique, NFC, no folder separators), "never a bigger file", and UTF-8 names in a ZIP |
+| `packages/engine/test/decode.test.ts` | `decodeImage` with a fake browser decoder: the type and the animation flag from the real fixtures, a PDF and an unknown file refused before decoding, a failed decode is `broken-image` |
 | `packages/engine/test/image-fixtures.test.ts` | The M3 image fixtures have their stated type, orientation 6 reads behind XMP and IPTC segments, each metadata chunk is present, and only `animated.webp` is animated |
 | `packages/engine/test/encode.test.ts` | `encodeImage` fails with a typed error when the browser returns another type |
 | `packages/engine/test/pdf-open.test.ts` | `openPdf` on the fixtures: plain PDFs open, every encrypted one is refused, broken files fail, metadata is left alone. `openWithPassword`: user or owner password, owner only for a restricted PDF, missing and wrong passwords. `copyLosses` finds form fields, bookmarks and a signature |
@@ -394,7 +395,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/remove-metadata.e2e.ts` | The real Remove metadata page: hidden data shown on add, removed, what is left shown, the download holds no author; no keep checkbox without attachments; a protected PDF refused |
 | `apps/site/e2e/compress.e2e.ts` | The real Compress page with each browser's own JPEG encoder: the scan shrinks by more than half and downloads as `scanned-compressed.pdf`; a PDF that cannot shrink is kept, with no download |
 | `apps/site/e2e/canvas-worker.e2e.ts` | In our Worker, in all 3 browsers: Bangla in Hind Siliguri draws the main thread's glyphs, not the fallback's (D-090); `canvasFits` finds the longest side and passes an 8192 x 8192 canvas (D-095); halving step by step downscales without moiré (D-097) |
-| `apps/site/e2e/webp.e2e.ts` | The `@jsquash/webp` fallback encodes in our Worker in all 3 browsers, keeps colour and transparency, and loads one `.wasm` file from our own origin (M3 step 1, D-096) |
+| `apps/site/e2e/webp.e2e.ts` | Through `encodeOutput`, in our Worker in all 3 browsers: the forced `@jsquash/webp` fallback keeps colour and transparency and loads one `.wasm` file from our own origin (M3 step 1, D-089, D-096); a JPEG gets white behind transparent areas (M3 step 3, D-037) |
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |

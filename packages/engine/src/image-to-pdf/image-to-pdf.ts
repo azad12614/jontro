@@ -8,6 +8,7 @@ import {
 } from "@cantoo/pdf-lib";
 
 import { detectFileType } from "../file-type";
+import { decodeImage } from "../image/decode";
 import { encodeImage } from "../image/encode";
 import { isAnimated, jpegOrientation, type Orientation } from "../image/read-header";
 import { ownBytes } from "../pdf/copy-pages";
@@ -106,12 +107,9 @@ async function decodeToPng(
   | { readonly ok: true; readonly bytes: Uint8Array<ArrayBuffer> }
   | { readonly ok: false; readonly error: EngineError }
 > {
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(new Blob([bytes]));
-  } catch {
-    return brokenImage;
-  }
+  const decoded = await decodeImage(bytes);
+  if (!decoded.ok) return decoded;
+  const { bitmap } = decoded;
   const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
   const context = canvas.getContext("2d");
   if (context === null) return { ok: false, error: { kind: "internal" } };
