@@ -95,6 +95,11 @@ export interface ToolRunner {
     width: number,
     rotation: number,
   ): Promise<RenderResult>;
+  /**
+   * `render` with the tool's own options: a PDF page's `{ page, width, rotation }`, or the Filters
+   * settings (D-093). The file's bytes go once; later previews send only the options.
+   */
+  preview(tool: string, file: Blob, options: unknown): Promise<RenderResult>;
   /** Stops the running job by terminating the Worker. The next run starts a new one. */
   cancel(): void;
   /**
@@ -204,7 +209,10 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
       if (answer.type !== "inspected") return wrongAnswer();
       return { ok: true, info: answer.info };
     },
-    async render(tool, file, page, width, rotation) {
+    render(tool, file, page, width, rotation) {
+      return this.preview(tool, file, { page, width, rotation });
+    },
+    async preview(tool, file, options) {
       if (active !== undefined) return { ok: false, error: { kind: "busy" } };
       const send = file !== openFile;
       const bytes = send ? await readBytes(file) : undefined;
@@ -214,13 +222,7 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
       if (busy()) return { ok: false, error: { kind: "busy" } };
       // Until the Worker confirms it opened the new file, it holds no file we know of.
       if (send) openFile = undefined;
-      const answer = await start(
-        "render",
-        tool,
-        { page, width, rotation },
-        inputs,
-        () => undefined,
-      );
+      const answer = await start("render", tool, options, inputs, () => undefined);
       if ("kind" in answer) return { ok: false, error: answer };
       if (answer.type !== "rendered") return wrongAnswer();
       if (send) openFile = file;

@@ -52,8 +52,9 @@ export interface FileInfo {
 
 /**
  * `run` runs the tool. `inspect` reads one file (`inputs[0]`) and answers with its `FileInfo`.
- * `render` draws one page of a PDF as a thumbnail; its options are `{ page, width, rotation }` and its inputs
- * are the file, or nothing to reuse the file the Worker already holds open.
+ * `render` draws a preview: one page of a PDF as a thumbnail (options `{ page, width, rotation }`), or
+ * a small filtered copy of an image (the Filters settings, D-093). Its inputs are the file, or nothing
+ * to reuse the file the Worker already holds open.
  */
 export interface RunRequest {
   readonly type: "run" | "inspect" | "render";

@@ -33,7 +33,9 @@
     "./compress-image/worker": "./src/compress-image/worker.ts",
     "./remove-photo-metadata/worker": "./src/remove-photo-metadata/worker.ts",
     "./image-border/worker": "./src/image-border/worker.ts",
-    "./combine/worker": "./src/combine/worker.ts"
+    "./combine/worker": "./src/combine/worker.ts",
+    "./filters/worker": "./src/filters/worker.ts",
+    "./blur/worker": "./src/blur/worker.ts"
   },
   "scripts": {
     "test": "bun test",
