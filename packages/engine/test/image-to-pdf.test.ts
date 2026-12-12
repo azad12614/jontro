@@ -3,7 +3,8 @@ import { expect, test } from "bun:test";
 import { PDFDocument } from "@cantoo/pdf-lib";
 
 import { imageToPdfTool, orientationMatrix } from "../src/image-to-pdf/image-to-pdf";
-import { isAnimated, jpegOrientation } from "../src/image/read-header";
+import { jpegOrientation } from "../src/image/jpeg-metadata";
+import { isAnimated } from "../src/image/read-header";
 import { fixture } from "./fixture";
 
 // WebP, BMP and GIF need the browser's decoder, which Bun lacks: they are proven in all three

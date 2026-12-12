@@ -1,6 +1,6 @@
 import { PDFArray, type PDFDict, PDFName, PDFNumber, PDFRawStream, PDFRef } from "@cantoo/pdf-lib";
 
-import { jpegOrientation } from "../image/read-header";
+import { jpegOrientation } from "../image/jpeg-metadata";
 import { ownBytes } from "../pdf/copy-pages";
 import { copyLosses, openPdf } from "../pdf/open";
 import type { WorkerTool } from "../worker/serve-tool";

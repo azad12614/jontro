@@ -10,7 +10,9 @@ import {
 import { detectFileType } from "../file-type";
 import { decodeImage } from "../image/decode";
 import { encodeImage } from "../image/encode";
-import { isAnimated, jpegOrientation, type Orientation } from "../image/read-header";
+import type { Orientation } from "../image/exif";
+import { jpegOrientation } from "../image/jpeg-metadata";
+import { isAnimated } from "../image/read-header";
 import { ownBytes } from "../pdf/copy-pages";
 import type { EngineError } from "../worker/protocol";
 import type { WorkerTool } from "../worker/serve-tool";

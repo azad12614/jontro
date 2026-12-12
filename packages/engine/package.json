@@ -30,7 +30,8 @@
     "./convert/worker": "./src/convert/worker.ts",
     "./crop-image/worker": "./src/crop-image/worker.ts",
     "./resize/worker": "./src/resize/worker.ts",
-    "./compress-image/worker": "./src/compress-image/worker.ts"
+    "./compress-image/worker": "./src/compress-image/worker.ts",
+    "./remove-photo-metadata/worker": "./src/remove-photo-metadata/worker.ts"
   },
   "scripts": {
     "test": "bun test",

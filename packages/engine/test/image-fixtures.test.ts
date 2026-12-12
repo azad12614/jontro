@@ -3,7 +3,8 @@
 import { describe, expect, test } from "bun:test";
 
 import { detectFileType, type FileType } from "../src/file-type";
-import { isAnimated, jpegOrientation } from "../src/image/read-header";
+import { jpegOrientation } from "../src/image/jpeg-metadata";
+import { isAnimated } from "../src/image/read-header";
 import { fixture } from "./fixture";
 
 const text = (bytes: Uint8Array) => new TextDecoder("latin1").decode(bytes);
