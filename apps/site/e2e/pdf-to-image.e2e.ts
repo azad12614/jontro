@@ -8,7 +8,7 @@ import { fixture } from "./fixture";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-  await page.goto("/tools/pdf-to-image/");
+  await page.goto("/pdf/pdf-to-image/");
   await waitForToolPrepared(page);
 });
 
@@ -44,7 +44,7 @@ test("WebP works through our own encoder too (D-058, ?webp-fallback)", async ({ 
   page.on("response", (response) => {
     if (new URL(response.url()).pathname.endsWith(".wasm")) wasm.push(response.url());
   });
-  await page.goto("/tools/pdf-to-image/?webp-fallback");
+  await page.goto("/pdf/pdf-to-image/?webp-fallback");
   await waitForToolPrepared(page);
   await addPdf(page, "hello.pdf");
   await page.getByLabel("WebP (smallest files, newer apps)").check();

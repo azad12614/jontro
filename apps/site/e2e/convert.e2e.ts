@@ -10,7 +10,7 @@ import { waitForToolPrepared } from "./tool-ready";
 
 async function open(page: Page, search = ""): Promise<void> {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-  await page.goto(`/tools/convert-image/${search}`);
+  await page.goto(`/images/convert-image/${search}`);
   await waitForToolPrepared(page);
 }
 

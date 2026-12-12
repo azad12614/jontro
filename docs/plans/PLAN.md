@@ -125,7 +125,7 @@ Compress (with target size), resize, convert, crop/rotate/flip, remove metadata 
 
 **Plan agreed (12 December 2026):** D-113 to D-123.
 
-**Progress:** step 1a done (12 December 2026): `site` is the `workers.dev` address in `astro.config.ts`, and the empty `faq` slot is gone from `ToolLayout.astro`. Next: step 1b (routes).
+**Progress:** step 1a done (12 December 2026): `site` is the `workers.dev` address in `astro.config.ts`, and the empty `faq` slot is gone from `ToolLayout.astro`. Step 1b done: every tool page moved under `/pdf/` or `/images/` by its registry category, `toolPath` builds every link, and `public/_redirects` sends each old `/tools/<slug>/` URL there with a 301 (D-121). Next: step 2.
 
 **[Estimate]** With the feasibility factor (1.3 to 1.5), about 26 to 30 h. Steps are in order, shared parts first. Each step is one commit and under about 400 changed lines; split a step that grows past that.
 

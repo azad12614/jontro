@@ -8,7 +8,7 @@ import { waitForToolPrepared } from "./tool-ready";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-  await page.goto("/tools/watermark-image/");
+  await page.goto("/images/watermark-image/");
   await waitForToolPrepared(page);
 });
 

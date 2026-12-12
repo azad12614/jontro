@@ -9,7 +9,7 @@ import { waitForToolPrepared } from "./tool-ready";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-  await page.goto("/tools/favicon-maker/");
+  await page.goto("/images/favicon-maker/");
   await waitForToolPrepared(page);
   // 200 x 100, red: fitted, it fills the middle half of each square.
   const base64 = await page.evaluate(async () => {

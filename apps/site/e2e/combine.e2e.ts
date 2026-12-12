@@ -10,7 +10,7 @@ import { waitForToolPrepared } from "./tool-ready";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-  await page.goto("/tools/combine-images/");
+  await page.goto("/images/combine-images/");
   await waitForToolPrepared(page);
 });
 

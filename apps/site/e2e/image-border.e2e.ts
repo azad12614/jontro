@@ -8,7 +8,7 @@ import { waitForToolPrepared } from "./tool-ready";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-  await page.goto("/tools/image-border/");
+  await page.goto("/images/image-border/");
   await waitForToolPrepared(page);
   // Stored 400 x 300 with orientation 6: upright it is 300 x 400.
   await page.getByLabel("Add an image").setInputFiles(fixture("phone-gps.jpg"));

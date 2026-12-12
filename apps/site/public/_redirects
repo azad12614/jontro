@@ -1,0 +1,29 @@
+# Old tool URLs, before tools moved under their category (D-121). One 301 per tool, kept so links and
+# search results to /tools/<slug>/ still land. src/lib/redirects.test.ts checks this list against the registry.
+/tools/merge-pdf/ /pdf/merge-pdf/ 301
+/tools/split-pdf/ /pdf/split-pdf/ 301
+/tools/organize-pdf/ /pdf/organize-pdf/ 301
+/tools/image-to-pdf/ /pdf/image-to-pdf/ 301
+/tools/pdf-to-image/ /pdf/pdf-to-image/ 301
+/tools/watermark-pdf/ /pdf/watermark-pdf/ 301
+/tools/pdf-page-numbers/ /pdf/pdf-page-numbers/ 301
+/tools/protect-pdf/ /pdf/protect-pdf/ 301
+/tools/unlock-pdf/ /pdf/unlock-pdf/ 301
+/tools/compress-pdf/ /pdf/compress-pdf/ 301
+/tools/pdf-to-text/ /pdf/pdf-to-text/ 301
+/tools/remove-pdf-metadata/ /pdf/remove-pdf-metadata/ 301
+/tools/crop-pdf/ /pdf/crop-pdf/ 301
+/tools/pdf-inspector/ /pdf/pdf-inspector/ 301
+/tools/compress-image/ /images/compress-image/ 301
+/tools/resize-image/ /images/resize-image/ 301
+/tools/convert-image/ /images/convert-image/ 301
+/tools/crop-image/ /images/crop-image/ 301
+/tools/remove-photo-metadata/ /images/remove-photo-metadata/ 301
+/tools/watermark-image/ /images/watermark-image/ 301
+/tools/blur-image/ /images/blur-image/ 301
+/tools/image-filters/ /images/image-filters/ 301
+/tools/add-text-to-image/ /images/add-text-to-image/ 301
+/tools/image-border/ /images/image-border/ 301
+/tools/favicon-maker/ /images/favicon-maker/ 301
+/tools/image-to-base64/ /images/image-to-base64/ 301
+/tools/combine-images/ /images/combine-images/ 301

@@ -9,7 +9,7 @@ import { fixture, makeUnreadable } from "./fixture";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-  await page.goto("/tools/merge-pdf/");
+  await page.goto("/pdf/merge-pdf/");
   await waitForToolPrepared(page);
 });
 

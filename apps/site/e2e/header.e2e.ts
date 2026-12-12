@@ -17,7 +17,7 @@ test("the All tools menu lists 7 tools per live category and closes on Esc", asy
   await expect(menu.getByRole("link")).toHaveCount(14);
   await expect(menu.getByRole("link", { name: "Merge PDF" })).toHaveAttribute(
     "href",
-    "/tools/merge-pdf/",
+    "/pdf/merge-pdf/",
   );
   // No "All N" links until the category pages exist (D-049).
   await expect(menu.getByRole("link", { name: /^All \d+/ })).toHaveCount(0);
@@ -52,7 +52,7 @@ test("search groups results by category and opens the selected tool with Enter",
   await expect(search).toHaveAttribute("aria-activedescendant", "search-option-compress-image");
 
   await search.press("Enter");
-  await expect(page).toHaveURL(/\/tools\/compress-image\/$/);
+  await expect(page).toHaveURL(/\/images\/compress-image\/$/);
 });
 
 test("search says when nothing matches and closes on Esc", async ({ page }) => {
@@ -82,7 +82,7 @@ test("on a phone the header fits: icon keys for All tools and search, and search
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/tools/merge-pdf/");
+  await page.goto("/pdf/merge-pdf/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 
   // The keys keep their names for screen readers, and are 44px squares (D-087).

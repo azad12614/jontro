@@ -8,7 +8,7 @@ import { fixture } from "./fixture";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-  await page.goto("/tools/image-to-pdf/");
+  await page.goto("/pdf/image-to-pdf/");
   await waitForToolPrepared(page);
 });
 

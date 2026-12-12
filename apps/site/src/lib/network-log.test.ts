@@ -13,7 +13,7 @@ describe("describeRequest", () => {
     expect(
       describeRequest(
         {
-          name: `${ORIGIN}/tools/merge-pdf/`,
+          name: `${ORIGIN}/pdf/merge-pdf/`,
           entryType: "navigation",
           initiatorType: "navigation",
         },
@@ -21,7 +21,7 @@ describe("describeRequest", () => {
       ),
     ).toEqual({
       method: "GET",
-      address: "/tools/merge-pdf/ (this page)",
+      address: "/pdf/merge-pdf/ (this page)",
       owner: "this site",
       what: "document",
     });

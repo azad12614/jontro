@@ -20,12 +20,19 @@ export const UPCOMING_CATEGORIES = [
   { id: "office", label: "Office conversion", version: "v4" },
 ] as const;
 
-export function toolPath(slug: string): string {
-  return `/tools/${slug}/`;
+/** The top folder of each category: its page and its tools live under it (D-121). */
+const CATEGORY_FOLDERS = { pdf: "pdf", image: "images" } as const satisfies Record<
+  ToolCategory,
+  string
+>;
+
+/** A tool lives under its category's folder, for example `/images/compress-image/` (D-121). */
+export function toolPath({ slug, category }: Pick<Tool, "slug" | "category">): string {
+  return `/${CATEGORY_FOLDERS[category]}/${slug}/`;
 }
 
 export interface Tool {
-  /** The page lives at `/tools/<slug>/`. Lowercase words joined by hyphens. */
+  /** The last part of the page path (`toolPath`). Lowercase words joined by hyphens. */
   readonly slug: string;
   readonly name: string;
   readonly category: ToolCategory;

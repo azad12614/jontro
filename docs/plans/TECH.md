@@ -110,6 +110,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `apps/site/components.json` | Where shadcn/ui parts go when a tool needs one (none in use since D-056) |
 | `apps/site/playwright.config.ts` | Browsers, the test port 4329, the test servers. On CI: one retry with a trace, and the HTML report (D-086). Firefox gets an empty `browser.download.viewableInternally.enabledTypes`: it saves a WebP and then opens it in a tab, and Playwright reports no download (M3 step 4a) |
 | `apps/site/public/_headers` | Cloudflare response headers, including the rest of the CSP, and `no-cache` for `sw.js` |
+| `apps/site/public/_redirects` | Cloudflare 301 redirects from the old `/tools/<slug>/` URLs to the category paths (D-121), checked against the registry by `src/lib/redirects.test.ts` |
 | `apps/site/public/sw.js` | The service worker: offline use after one visit (D-054) |
 | `apps/site/public/sw-kill-switch.js` | The kill switch: copy it over `sw.js` and deploy to clear every cache (D-036, D-054) |
 
@@ -120,7 +121,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 ```
 jontro/
   apps/site/              Astro + React islands + shadcn/ui
-    src/pages/            index.astro (home), 404.astro, tools/ (one page per tool, static HTML),
+    src/pages/            index.astro (home), 404.astro, pdf/ and images/ (one page per tool, static HTML, D-121),
                           test/ (tool shell test pages, and probe/ spike pages, built only with JONTRO_TEST_PAGES=1, D-048)
     src/layouts/          BaseLayout.astro: the page frame (SiteHeader, the footer, the theme script),
                           ToolLayout.astro: the shared tool page (M1 step 5)
@@ -135,6 +136,7 @@ jontro/
                           offline.ts (registers the service worker, D-054)
     src/styles/           global.css (Tailwind theme), tokens.css (copy of the design tokens)
     public/_headers       CSP and other headers for Cloudflare
+    public/_redirects     301s from the old /tools/<slug>/ URLs (D-121)
     public/sw.js          the service worker, and sw-kill-switch.js (D-054)
     src/test-probes/      Worker code for spike probe pages (test build only, D-048)
     e2e/                  Playwright tests

@@ -9,7 +9,7 @@ import { waitForToolPrepared } from "./tool-ready";
 
 async function open(page: Page, image: string, search = ""): Promise<void> {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-  await page.goto(`/tools/crop-image/${search}`);
+  await page.goto(`/images/crop-image/${search}`);
   await waitForToolPrepared(page);
   await page.getByLabel("Add an image").setInputFiles(fixture(image));
   await expect(page.getByLabel("Width (px)")).toBeVisible();

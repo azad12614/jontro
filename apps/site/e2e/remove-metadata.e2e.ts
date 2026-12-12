@@ -8,7 +8,7 @@ import { fixture } from "./fixture";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-  await page.goto("/tools/remove-pdf-metadata/");
+  await page.goto("/pdf/remove-pdf-metadata/");
   await waitForToolPrepared(page);
 });
 

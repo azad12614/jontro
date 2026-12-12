@@ -11,7 +11,7 @@ import { waitForToolPrepared } from "./tool-ready";
 
 async function open(page: Page): Promise<void> {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-  await page.goto("/tools/compress-image/");
+  await page.goto("/images/compress-image/");
   await waitForToolPrepared(page);
 }
 

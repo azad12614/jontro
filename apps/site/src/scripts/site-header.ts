@@ -90,7 +90,7 @@ export function startSiteHeader(): void {
         for (const tool of group.tools) {
           const option = document.createElement("a");
           option.id = `search-option-${tool.slug}`;
-          option.href = toolPath(tool.slug);
+          option.href = toolPath(tool);
           option.setAttribute("role", "option");
           option.setAttribute("aria-selected", "false");
           option.tabIndex = -1;

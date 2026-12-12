@@ -8,7 +8,7 @@ import { waitForToolPrepared } from "./tool-ready";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-  await page.goto("/tools/add-text-to-image/");
+  await page.goto("/images/add-text-to-image/");
   await waitForToolPrepared(page);
   await page.getByLabel("Add an image").setInputFiles(await solidPng(page, 400, 300));
   await expect(page.getByRole("img", { name: "Preview with the text" })).toBeVisible();
