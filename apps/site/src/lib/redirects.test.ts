@@ -13,6 +13,8 @@ describe("_redirects", () => {
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line !== "" && !line.startsWith("#"));
-    expect(rules).toEqual(TOOLS.map((tool) => `/tools/${tool.slug}/ ${toolPath(tool)} 301`));
+    const expected = TOOLS.map((tool) => `/tools/${tool.slug}/ ${toolPath(tool)} 301`);
+    // Rule order does not matter here: every rule matches one exact path.
+    expect([...rules].sort()).toEqual([...expected].sort());
   });
 });

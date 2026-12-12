@@ -1,0 +1,31 @@
+---
+// A category page (D-121): the title, the lead, the network log, then every tool of the category in
+// registry order. The menu's "All N" links lead here.
+import NetworkLog from "@/components/NetworkLog.astro";
+import ToolIndex from "@/components/ToolIndex.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { CATEGORIES, type ToolCategory, TOOLS } from "@/lib/tools";
+
+interface Props {
+  category: ToolCategory;
+}
+
+const found = CATEGORIES.find(({ id }) => id === Astro.props.category);
+if (found === undefined) throw new Error(`No category "${Astro.props.category}" in the registry`);
+const { id, label, lead } = found;
+const tools = TOOLS.filter((tool) => tool.category === id);
+---
+
+<BaseLayout title={`${label} | Jontro`} description={lead}>
+  <h1 class="font-display text-[clamp(3rem,6vw,4.75rem)] leading-[0.95] font-bold text-ink uppercase">
+    {label}
+  </h1>
+  <p class="mt-4 max-w-[60ch] text-lg text-pretty text-muted">{lead}</p>
+  <p class="mt-2 font-data text-[0.8125rem] text-muted">{tools.length} tools</p>
+  <div class="mt-8 max-w-[720px]">
+    <NetworkLog />
+  </div>
+  <div class="mt-10">
+    <ToolIndex category={id} tools={tools} />
+  </div>
+</BaseLayout>

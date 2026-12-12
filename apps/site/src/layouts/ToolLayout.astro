@@ -4,6 +4,7 @@
 // gets its slot now and its content in M4 step 5 (D-117). The FAQ waits for v1.x (D-116).
 import NetworkLog from "@/components/NetworkLog.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { CATEGORIES, categoryPath, toolPath, TOOLS } from "@/lib/tools";
 
 interface Props {
   name: string;
@@ -11,21 +12,37 @@ interface Props {
   description: string;
   /** One or two sentences under the title. */
   lead: string;
-  /** Shown as plain text until the category pages exist in M4 (D-049). */
-  categoryLabel: string;
   /** What the tool cannot do (DESIGN.md: a tool says what it cannot do). */
   limits: string;
   howTo: readonly string[];
   noindex?: boolean;
 }
 
-const { name, description, lead, categoryLabel, limits, howTo, noindex = false } = Astro.props;
+const { name, description, lead, limits, howTo, noindex = false } = Astro.props;
+
+// The breadcrumb's category comes from the registry, found by this page's path. Only the test
+// pages (D-048) are not in the registry; they show the tool name alone.
+const withSlash = (path: string): string => (path.endsWith("/") ? path : `${path}/`);
+const tool = TOOLS.find((entry) => toolPath(entry) === withSlash(Astro.url.pathname));
+if (tool === undefined && !Astro.url.pathname.startsWith("/test/")) {
+  throw new Error(`${Astro.url.pathname} uses ToolLayout but is not in the tool registry`);
+}
+const category = CATEGORIES.find(({ id }) => id === tool?.category);
 ---
 
 <BaseLayout title={`${name} | Jontro`} description={description} noindex={noindex}>
   <nav aria-label="Breadcrumb" class="mb-3 flex gap-2 text-sm text-muted">
-    <span>{categoryLabel}</span>
-    <span aria-hidden="true">/</span>
+    {category && (
+      <>
+        <a
+          href={categoryPath(category.id)}
+          class="text-link underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          {category.label}
+        </a>
+        <span aria-hidden="true">/</span>
+      </>
+    )}
     <span aria-current="page">{name}</span>
   </nav>
   <h1 class="font-display text-[clamp(2.5rem,5vw,3.75rem)] leading-[0.95] font-bold text-ink uppercase">

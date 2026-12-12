@@ -129,8 +129,8 @@ jontro/
                           shell/ (shared tool parts: InputTray, RunPanel, useToolRunner, RadioGroup, TextField, and for PDFs
                           useSinglePdf (one PDF in the tray, inspected on add), PageRangeField, PageList, PasswordField,
                           PositionGrid and CopyLossNote). PdfShellTool is the M2 test tool
-    src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), ui/ (shadcn parts, copied in only when a tool needs one, D-056; none yet)
-    src/lib/              small shared helpers: tools.ts (the tool registry, M1 step 2), search.ts (header search), network-log.ts (log rows and summary text), pdf-text.ts (page range and "will be lost" sentences), download.ts, zip.ts
+    src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), CategoryPage.astro and ToolIndex.astro (the category pages and their numbered tool grid, D-121), ui/ (shadcn parts, copied in only when a tool needs one, D-056; none yet)
+    src/lib/              small shared helpers: tools.ts (the tool registry in demand order, its paths and category leads; M1 step 2, D-120, D-121), search.ts (header search), network-log.ts (log rows and summary text), pdf-text.ts (page range and "will be lost" sentences), download.ts, zip.ts
                           (loads the ZIP code on idle), limits.ts (the large file warning placeholder)
     src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour), network-log.ts (fills the log live),
                           offline.ts (registers the service worker, D-054)

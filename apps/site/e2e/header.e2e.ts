@@ -14,13 +14,20 @@ test("the All tools menu lists 7 tools per live category and closes on Esc", asy
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole("link")).toHaveCount(14);
+  // 7 tools and an "All N" link per live category (D-120).
+  await expect(menu.getByRole("link")).toHaveCount(16);
   await expect(menu.getByRole("link", { name: "Merge PDF" })).toHaveAttribute(
     "href",
     "/pdf/merge-pdf/",
   );
-  // No "All N" links until the category pages exist (D-049).
-  await expect(menu.getByRole("link", { name: /^All \d+/ })).toHaveCount(0);
+  await expect(menu.getByRole("link", { name: "All 14 PDF tools" })).toHaveAttribute(
+    "href",
+    "/pdf/",
+  );
+  await expect(menu.getByRole("link", { name: "All 13 Image tools" })).toHaveAttribute(
+    "href",
+    "/images/",
+  );
   await expect(menu.getByText("Coming in v2")).toBeVisible();
 
   await page.keyboard.press("Escape");

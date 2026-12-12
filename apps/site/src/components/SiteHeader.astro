@@ -1,12 +1,11 @@
 ---
 // The rail header from DESIGN.md (Navigation): brand, the All tools menu, the search and the theme
 // switch. The menu is plain HTML built from the registry. Menu and search behaviour is a plain
-// script, no React (D-047, D-050). No "All N" links and no "How privacy works" link until their
-// pages exist in M4 (D-049).
+// script, no React (D-047, D-050). No "How privacy works" link until its page exists in M4 step 4.
 import { ThemeSwitch } from "@/islands/ThemeSwitch";
-import { CATEGORIES, TOOLS, toolPath, UPCOMING_CATEGORIES } from "@/lib/tools";
+import { CATEGORIES, categoryPath, TOOLS, toolPath, UPCOMING_CATEGORIES } from "@/lib/tools";
 
-/** DESIGN.md: each menu column shows the first 7 tools of its category. */
+/** DESIGN.md: each menu column shows the first 7 tools of its category, in demand order (D-120). */
 const MENU_TOOLS_PER_CATEGORY = 7;
 
 // Full class names, so Tailwind finds them in the source.
@@ -160,13 +159,13 @@ const menuHeading =
     class="absolute inset-x-0 top-full border-b-3 border-line bg-panel text-ink"
   >
     <div class="mx-auto grid max-w-[1240px] grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-6 px-6 py-6">
-      {CATEGORIES.map(({ id, label }) => (
-        <div>
-          <h2 class:list={[menuHeading, INK[id]]}>{label}</h2>
-          <ul>
-            {TOOLS.filter((tool) => tool.category === id)
-              .slice(0, MENU_TOOLS_PER_CATEGORY)
-              .map((tool) => (
+      {CATEGORIES.map(({ id, label }) => {
+        const tools = TOOLS.filter((tool) => tool.category === id);
+        return (
+          <div>
+            <h2 class:list={[menuHeading, INK[id]]}>{label}</h2>
+            <ul>
+              {tools.slice(0, MENU_TOOLS_PER_CATEGORY).map((tool) => (
                 <li>
                   <a
                     href={toolPath(tool)}
@@ -176,9 +175,20 @@ const menuHeading =
                   </a>
                 </li>
               ))}
-          </ul>
-        </div>
-      ))}
+            </ul>
+            <a
+              href={categoryPath(id)}
+              class:list={[
+                "mt-1 inline-block py-1.5 font-semibold text-link underline underline-offset-4",
+                onLightFocus,
+              ]}
+            >
+              All {tools.length}
+              <span class="sr-only"> {label}</span>
+            </a>
+          </div>
+        );
+      })}
       {UPCOMING_CATEGORIES.map(({ id, label, version }) => (
         <div>
           <h2 class:list={[menuHeading, INK[id]]}>{label}</h2>

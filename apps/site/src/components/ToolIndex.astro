@@ -1,0 +1,40 @@
+---
+// The tool index (DESIGN.md, Cards and Category Band): a 3px frame of 1px ruled cells, each with a
+// numeral in the category ink, the tool name and its one-line description, in registry order.
+import { type Tool, type ToolCategory, toolPath } from "@/lib/tools";
+
+interface Props {
+  category: ToolCategory;
+  tools: readonly Tool[];
+}
+
+const { category, tools } = Astro.props;
+
+// Full class names, so Tailwind finds them in the source.
+const INK = { pdf: "text-pdf", image: "text-image" } as const satisfies Record<
+  ToolCategory,
+  string
+>;
+---
+
+<ol class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] border-3 border-line bg-panel">
+  {tools.map((tool, index) => (
+    <li class="-mr-px -mb-px border-r border-b border-line">
+      <a
+        href={toolPath(tool)}
+        class="grid h-full grid-cols-[52px_1fr] gap-3 p-4 text-ink no-underline hover:bg-sunk focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+      >
+        <span
+          aria-hidden="true"
+          class:list={["font-display text-[2.5rem] leading-none font-bold", INK[category]]}
+        >
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <span>
+          <strong class="block text-[1.0625rem] font-semibold">{tool.name}</strong>
+          <small class="mt-0.5 block text-sm leading-snug text-muted">{tool.description}</small>
+        </span>
+      </a>
+    </li>
+  ))}
+</ol>

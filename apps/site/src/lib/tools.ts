@@ -7,10 +7,22 @@
 
 export type ToolCategory = "pdf" | "image";
 
-/** Live categories, in roadmap order. */
-export const CATEGORIES: readonly { readonly id: ToolCategory; readonly label: string }[] = [
-  { id: "pdf", label: "PDF tools" },
-  { id: "image", label: "Image tools" },
+/** Live categories, in roadmap order. The lead sits under the title of the category page. */
+export const CATEGORIES: readonly {
+  readonly id: ToolCategory;
+  readonly label: string;
+  readonly lead: string;
+}[] = [
+  {
+    id: "pdf",
+    label: "PDF tools",
+    lead: "Merge, split, compress, protect and convert PDFs. Every tool runs in your browser, so your files are never uploaded.",
+  },
+  {
+    id: "image",
+    label: "Image tools",
+    lead: "Compress, resize, convert, crop and mark up images. Every tool runs in your browser, so your files are never uploaded.",
+  },
 ];
 
 /** Categories not built yet (ROADMAP.md). Shown as "Coming in vN" in the menu. */
@@ -26,9 +38,14 @@ const CATEGORY_FOLDERS = { pdf: "pdf", image: "images" } as const satisfies Reco
   string
 >;
 
+/** The category page, for example `/images/` (D-121). */
+export function categoryPath(category: ToolCategory): string {
+  return `/${CATEGORY_FOLDERS[category]}/`;
+}
+
 /** A tool lives under its category's folder, for example `/images/compress-image/` (D-121). */
 export function toolPath({ slug, category }: Pick<Tool, "slug" | "category">): string {
-  return `/${CATEGORY_FOLDERS[category]}/${slug}/`;
+  return `${categoryPath(category)}${slug}/`;
 }
 
 export interface Tool {
@@ -40,7 +57,11 @@ export interface Tool {
   readonly description: string;
 }
 
-/** In roadmap order, which is also the order on the home page and in the menu. */
+/**
+ * In demand order (D-120): search demand, then privacy value, from `docs/research/launch-tools.md`;
+ * tools the research did not score come last. The menu shows the first 7 of each category, and the
+ * home page, the category pages and search follow the same order.
+ */
 export const TOOLS: readonly Tool[] = [
   // PDF (14)
   {
@@ -56,16 +77,10 @@ export const TOOLS: readonly Tool[] = [
     description: "Split by ranges, every N pages, or odd and even.",
   },
   {
-    slug: "organize-pdf",
-    name: "Organize pages",
+    slug: "compress-pdf",
+    name: "Compress PDF",
     category: "pdf",
-    description: "Rotate, delete, reorder and duplicate pages.",
-  },
-  {
-    slug: "image-to-pdf",
-    name: "Image to PDF",
-    category: "pdf",
-    description: "Turn JPG, PNG, WebP, BMP or GIF into a PDF.",
+    description: "Shrink scanned PDFs by re-encoding their images.",
   },
   {
     slug: "pdf-to-image",
@@ -74,16 +89,10 @@ export const TOOLS: readonly Tool[] = [
     description: "Save each page as JPG, PNG or WebP.",
   },
   {
-    slug: "watermark-pdf",
-    name: "Watermark PDF",
+    slug: "image-to-pdf",
+    name: "Image to PDF",
     category: "pdf",
-    description: "Stamp text or an image on every page.",
-  },
-  {
-    slug: "pdf-page-numbers",
-    name: "Page numbers",
-    category: "pdf",
-    description: "Add numbers, a header, a footer or Bates codes.",
+    description: "Turn JPG, PNG, WebP, BMP or GIF into a PDF.",
   },
   {
     slug: "protect-pdf",
@@ -98,16 +107,22 @@ export const TOOLS: readonly Tool[] = [
     description: "Remove a password you know.",
   },
   {
-    slug: "compress-pdf",
-    name: "Compress PDF",
+    slug: "organize-pdf",
+    name: "Organize pages",
     category: "pdf",
-    description: "Shrink scanned PDFs by re-encoding their images.",
+    description: "Rotate, delete, reorder and duplicate pages.",
   },
   {
-    slug: "pdf-to-text",
-    name: "PDF to text",
+    slug: "watermark-pdf",
+    name: "Watermark PDF",
     category: "pdf",
-    description: "Copy out the text of every page.",
+    description: "Stamp text or an image on every page.",
+  },
+  {
+    slug: "pdf-page-numbers",
+    name: "Page numbers",
+    category: "pdf",
+    description: "Add numbers, a header, a footer or Bates codes.",
   },
   {
     slug: "remove-pdf-metadata",
@@ -120,6 +135,12 @@ export const TOOLS: readonly Tool[] = [
     name: "Crop PDF",
     category: "pdf",
     description: "Crop pages, change the page size or add margins.",
+  },
+  {
+    slug: "pdf-to-text",
+    name: "PDF to text",
+    category: "pdf",
+    description: "Copy out the text of every page.",
   },
   {
     slug: "pdf-inspector",
@@ -153,6 +174,12 @@ export const TOOLS: readonly Tool[] = [
     description: "Crop, rotate, flip or crop to a circle.",
   },
   {
+    slug: "blur-image",
+    name: "Blur and pixelate",
+    category: "image",
+    description: "Hide faces, plates or numbers.",
+  },
+  {
     slug: "remove-photo-metadata",
     name: "Remove photo metadata",
     category: "image",
@@ -163,12 +190,6 @@ export const TOOLS: readonly Tool[] = [
     name: "Watermark image",
     category: "image",
     description: "Add your name or logo to photos.",
-  },
-  {
-    slug: "blur-image",
-    name: "Blur and pixelate",
-    category: "image",
-    description: "Hide faces, plates or numbers.",
   },
   {
     slug: "image-filters",
