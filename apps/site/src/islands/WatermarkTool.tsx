@@ -1,15 +1,24 @@
-import { detectFileType, firstNonLatin, outputName, readBytes } from "@jontro/engine";
+import {
+  detectFileType,
+  firstNonLatin,
+  outputName,
+  readBytes,
+  WATERMARK_COLORS,
+  WATERMARK_SIZES,
+} from "@jontro/engine";
 import WatermarkWorker from "@jontro/engine/watermark/worker?worker";
 import { useCallback, useId, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
+import { MarkPreview, type PreviewMark } from "@/islands/shell/MarkPreview";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { PositionGrid } from "@/islands/shell/PositionGrid";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { TextField } from "@/islands/shell/TextField";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
@@ -28,14 +37,14 @@ import {
 import { fieldLabel } from "@/islands/shell/styles";
 
 const SCALES = [
-  { value: 0.25, label: "25% of the page width" },
-  { value: 0.5, label: "50% of the page width" },
-  { value: 0.75, label: "75% of the page width" },
+  { value: 0.25, label: "25%" },
+  { value: 0.5, label: "50%" },
+  { value: 0.75, label: "75%" },
 ] as const;
 const ANGLES = [
-  { value: 0, label: "0° (flat)" },
+  { value: 0, label: "0°" },
   { value: 45, label: "45°" },
-  { value: 90, label: "90° (up the page)" },
+  { value: 90, label: "90°" },
 ] as const;
 /**
  * Watermark (PRD tool 6, D-080): text or a PNG or JPG image on the chosen pages, with opacity,
@@ -111,6 +120,24 @@ export function WatermarkTool() {
     isValidPageRange(pages, count) &&
     (kind === "text" ? textError === undefined : image !== undefined);
   const common = { kind, pages, opacity: opacity / 100, angle, place };
+  const previewPage = [...chosen].sort((a, b) => a - b)[0];
+  const previewSize = previewPage === undefined ? undefined : info?.pageSizes?.[previewPage - 1];
+  const look = { angle, place, opacity: opacity / 100 };
+  const mark: PreviewMark | undefined =
+    kind === "text"
+      ? textError === undefined
+        ? {
+            ...look,
+            kind,
+            text,
+            size: WATERMARK_SIZES[size],
+            bold: true,
+            color: `rgb(${WATERMARK_COLORS[color].map((part) => part * 255).join(" ")})`,
+          }
+        : undefined
+      : image === undefined
+        ? undefined
+        : { ...look, kind, file: image, scale };
   const options = kind === "text" ? { ...common, text, size, color } : { ...common, scale };
 
   return (
@@ -118,6 +145,17 @@ export function WatermarkTool() {
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
         <InputTray {...tray} />
         <CopyLossNote message={copyLossMessage(losses)} />
+        {file !== undefined && previewPage !== undefined && previewSize !== undefined && (
+          <MarkPreview
+            // Its own prefix: the page list beside it has the file's id as its key.
+            key={`preview-${String(file.id)}`}
+            file={file.file}
+            page={previewPage}
+            pageSize={previewSize}
+            render={renderPage}
+            mark={mark}
+          />
+        )}
         {file !== undefined && pageCount !== undefined && (
           <PageList
             key={file.id}
@@ -133,7 +171,30 @@ export function WatermarkTool() {
           />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Add watermark"
+            canRun={ready}
+            onRun={() => {
+              if (file === undefined) return;
+              const inputs =
+                kind === "image" && image !== undefined ? [file.file, image] : [file.file];
+              void run("watermark-pdf", options, inputs);
+            }}
+            onCancel={reset}
+            downloadLabel="Download PDF"
+            onDownload={() => {
+              if (file !== undefined) downloadPdf(state, outputName(file.file.name, "watermarked"));
+            }}
+            againLabel="Mark another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {pageCount !== undefined && (
           <>
             <PageRangeField
@@ -187,7 +248,7 @@ export function WatermarkTool() {
                   )}
                 </div>
                 <RadioGroup
-                  legend="Image size"
+                  legend="Image size, of the page width"
                   options={SCALES}
                   value={scale}
                   onChange={change(setScale)}
@@ -219,27 +280,7 @@ export function WatermarkTool() {
             />
           </>
         )}
-        <RunPanel
-          state={state}
-          runLabel="Add watermark"
-          canRun={ready}
-          onRun={() => {
-            if (file === undefined) return;
-            const inputs =
-              kind === "image" && image !== undefined ? [file.file, image] : [file.file];
-            void run("watermark-pdf", options, inputs);
-          }}
-          onCancel={reset}
-          downloadLabel="Download PDF"
-          onDownload={() => {
-            if (file !== undefined) downloadPdf(state, outputName(file.file.name, "watermarked"));
-          }}
-          againLabel="Mark another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

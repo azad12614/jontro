@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, type Page, test } from "@playwright/test";
 
+import { openOutput } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
 
 test.beforeEach(async ({ page }) => {
@@ -53,6 +54,7 @@ async function inkByQuarter(page: Page, bytes: Buffer) {
 }
 
 async function applyAndDownload(page: Page, button: string, download: string) {
+  await openOutput(page);
   await page.getByLabel("PNG", { exact: true }).check();
   await page.getByRole("button", { name: button }).click();
   const file = page.waitForEvent("download");
@@ -67,7 +69,7 @@ test("Latin text in the centre: ink only in the middle, the size unchanged", asy
   await page
     .getByLabel("Add images")
     .setInputFiles(await solidPng(page, "white.png", 400, 300, "#ffffff"));
-  await page.getByLabel("0° (flat)").check();
+  await page.getByLabel("0°", { exact: true }).check();
   await page.getByLabel(/^Opacity/).fill("100");
   await expect(page.getByRole("img", { name: "Preview with the watermark" })).toBeVisible();
   const { name, bytes } = await applyAndDownload(page, "Add watermark", "Download PNG");
@@ -116,10 +118,11 @@ test("an image mark tiled covers the whole image, for each image of a batch", as
   await page
     .getByLabel("Choose the mark image")
     .setInputFiles(await solidPng(page, "logo.png", 40, 20, "#1a40a6"));
-  await page.getByLabel("25% of the image width").check();
+  await page.getByLabel("25%", { exact: true }).check();
   await page.getByLabel("Tile across the image").check();
   await expect(page.getByRole("group", { name: "Position" })).toBeHidden();
   await page.getByLabel(/^Opacity/).fill("100");
+  await openOutput(page);
   await page.getByLabel("PNG", { exact: true }).check();
   await page.getByRole("button", { name: "Watermark 2 images" }).click();
   const file = page.waitForEvent("download");
@@ -135,7 +138,7 @@ test("tile puts the mark in every quarter of one image", async ({ page }) => {
   await page
     .getByLabel("Choose the mark image")
     .setInputFiles(await solidPng(page, "logo.png", 40, 20, "#1a40a6"));
-  await page.getByLabel("25% of the image width").check();
+  await page.getByLabel("25%", { exact: true }).check();
   await page.getByLabel("Tile across the image").check();
   await page.getByLabel(/^Opacity/).fill("100");
   const { bytes } = await applyAndDownload(page, "Add watermark", "Download PNG");

@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, type Page, test } from "@playwright/test";
 
+import { openOutput } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
 
 test.beforeEach(async ({ page }) => {
@@ -33,6 +34,7 @@ async function solidPng(page: Page, width: number, height: number) {
 
 /** Applies, downloads the PNG, and gives its size and the rows where white and black ink show. */
 async function applyAndRead(page: Page) {
+  await openOutput(page);
   await page.getByLabel("PNG", { exact: true }).check();
   await page.getByRole("button", { name: "Add text", exact: true }).click();
   const download = page.waitForEvent("download");

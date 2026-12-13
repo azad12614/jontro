@@ -6,6 +6,7 @@ import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { CopyButton } from "@/islands/shell/CopyButton";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
@@ -61,28 +62,30 @@ export function PdfToTextTool() {
           </div>
         )}
       </div>
-      <div className="flex-[1_1_300px]">
-        <RunPanel
-          state={state}
-          runLabel="Get text"
-          canRun={file !== undefined && ready}
-          onRun={() => {
-            if (file !== undefined) void run("pdf-to-text", undefined, [file.file]);
-          }}
-          onCancel={reset}
-          downloadLabel="Download TXT"
-          canDownload={pages !== undefined && !allScanned}
-          onDownload={() => {
-            if (file === undefined) return;
-            const name = safeFileName(file.file.name.replace(/\.pdf$/i, "") + ".txt");
-            downloadBytes(new TextEncoder().encode(text), name, "text/plain;charset=utf-8");
-          }}
-          againLabel="Get text from another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Get text"
+            canRun={file !== undefined && ready}
+            onRun={() => {
+              if (file !== undefined) void run("pdf-to-text", undefined, [file.file]);
+            }}
+            onCancel={reset}
+            downloadLabel="Download TXT"
+            canDownload={pages !== undefined && !allScanned}
+            onDownload={() => {
+              if (file === undefined) return;
+              const name = safeFileName(file.file.name.replace(/\.pdf$/i, "") + ".txt");
+              downloadBytes(new TextEncoder().encode(text), name, "text/plain;charset=utf-8");
+            }}
+            againLabel="Get text from another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      />
     </div>
   );
 }

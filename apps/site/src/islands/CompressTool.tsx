@@ -6,6 +6,7 @@ import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { compressResult } from "@/lib/compress";
@@ -13,9 +14,9 @@ import { downloadBytes } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
 
 const LEVELS = [
-  { value: "less", label: "Less compression (200 DPI, better pictures)" },
-  { value: "recommended", label: "Recommended (150 DPI)" },
-  { value: "extreme", label: "Extreme (100 DPI, smallest file)" },
+  { value: "less", label: "Less · 200 DPI", hint: "Better pictures" },
+  { value: "recommended", label: "Recommended · 150 DPI" },
+  { value: "extreme", label: "Extreme · 100 DPI", hint: "Smallest file" },
 ] as const;
 
 type Level = (typeof LEVELS)[number]["value"];
@@ -48,7 +49,30 @@ export function CompressTool() {
           </p>
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Compress PDF"
+            canRun={file !== undefined && losses !== undefined}
+            onRun={() => {
+              if (file !== undefined) void run("compress-pdf", { level }, [file.file]);
+            }}
+            onCancel={reset}
+            downloadLabel="Download PDF"
+            canDownload={smaller}
+            onDownload={() => {
+              if (output !== undefined && file !== undefined) {
+                downloadBytes(output, outputName(file.file.name, "compressed"), "application/pdf");
+              }
+            }}
+            againLabel="Compress another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {losses !== undefined && (
           <RadioGroup
             legend="Compression"
@@ -60,27 +84,7 @@ export function CompressTool() {
             }}
           />
         )}
-        <RunPanel
-          state={state}
-          runLabel="Compress PDF"
-          canRun={file !== undefined && losses !== undefined}
-          onRun={() => {
-            if (file !== undefined) void run("compress-pdf", { level }, [file.file]);
-          }}
-          onCancel={reset}
-          downloadLabel="Download PDF"
-          canDownload={smaller}
-          onDownload={() => {
-            if (output !== undefined && file !== undefined) {
-              downloadBytes(output, outputName(file.file.name, "compressed"), "application/pdf");
-            }
-          }}
-          againLabel="Compress another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

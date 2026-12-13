@@ -6,6 +6,7 @@ import { InputTray } from "@/islands/shell/InputTray";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
@@ -43,27 +44,29 @@ export function PdfShellTool() {
           />
         )}
       </div>
-      <div className="flex-[1_1_300px]">
-        <RunPanel
-          state={state}
-          runLabel="Check pages"
-          canRun={
-            file !== undefined && info !== undefined && isValidPageRange(pages, info.pageCount)
-          }
-          onRun={() => {
-            if (file !== undefined) void run("pdf-shell", { pages }, [file.file]);
-          }}
-          onCancel={reset}
-          downloadLabel="Download PDF"
-          onDownload={() => {
-            downloadPdf(state, "checked.pdf");
-          }}
-          againLabel="Check another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Check pages"
+            canRun={
+              file !== undefined && info !== undefined && isValidPageRange(pages, info.pageCount)
+            }
+            onRun={() => {
+              if (file !== undefined) void run("pdf-shell", { pages }, [file.file]);
+            }}
+            onCancel={reset}
+            downloadLabel="Download PDF"
+            onDownload={() => {
+              downloadPdf(state, "checked.pdf");
+            }}
+            againLabel="Check another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      />
     </div>
   );
 }

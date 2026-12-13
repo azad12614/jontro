@@ -5,8 +5,9 @@ import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
-import { RadioGroup } from "@/islands/shell/RadioGroup";
+import { RadioGroup, type RadioOption } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadFiles } from "@/lib/download";
@@ -14,16 +15,16 @@ import { IMAGE_MIME, type ImageFormat, webpFallbackForced } from "@/lib/image-ou
 import { imageNames, pagesInOrder, parseShrunk, shrunkMessage } from "@/lib/pdf-to-image";
 import { fieldText, pagesInField } from "@/lib/split";
 
-const FORMATS: readonly { readonly value: ImageFormat; readonly label: string }[] = [
-  { value: "jpg", label: "JPG (smaller files)" },
-  { value: "png", label: "PNG (sharp text, bigger files)" },
-  { value: "webp", label: "WebP (smallest files, newer apps)" },
+const FORMATS: readonly RadioOption<ImageFormat>[] = [
+  { value: "jpg", label: "JPG", hint: "Smaller files" },
+  { value: "png", label: "PNG", hint: "Sharp text, bigger files" },
+  { value: "webp", label: "WebP", hint: "Smallest files, newer apps" },
 ];
 
 const DPIS = [
-  { value: 72, label: "72 DPI (screen)" },
-  { value: 150, label: "150 DPI (sharing)" },
-  { value: 300, label: "300 DPI (print)" },
+  { value: 72, label: "72 DPI", hint: "Screen" },
+  { value: 150, label: "150 DPI", hint: "Sharing" },
+  { value: 300, label: "300 DPI", hint: "Print" },
 ] as const;
 
 type Dpi = (typeof DPIS)[number]["value"];
@@ -85,7 +86,44 @@ export function PdfToImageTool() {
           />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            // The last output is the shrunk report, not a file to count or download.
+            state={state.phase === "done" ? { ...state, outputs: images } : state}
+            runLabel="Make images"
+            canRun={file !== undefined && info !== undefined && isValidPageRange(pages, pageCount)}
+            onRun={() => {
+              if (file === undefined) return;
+              void run(
+                "pdf-to-image",
+                { format, dpi, pages, forceWebpFallback: webpFallbackForced(location.search) },
+                [file.file],
+              );
+            }}
+            onCancel={reset}
+            downloadLabel={
+              images.length > 1
+                ? `Download ZIP (${String(images.length)} images)`
+                : `Download ${format.toUpperCase()}`
+            }
+            onDownload={() => {
+              if (file === undefined) return;
+              const names = imageNames(file.file.name, pagesInOrder(pages, pageCount), format);
+              const outputs = images.map((bytes, index) => ({
+                name: names[index] ?? `image-${String(index + 1)}.${format}`,
+                bytes,
+              }));
+              const zipName = file.file.name.replace(/\.pdf$/i, "") + "-images.zip";
+              downloadFiles(outputs, IMAGE_MIME[format], zipName);
+            }}
+            againLabel="Make images from another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {info !== undefined && (
           <>
             <PageRangeField
@@ -104,41 +142,7 @@ export function PdfToImageTool() {
           </>
         )}
         <CopyLossNote message={shrunk === undefined ? undefined : shrunkMessage(shrunk, dpi)} />
-        <RunPanel
-          // The last output is the shrunk report, not a file to count or download.
-          state={state.phase === "done" ? { ...state, outputs: images } : state}
-          runLabel="Make images"
-          canRun={file !== undefined && info !== undefined && isValidPageRange(pages, pageCount)}
-          onRun={() => {
-            if (file === undefined) return;
-            void run(
-              "pdf-to-image",
-              { format, dpi, pages, forceWebpFallback: webpFallbackForced(location.search) },
-              [file.file],
-            );
-          }}
-          onCancel={reset}
-          downloadLabel={
-            images.length > 1
-              ? `Download ZIP (${String(images.length)} images)`
-              : `Download ${format.toUpperCase()}`
-          }
-          onDownload={() => {
-            if (file === undefined) return;
-            const names = imageNames(file.file.name, pagesInOrder(pages, pageCount), format);
-            const outputs = images.map((bytes, index) => ({
-              name: names[index] ?? `image-${String(index + 1)}.${format}`,
-              bytes,
-            }));
-            const zipName = file.file.name.replace(/\.pdf$/i, "") + "-images.zip";
-            downloadFiles(outputs, IMAGE_MIME[format], zipName);
-          }}
-          againLabel="Make images from another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { InputTray } from "@/islands/shell/InputTray";
 import { PasswordField } from "@/islands/shell/PasswordField";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
@@ -36,7 +37,25 @@ export function UnlockTool() {
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
         <InputTray {...tray} />
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Unlock PDF"
+            canRun={canRun}
+            onRun={unlock}
+            onCancel={reset}
+            downloadLabel="Download PDF"
+            onDownload={() => {
+              if (file !== undefined) downloadPdf(state, outputName(file.file.name, "unlocked"));
+            }}
+            againLabel="Unlock another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {ready && (
           <PasswordField
             label="Password"
@@ -49,22 +68,7 @@ export function UnlockTool() {
             onEnter={unlock}
           />
         )}
-        <RunPanel
-          state={state}
-          runLabel="Unlock PDF"
-          canRun={canRun}
-          onRun={unlock}
-          onCancel={reset}
-          downloadLabel="Download PDF"
-          onDownload={() => {
-            if (file !== undefined) downloadPdf(state, outputName(file.file.name, "unlocked"));
-          }}
-          againLabel="Unlock another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

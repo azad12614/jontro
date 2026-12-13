@@ -7,6 +7,7 @@ import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadFiles } from "@/lib/download";
 import {
@@ -82,51 +83,55 @@ export function ConvertTool() {
           resultType={IMAGE_MIME[output.format]}
         />
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel={count > 1 ? `Convert ${String(count)} images` : "Convert"}
+            canRun={count > 0 && checking === 0}
+            onRun={() => {
+              void run(
+                "convert",
+                { output: outputOptions(output, location.search) },
+                files.map((file) => file.file),
+              );
+            }}
+            onCancel={reset}
+            downloadLabel={
+              count > 1
+                ? `Download ZIP (${String(count)} images)`
+                : `Download ${output.format.toUpperCase()}`
+            }
+            onDownload={() => {
+              if (results === undefined) return;
+              const names = imageOutputNames(
+                files.map((file) => file.file.name),
+                "converted",
+                output.format,
+              );
+              const outputs = results.map((bytes, index) => ({
+                name: names[index] ?? `image-${String(index + 1)}.${output.format}`,
+                bytes,
+              }));
+              downloadFiles(outputs, IMAGE_MIME[output.format], "converted-images.zip");
+            }}
+            againLabel="Convert other images"
+            onAgain={() => {
+              setFiles([]);
+              reset();
+            }}
+          />
+        }
+      >
         <OutputFormatPicker
+          collapsed={false}
           value={output}
           onChange={(value) => {
             setOutput(value);
             changed();
           }}
         />
-        <RunPanel
-          state={state}
-          runLabel={count > 1 ? `Convert ${String(count)} images` : "Convert"}
-          canRun={count > 0 && checking === 0}
-          onRun={() => {
-            void run(
-              "convert",
-              { output: outputOptions(output, location.search) },
-              files.map((file) => file.file),
-            );
-          }}
-          onCancel={reset}
-          downloadLabel={
-            count > 1
-              ? `Download ZIP (${String(count)} images)`
-              : `Download ${output.format.toUpperCase()}`
-          }
-          onDownload={() => {
-            if (results === undefined) return;
-            const names = imageOutputNames(
-              files.map((file) => file.file.name),
-              "converted",
-              output.format,
-            );
-            const outputs = results.map((bytes, index) => ({
-              name: names[index] ?? `image-${String(index + 1)}.${output.format}`,
-              bytes,
-            }));
-            downloadFiles(outputs, IMAGE_MIME[output.format], "converted-images.zip");
-          }}
-          againLabel="Convert other images"
-          onAgain={() => {
-            setFiles([]);
-            reset();
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

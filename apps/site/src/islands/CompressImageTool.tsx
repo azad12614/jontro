@@ -8,6 +8,7 @@ import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { TextField } from "@/islands/shell/TextField";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import {
@@ -108,7 +109,44 @@ export function CompressImageTool() {
           resultType={IMAGE_MIME[output.format]}
         />
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel={count > 1 ? `Compress ${String(count)} images` : "Compress"}
+            canRun={count > 0 && checking === 0 && goalValue !== undefined}
+            onRun={() => {
+              if (goalValue === undefined) return;
+              void run(
+                "compress-image",
+                { goal: goalValue, output: outputOptions(output, location.search) },
+                files.map((file) => file.file),
+              );
+            }}
+            onCancel={reset}
+            downloadLabel={
+              count > 1
+                ? `Download ZIP (${String(count)} images)`
+                : `Download ${output.format.toUpperCase()}`
+            }
+            canDownload={anySmaller}
+            onDownload={() => {
+              if (results === undefined) return;
+              const names = compressNames(named, output.format);
+              const outputs = results.map((bytes, index) => ({
+                name: names[index] ?? `image-${String(index + 1)}.${output.format}`,
+                bytes,
+              }));
+              downloadFiles(outputs, IMAGE_MIME[output.format], "compressed-images.zip");
+            }}
+            againLabel="Compress other images"
+            onAgain={() => {
+              setFiles([]);
+              reset();
+            }}
+          />
+        }
+      >
         <RadioGroup
           legend="Goal"
           options={COMPRESS_GOALS}
@@ -144,41 +182,7 @@ export function CompressImageTool() {
             changed();
           }}
         />
-        <RunPanel
-          state={state}
-          runLabel={count > 1 ? `Compress ${String(count)} images` : "Compress"}
-          canRun={count > 0 && checking === 0 && goalValue !== undefined}
-          onRun={() => {
-            if (goalValue === undefined) return;
-            void run(
-              "compress-image",
-              { goal: goalValue, output: outputOptions(output, location.search) },
-              files.map((file) => file.file),
-            );
-          }}
-          onCancel={reset}
-          downloadLabel={
-            count > 1
-              ? `Download ZIP (${String(count)} images)`
-              : `Download ${output.format.toUpperCase()}`
-          }
-          canDownload={anySmaller}
-          onDownload={() => {
-            if (results === undefined) return;
-            const names = compressNames(named, output.format);
-            const outputs = results.map((bytes, index) => ({
-              name: names[index] ?? `image-${String(index + 1)}.${output.format}`,
-              bytes,
-            }));
-            downloadFiles(outputs, IMAGE_MIME[output.format], "compressed-images.zip");
-          }}
-          againLabel="Compress other images"
-          onAgain={() => {
-            setFiles([]);
-            reset();
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

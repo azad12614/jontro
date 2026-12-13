@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { DEFAULT_OUTPUT, formatOf, imageOutputNames, outputOptions } from "@/lib/image-output";
+import {
+  DEFAULT_OUTPUT,
+  formatOf,
+  imageOutputNames,
+  outputOptions,
+  outputSummary,
+} from "@/lib/image-output";
 
 describe("outputOptions", () => {
   test("turns the picker's settings into the engine's options", () => {
@@ -37,5 +43,13 @@ describe("formatOf", () => {
     expect(formatOf(file("a.webp", "image/webp"))).toBe("webp");
     expect(formatOf(file("a.gif", "image/gif"))).toBe("png");
     expect(formatOf(file("a", ""))).toBe("png");
+  });
+});
+
+describe("outputSummary", () => {
+  test("names the format, and the quality where it applies", () => {
+    expect(outputSummary(DEFAULT_OUTPUT)).toBe("JPG, 90%");
+    expect(outputSummary({ ...DEFAULT_OUTPUT, format: "webp", quality: 75 })).toBe("WebP, 75%");
+    expect(outputSummary({ ...DEFAULT_OUTPUT, format: "png" })).toBe("PNG");
   });
 });

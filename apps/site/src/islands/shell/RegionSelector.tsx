@@ -1,4 +1,11 @@
-import { type KeyboardEvent, type PointerEvent, useEffect, useId, useRef } from "react";
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+} from "react";
 
 import { fieldLabel } from "@/islands/shell/styles";
 import {
@@ -10,8 +17,8 @@ import {
   type Size,
 } from "@/lib/region";
 
-/** The image's drawn width in CSS pixels, as the PDF crop box (DESIGN.md, "Crop box"). */
-const WIDTH = 520;
+/** The image's tallest drawn height: the Photo Stage sets it, smaller on narrow screens. */
+const MAX_HEIGHT = "var(--stage-h, 70vh)";
 const BIG_STEP = 10;
 
 const CORNERS: readonly {
@@ -64,8 +71,10 @@ function arrowStep(event: KeyboardEvent): readonly [number, number] | undefined 
  * The region selector (D-094): a box on the image. Drag the box to move it and a corner to resize
  * it; with the box focused, the arrow keys move it (Shift for 10 pixels), and on a corner they move
  * that corner. The X, Y, width and height fields give exact values. All in pixels of `image`.
- * Blur and pixelate has several boxes: `others` are drawn as outlines a click selects, and `shade`
- * is off, as the image outside the box stays.
+ * The image sits on the Photo Stage (D-128) that `stage` draws around it, and the fields under the
+ * stage, at its width. The box is the Photo Stage crop box: a white line with a carbon outer line,
+ * thirds guides and a 60% dim outside. Blur and pixelate has several boxes: `others` are drawn as
+ * outlines a click selects, and `shade` is off (no dim, no thirds), as the image outside stays.
  */
 export function RegionSelector({
   label,
@@ -78,6 +87,7 @@ export function RegionSelector({
   shade = true,
   others = [],
   onSelect,
+  stage,
 }: {
   readonly label: string;
   /** The image's size as shown (turned and flipped), in pixels. */
@@ -93,6 +103,8 @@ export function RegionSelector({
   /** The boxes that are not selected, with their names, such as "Box 2, pixelate". */
   readonly others?: readonly { readonly region: Region; readonly name: string }[];
   readonly onSelect?: (index: number) => void;
+  /** Wraps the image in the tool's Photo Stage. */
+  readonly stage: (picture: ReactNode) => ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -171,12 +183,15 @@ export function RegionSelector({
 
   const percent = (value: number, of: number) => `${String((value / of) * 100)}%`;
   return (
-    <section aria-label={label} className="flex flex-col gap-3">
-      <div className="self-center p-4">
+    // Below 960px the section lets its parts join the tool's column, so the stage can stick.
+    <section aria-label={label} className="flex flex-col gap-3 max-[959px]:contents">
+      {stage(
         <div
           ref={frame}
-          className="relative border-2 border-line bg-sunk"
-          style={{ width: `min(${String(WIDTH)}px, 100%)` }}
+          className="relative"
+          style={{
+            width: `min(100%, calc(${MAX_HEIGHT} * ${String(image.width)} / ${String(image.height)}))`,
+          }}
         >
           <canvas
             ref={canvas}
@@ -188,7 +203,7 @@ export function RegionSelector({
           {shade && (
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
               <div
-                className={`absolute shadow-[0_0_0_9999px_rgb(0_0_0/0.45)] ${shape === "circle" ? "rounded-full" : ""}`}
+                className={`absolute shadow-[0_0_0_9999px_rgb(0_0_0/0.6)] ${shape === "circle" ? "rounded-full" : ""}`}
                 style={{
                   left: percent(region.x, image.width),
                   top: percent(region.y, image.height),
@@ -206,7 +221,7 @@ export function RegionSelector({
               onClick={() => {
                 onSelect?.(index);
               }}
-              className="absolute border-2 border-dashed border-ink/70 bg-ink/10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="absolute border-2 border-dashed border-header-fg/80 bg-header-fg/10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
               style={{
                 left: percent(other.region.x, image.width),
                 top: percent(other.region.y, image.height),
@@ -221,7 +236,7 @@ export function RegionSelector({
             aria-label={`${label}: ${String(region.width)} × ${String(region.height)} px at ${String(region.x)}, ${String(region.y)}. Arrow keys move it.`}
             onPointerDown={startMove}
             onKeyDown={moveByKey}
-            className="absolute cursor-move touch-none border-2 border-dashed border-image focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className={`absolute cursor-move touch-none border-2 border-header-fg outline-1 outline-mat focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${shape === "circle" ? "rounded-full" : ""}`}
             style={{
               left: percent(region.x, image.width),
               top: percent(region.y, image.height),
@@ -229,6 +244,22 @@ export function RegionSelector({
               height: percent(region.height, image.height),
             }}
           >
+            {shade && (
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+                {[1, 2].map((third) => (
+                  <span key={third}>
+                    <span
+                      className="absolute inset-y-0 w-px bg-header-fg/50"
+                      style={{ left: `${String((third * 100) / 3)}%` }}
+                    />
+                    <span
+                      className="absolute inset-x-0 h-px bg-header-fg/50"
+                      style={{ top: `${String((third * 100) / 3)}%` }}
+                    />
+                  </span>
+                ))}
+              </span>
+            )}
             {CORNERS.map(({ corner, name, place }) => (
               <button
                 key={corner}
@@ -238,12 +269,12 @@ export function RegionSelector({
                 onKeyDown={resizeByKey(corner)}
                 className={`absolute grid size-11 touch-none place-items-center ${place}`}
               >
-                <span className="size-4 border-2 border-image bg-sunk" />
+                <span className="size-4 border-2 border-mat bg-header-fg" />
               </button>
             ))}
           </div>
-        </div>
-      </div>
+        </div>,
+      )}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {FIELDS.map(({ field, label: fieldName }) => (
           <div key={field}>

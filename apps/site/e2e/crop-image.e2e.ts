@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { fixture } from "./fixture";
+import { fixture, openOutput } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
 
 async function open(page: Page, image: string, search = ""): Promise<void> {
@@ -80,6 +80,7 @@ test("a circle locks 1:1 and leaves the corners transparent in PNG", async ({ pa
   await expect(page.getByLabel("16:9")).toHaveCount(0);
   await expect(field(page, "Width (px)")).toHaveValue("300");
   await expect(field(page, "Height (px)")).toHaveValue("300");
+  await openOutput(page);
   await page.getByLabel("PNG").check();
   const result = await cropAndRead(page, "Download PNG", [
     [0, 0],
@@ -104,7 +105,7 @@ test("a ratio sets the box, and the box moves by drag and by the arrow keys", as
   await page.keyboard.press("Shift+ArrowUp");
   await expect(field(page, "Y (px)")).toHaveValue("104");
 
-  // The 300 x 400 photo is drawn 520px wide at most: one CSS pixel is under one image pixel.
+  // The stage draws the 300 x 400 photo taller than it is: one CSS pixel is under one image pixel.
   // The mouse works in the viewport, so the box must be on screen first.
   await box.scrollIntoViewIfNeeded();
   const area = await box.boundingBox();
@@ -138,11 +139,14 @@ test("dragging a corner resizes the box and keeps the opposite corner", async ({
 
 test("?webp-fallback crops to WebP through our encoder, and a PDF is refused", async ({ page }) => {
   await open(page, "transparent.png", "?webp-fallback");
+  await openOutput(page);
   await page.getByLabel("WebP").check();
   const result = await cropAndRead(page, "Download WEBP", []);
   expect(result.name).toBe("transparent-cropped.webp");
   expect(result.bytes.subarray(8, 12).toString("latin1")).toBe("WEBP");
 
+  // The Photo Stage takes the tray's place: remove the image to add another (D-128).
+  await page.getByRole("button", { name: "Remove transparent.png" }).click();
   await page.getByLabel("Add an image").setInputFiles(fixture("hello.pdf"));
   await expect(page.getByRole("alert")).toContainText("hello.pdf");
 });

@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { fixture } from "./fixture";
+import { fixture, openOutput } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
 
 test.beforeEach(async ({ page }) => {
@@ -29,6 +29,7 @@ async function previewPixel(page: Page, x: number, y: number) {
 
 /** Runs, downloads the PNG and gives its name and the RGBA pixels at (0, 0) and (3, 0). */
 async function applyAndRead(page: Page) {
+  await openOutput(page);
   await page.getByLabel("PNG", { exact: true }).check();
   await page.getByRole("button", { name: "Apply filters" }).click();
   const download = page.waitForEvent("download");

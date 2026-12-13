@@ -1,13 +1,16 @@
 import { type FilterSettings, NO_FILTERS, outputName } from "@jontro/engine";
 import FiltersWorker from "@jontro/engine/filters/worker?worker";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { BeforeAfter } from "@/islands/shell/BeforeAfter";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { INPUT_LIMITS } from "@/lib/limits";
+import { imageSize } from "@/lib/preview-bitmap";
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
+import { PhotoStage, STAGE_COLUMNS } from "@/islands/shell/PhotoStage";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { fieldLabel } from "@/islands/shell/styles";
 import { useSingleFile } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
@@ -46,6 +49,7 @@ export function FiltersTool() {
   const [settings, setSettings] = useState<FilterSettings>(NO_FILTERS);
   const [output, setOutput] = useState<ImageOutput>(DEFAULT_OUTPUT);
   const [image, setImage] = useState<ImageBitmap>();
+  const [pixels, setPixels] = useState<{ width: number; height: number }>();
   const { state, run, inspect, preview, reset, dismiss } = useToolRunner(() => new FiltersWorker());
   const { file, info, choose, tray } = useSingleFile({
     limits: INPUT_LIMITS.image,
@@ -60,7 +64,20 @@ export function FiltersTool() {
     },
   });
   useEffect(() => {
-    if (file !== undefined) setOutput((current) => ({ ...current, format: formatOf(file.file) }));
+    if (file === undefined) return undefined;
+    setOutput((current) => ({ ...current, format: formatOf(file.file) }));
+    // The Photo Stage header names the image's own size.
+    let live = true;
+    void imageSize(file.file).then(
+      (size) => {
+        if (live) setPixels(size);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+      setPixels(undefined);
+    };
   }, [file]);
   const levelIds = useId();
 
@@ -106,28 +123,31 @@ export function FiltersTool() {
   };
 
   const result = state.phase === "done" ? state.outputs : undefined;
+  const stage = (picture: ReactNode): ReactNode =>
+    file !== undefined && (
+      <PhotoStage file={file.file} pixels={pixels} onRemove={tray.onRemove}>
+        {picture}
+      </PhotoStage>
+    );
   return (
-    <div className="flex flex-wrap items-start gap-6">
-      <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray {...tray} />
+    <div className={STAGE_COLUMNS.wrapper}>
+      <div className={STAGE_COLUMNS.work}>
+        <InputTray
+          {...tray}
+          stage={stage(
+            image === undefined ? (
+              <span className="py-24 text-header-muted">Drawing the preview…</span>
+            ) : (
+              <canvas
+                ref={canvas}
+                role="img"
+                aria-label="Preview with the filters"
+                className="max-h-(--stage-h) max-w-full object-contain"
+              />
+            ),
+          )}
+        />
         <CopyLossNote message={info === undefined ? undefined : copyLossMessage(info.losses)} />
-        {info !== undefined && (
-          <figure className="flex flex-col gap-2">
-            <figcaption className="text-[0.9375rem] text-muted">Preview</figcaption>
-            <div className="flex h-[520px] items-center justify-center border-2 border-line bg-sunk p-2">
-              {image === undefined ? (
-                <span className="text-muted">Drawing the preview…</span>
-              ) : (
-                <canvas
-                  ref={canvas}
-                  role="img"
-                  aria-label="Preview with the filters"
-                  className="max-h-full max-w-full object-contain"
-                />
-              )}
-            </div>
-          </figure>
-        )}
         {file !== undefined && result !== undefined && (
           <BeforeAfter
             files={[file.file]}
@@ -136,7 +156,36 @@ export function FiltersTool() {
           />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Apply filters"
+            canRun={file !== undefined && info !== undefined}
+            onRun={() => {
+              if (file === undefined) return;
+              void run("filters", { settings, output: outputOptions(output, location.search) }, [
+                file.file,
+              ]);
+            }}
+            onCancel={reset}
+            downloadLabel={`Download ${output.format.toUpperCase()}`}
+            onDownload={() => {
+              const [bytes] = result ?? [];
+              if (file === undefined || bytes === undefined) return;
+              downloadBytes(
+                bytes,
+                outputName(file.file.name, "filtered", output.format),
+                IMAGE_MIME[output.format],
+              );
+            }}
+            againLabel="Filter another image"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {info !== undefined && (
           <>
             <fieldset>
@@ -193,33 +242,7 @@ export function FiltersTool() {
             />
           </>
         )}
-        <RunPanel
-          state={state}
-          runLabel="Apply filters"
-          canRun={file !== undefined && info !== undefined}
-          onRun={() => {
-            if (file === undefined) return;
-            void run("filters", { settings, output: outputOptions(output, location.search) }, [
-              file.file,
-            ]);
-          }}
-          onCancel={reset}
-          downloadLabel={`Download ${output.format.toUpperCase()}`}
-          onDownload={() => {
-            const [bytes] = result ?? [];
-            if (file === undefined || bytes === undefined) return;
-            downloadBytes(
-              bytes,
-              outputName(file.file.name, "filtered", output.format),
-              IMAGE_MIME[output.format],
-            );
-          }}
-          againLabel="Filter another image"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

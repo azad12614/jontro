@@ -2,13 +2,14 @@ import { detectFileType, drawMark, type FileInfo, type Mark, readBytes } from "@
 import WatermarkImageWorker from "@jontro/engine/watermark-image/worker?worker";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { BeforeAfter } from "@/islands/shell/BeforeAfter";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
 import { PositionGrid } from "@/islands/shell/PositionGrid";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
+import { STAGE_COLUMNS } from "@/islands/shell/PhotoStage";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { fieldLabel } from "@/islands/shell/styles";
 import { TextField } from "@/islands/shell/TextField";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
@@ -47,14 +48,14 @@ const LAYOUTS: readonly { readonly value: Layout; readonly label: string }[] = [
   { value: "tile", label: "Tile across the image" },
 ];
 const SCALES = [
-  { value: 0.25, label: "25% of the image width" },
-  { value: 0.5, label: "50% of the image width" },
-  { value: 0.75, label: "75% of the image width" },
+  { value: 0.25, label: "25%" },
+  { value: 0.5, label: "50%" },
+  { value: 0.75, label: "75%" },
 ] as const;
 const ANGLES = [
-  { value: 0, label: "0° (flat)" },
+  { value: 0, label: "0°" },
   { value: 45, label: "45°" },
-  { value: 90, label: "90° (up the image)" },
+  { value: 90, label: "90°" },
 ] as const;
 const ACCEPT = "image/jpeg,image/png,image/webp,image/bmp,image/gif";
 /** The preview's longest side. */
@@ -63,7 +64,8 @@ const PREVIEW_SIDE = 800;
 /**
  * Watermark for images (PRD tool 20, M3 step 8, D-109): the PDF Watermark's controls and words, with
  * sizes as a share of each image's width, a tile layout, Latin and Bangla text (D-090) and a batch.
- * The preview shows the first image, drawn by the same `drawMark` as the run.
+ * The preview shows the first image, drawn by the same `drawMark` as the run. It is the only
+ * picture: a Before and After pair would repeat it (D-132, F6).
  */
 export function WatermarkImageTool() {
   const [files, setFiles] = useState<readonly ImageFile[]>([]);
@@ -162,7 +164,7 @@ export function WatermarkImageTool() {
     let live = true;
     let decoded: ImageBitmap | undefined;
     void previewBitmap(firstFile, PREVIEW_SIDE).then(
-      (bitmap) => {
+      ({ bitmap }) => {
         decoded = bitmap;
         if (live) setPhoto(bitmap);
         else bitmap.close();
@@ -221,8 +223,8 @@ export function WatermarkImageTool() {
   const results = state.phase === "done" ? state.outputs : undefined;
   const count = files.length;
   return (
-    <div className="flex flex-wrap items-start gap-6">
-      <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
+    <div className={STAGE_COLUMNS.wrapper}>
+      <div className={STAGE_COLUMNS.work}>
         <InputTray
           files={files}
           addLabel="Add images"
@@ -240,11 +242,12 @@ export function WatermarkImageTool() {
           )}
         />
         {firstFile !== undefined && (
-          <figure className="flex flex-col gap-2">
+          // On narrow screens the preview stays in view while the options scroll (D-132, F5).
+          <figure className="flex flex-col gap-2 bg-ground max-[959px]:sticky max-[959px]:top-0 max-[959px]:z-20">
             <figcaption className="text-[0.9375rem] text-muted">
               Preview{count > 1 ? `: ${firstFile.name} (the first image)` : ""}
             </figcaption>
-            <div className="flex h-[520px] items-center justify-center border-2 border-line bg-sunk p-2">
+            <div className="flex h-[520px] items-center justify-center border-2 border-line bg-sunk p-2 max-[959px]:h-[35vh]">
               {photo === undefined ? (
                 <span className="text-muted">Drawing the preview…</span>
               ) : (
@@ -258,13 +261,63 @@ export function WatermarkImageTool() {
             </div>
           </figure>
         )}
-        <BeforeAfter
-          files={files.map((file) => file.file)}
-          results={results}
-          resultType={IMAGE_MIME[output.format]}
-        />
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel={count > 1 ? `Watermark ${String(count)} images` : "Add watermark"}
+            canRun={count > 0 && checking === 0 && mark !== undefined}
+            onRun={() => {
+              if (mark === undefined) return;
+              const images = files.map((file) => file.file);
+              void (async () => {
+                let lead: readonly File[];
+                if (mark.kind === "image") {
+                  if (markFile === undefined) return;
+                  lead = [markFile];
+                } else {
+                  try {
+                    lead = await loadFonts("hind-siliguri");
+                  } catch {
+                    setFontError("The fonts could not load. Reload the page and try again.");
+                    return;
+                  }
+                }
+                await run(
+                  "watermark-image",
+                  { mark, output: outputOptions(output, location.search) },
+                  [...lead, ...images],
+                );
+              })();
+            }}
+            onCancel={reset}
+            downloadLabel={
+              count > 1
+                ? `Download ZIP (${String(count)} images)`
+                : `Download ${output.format.toUpperCase()}`
+            }
+            onDownload={() => {
+              if (results === undefined) return;
+              const names = imageOutputNames(
+                files.map((file) => file.file.name),
+                "watermarked",
+                output.format,
+              );
+              const outputs = results.map((bytes, index) => ({
+                name: names[index] ?? `image-${String(index + 1)}.${output.format}`,
+                bytes,
+              }));
+              downloadFiles(outputs, IMAGE_MIME[output.format], "watermarked-images.zip");
+            }}
+            againLabel="Watermark other images"
+            onAgain={() => {
+              setFiles([]);
+              reset();
+            }}
+          />
+        }
+      >
         <RadioGroup
           legend="Mark"
           options={KINDS}
@@ -323,7 +376,7 @@ export function WatermarkImageTool() {
               )}
             </div>
             <RadioGroup
-              legend="Image size"
+              legend="Image size, of the image width"
               options={SCALES}
               value={scale}
               ink="image"
@@ -382,59 +435,7 @@ export function WatermarkImageTool() {
             {fontError}
           </p>
         )}
-        <RunPanel
-          state={state}
-          runLabel={count > 1 ? `Watermark ${String(count)} images` : "Add watermark"}
-          canRun={count > 0 && checking === 0 && mark !== undefined}
-          onRun={() => {
-            if (mark === undefined) return;
-            const images = files.map((file) => file.file);
-            void (async () => {
-              let lead: readonly File[];
-              if (mark.kind === "image") {
-                if (markFile === undefined) return;
-                lead = [markFile];
-              } else {
-                try {
-                  lead = await loadFonts("hind-siliguri");
-                } catch {
-                  setFontError("The fonts could not load. Reload the page and try again.");
-                  return;
-                }
-              }
-              await run(
-                "watermark-image",
-                { mark, output: outputOptions(output, location.search) },
-                [...lead, ...images],
-              );
-            })();
-          }}
-          onCancel={reset}
-          downloadLabel={
-            count > 1
-              ? `Download ZIP (${String(count)} images)`
-              : `Download ${output.format.toUpperCase()}`
-          }
-          onDownload={() => {
-            if (results === undefined) return;
-            const names = imageOutputNames(
-              files.map((file) => file.file.name),
-              "watermarked",
-              output.format,
-            );
-            const outputs = results.map((bytes, index) => ({
-              name: names[index] ?? `image-${String(index + 1)}.${output.format}`,
-              bytes,
-            }));
-            downloadFiles(outputs, IMAGE_MIME[output.format], "watermarked-images.zip");
-          }}
-          againLabel="Watermark other images"
-          onAgain={() => {
-            setFiles([]);
-            reset();
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

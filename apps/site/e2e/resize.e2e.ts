@@ -82,7 +82,7 @@ test("a preset sets the longest side, and a PNG keeps its transparency", async (
   await open(page);
   await add(page, ["transparent.png"]);
   await page.getByLabel("Preset").check();
-  await page.getByLabel("Small, 640 px").check();
+  await page.getByLabel("Longest side").selectOption("640");
   const download = await resizeAndDownload(page, "Download PNG");
   expect(download.suggestedFilename()).toBe("transparent-resized.png");
   const bytes = await readFile(await download.path());

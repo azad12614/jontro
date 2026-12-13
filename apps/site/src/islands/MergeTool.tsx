@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { TextField } from "@/islands/shell/TextField";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
@@ -88,31 +89,34 @@ export function MergeTool() {
           )}
         />
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel={files.length < 2 ? "Merge PDFs" : `Merge ${String(files.length)} PDFs`}
+            canRun={files.length >= 2 && checking === 0}
+            onRun={() => {
+              void run(
+                "merge-pdf",
+                undefined,
+                files.map((file) => file.file),
+              );
+            }}
+            onCancel={reset}
+            downloadLabel={`Download PDF (${pageCountText(pages)})`}
+            onDownload={() => {
+              downloadPdf(state, pdfFileName(name, DEFAULT_NAME));
+            }}
+            againLabel="Merge other PDFs"
+            onAgain={() => {
+              setFiles([]);
+              reset();
+            }}
+          />
+        }
+      >
         <TextField label="Output file name" value={name} onChange={setName} />
-        <RunPanel
-          state={state}
-          runLabel={files.length < 2 ? "Merge PDFs" : `Merge ${String(files.length)} PDFs`}
-          canRun={files.length >= 2 && checking === 0}
-          onRun={() => {
-            void run(
-              "merge-pdf",
-              undefined,
-              files.map((file) => file.file),
-            );
-          }}
-          onCancel={reset}
-          downloadLabel={`Download PDF (${pageCountText(pages)})`}
-          onDownload={() => {
-            downloadPdf(state, pdfFileName(name, DEFAULT_NAME));
-          }}
-          againLabel="Merge other PDFs"
-          onAgain={() => {
-            setFiles([]);
-            reset();
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

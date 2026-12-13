@@ -56,3 +56,9 @@ export function formatOf(file: File): ImageFormat {
   if (type === "image/webp") return "webp";
   return "png";
 }
+
+/** The one-line summary of the closed Output group (D-129), for example "JPG, 90%". */
+export function outputSummary(output: ImageOutput): string {
+  const format = IMAGE_FORMATS.find(({ value }) => value === output.format)?.label ?? output.format;
+  return output.format === "png" ? format : `${format}, ${String(output.quality)}%`;
+}

@@ -1,15 +1,23 @@
-import { firstNonLatin, outputName, type StampFormat, stampLine } from "@jontro/engine";
+import {
+  firstNonLatin,
+  outputName,
+  STAMP_SIZES,
+  type StampFormat,
+  stampLine,
+} from "@jontro/engine";
 import PageNumbersWorker from "@jontro/engine/page-numbers/worker?worker";
 import { useCallback, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
+import { MarkPreview } from "@/islands/shell/MarkPreview";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { PositionGrid } from "@/islands/shell/PositionGrid";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { TextField } from "@/islands/shell/TextField";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
@@ -23,7 +31,7 @@ const FORMATS: readonly { readonly value: StampFormat; readonly label: string }[
   { value: "page", label: "Page 1" },
   { value: "page-of", label: "Page 1 of 9" },
   { value: "slash", label: "1 / 9" },
-  { value: "bates", label: "Bates number (ACME000001)" },
+  { value: "bates", label: "Bates (ACME000001)" },
 ];
 const SIZES: readonly { readonly value: Size; readonly label: string }[] = [
   { value: "small", label: "Small" },
@@ -113,6 +121,9 @@ export function PageNumbersTool() {
   };
   const first = startError === undefined ? startNumber : 1;
   const example = stampLine(stamp, first, first + Math.max(chosen.size, 1) - 1);
+  const previewPage = [...chosen].sort((a, b) => a - b)[0];
+  const previewSize = previewPage === undefined ? undefined : info?.pageSizes?.[previewPage - 1];
+  const drawable = textError === undefined && prefixError === undefined;
   const ready =
     file !== undefined &&
     pageCount !== undefined &&
@@ -126,6 +137,30 @@ export function PageNumbersTool() {
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
         <InputTray {...tray} />
         <CopyLossNote message={copyLossMessage(losses)} />
+        {file !== undefined && previewPage !== undefined && previewSize !== undefined && (
+          <MarkPreview
+            // Its own prefix: the page list beside it has the file's id as its key.
+            key={`preview-${String(file.id)}`}
+            file={file.file}
+            page={previewPage}
+            pageSize={previewSize}
+            render={renderPage}
+            mark={
+              drawable
+                ? {
+                    kind: "text",
+                    text: example,
+                    size: STAMP_SIZES[size],
+                    bold: false,
+                    color: "black",
+                    opacity: 1,
+                    angle: 0,
+                    place,
+                  }
+                : undefined
+            }
+          />
+        )}
         {file !== undefined && pageCount !== undefined && (
           <PageList
             key={file.id}
@@ -141,7 +176,29 @@ export function PageNumbersTool() {
           />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Add page numbers"
+            canRun={ready}
+            onRun={() => {
+              if (file === undefined) return;
+              const options = { ...stamp, pages, start: startNumber, place, size };
+              void run("pdf-page-numbers", options, [file.file]);
+            }}
+            onCancel={reset}
+            downloadLabel="Download PDF"
+            onDownload={() => {
+              if (file !== undefined) downloadPdf(state, outputName(file.file.name, "numbered"));
+            }}
+            againLabel="Number another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {pageCount !== undefined && (
           <>
             <PageRangeField
@@ -199,26 +256,7 @@ export function PageNumbersTool() {
             </p>
           </>
         )}
-        <RunPanel
-          state={state}
-          runLabel="Add page numbers"
-          canRun={ready}
-          onRun={() => {
-            if (file === undefined) return;
-            const options = { ...stamp, pages, start: startNumber, place, size };
-            void run("pdf-page-numbers", options, [file.file]);
-          }}
-          onCancel={reset}
-          downloadLabel="Download PDF"
-          onDownload={() => {
-            if (file !== undefined) downloadPdf(state, outputName(file.file.name, "numbered"));
-          }}
-          againLabel="Number another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

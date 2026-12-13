@@ -2,13 +2,14 @@ import { outputName } from "@jontro/engine";
 import CropWorker from "@jontro/engine/crop/worker?worker";
 import { useCallback, useId, useState } from "react";
 
-import { CropView } from "@/islands/CropView";
+import { CropSettings, CropView } from "@/islands/CropView";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
@@ -58,6 +59,7 @@ export function CropTool() {
   const [exceptions, setExceptions] = useState<ReadonlyMap<number, Sides>>(new Map());
   const [size, setSize] = useState<Size>("a4");
   const [margins, setMargins] = useState<readonly string[]>(["10", "10", "10", "10"]);
+  const [viewIndex, setViewIndex] = useState(0);
   const marginId = useId();
   const { state, run, inspect, render, reset, dismiss } = useToolRunner(() => new CropWorker());
   const { file, info, choose, tray } = useSinglePdf({
@@ -68,6 +70,7 @@ export function CropTool() {
       setPages("1-");
       setCrop(NO_CROP);
       setExceptions(new Map());
+      setViewIndex(0);
     },
   });
   const pageCount = info?.pageCount;
@@ -88,6 +91,14 @@ export function CropTool() {
   const count = pageCount ?? 0;
   const chosen = pagesInField(pages, count);
   const chosenList = [...chosen].sort((a, b) => a - b);
+  const viewAt = Math.min(viewIndex, Math.max(chosenList.length - 1, 0));
+  const viewPage = chosenList[viewAt];
+  const setOwnCrop = (page: number, own: boolean): void => {
+    const next = new Map(exceptions);
+    if (own) next.set(page, crop);
+    else next.delete(page);
+    change(setExceptions)(next);
+  };
   const crops = cropOptions(pages, crop, exceptions, chosen);
   const marginMm = margins.map(Number);
   const marginsValid = marginMm.every(
@@ -122,15 +133,11 @@ export function CropTool() {
             render={renderPage}
             crop={crop}
             exceptions={exceptions}
+            at={viewAt}
+            onAt={setViewIndex}
             onCrop={(page, sides) => {
               if (exceptions.has(page)) change(setExceptions)(new Map(exceptions).set(page, sides));
               else change(setCrop)(sides);
-            }}
-            onOwnCrop={(page, own) => {
-              const next = new Map(exceptions);
-              if (own) next.set(page, crop);
-              else next.delete(page);
-              change(setExceptions)(next);
             }}
           />
         )}
@@ -149,7 +156,28 @@ export function CropTool() {
           />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel={RUN_LABELS[mode]}
+            canRun={ready}
+            onRun={() => {
+              if (file !== undefined) void run("crop-pdf", options, [file.file]);
+            }}
+            onCancel={reset}
+            downloadLabel="Download PDF"
+            onDownload={() => {
+              if (file !== undefined)
+                downloadPdf(state, outputName(file.file.name, SUFFIXES[mode]));
+            }}
+            againLabel="Use another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {pageCount !== undefined && (
           <>
             <RadioGroup
@@ -164,6 +192,15 @@ export function CropTool() {
               pageCount={pageCount}
               label="Pages"
             />
+            {mode === "crop" && viewPage !== undefined && (
+              <CropSettings
+                page={viewPage}
+                pages={chosenList}
+                crop={crop}
+                exceptions={exceptions}
+                onOwnCrop={setOwnCrop}
+              />
+            )}
             {mode === "resize" && (
               <RadioGroup
                 legend="Page size"
@@ -207,24 +244,7 @@ export function CropTool() {
           </>
         )}
         <CopyLossNote message={note === "" ? undefined : note} />
-        <RunPanel
-          state={state}
-          runLabel={RUN_LABELS[mode]}
-          canRun={ready}
-          onRun={() => {
-            if (file !== undefined) void run("crop-pdf", options, [file.file]);
-          }}
-          onCancel={reset}
-          downloadLabel="Download PDF"
-          onDownload={() => {
-            if (file !== undefined) downloadPdf(state, outputName(file.file.name, SUFFIXES[mode]));
-          }}
-          againLabel="Use another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

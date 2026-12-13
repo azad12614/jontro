@@ -72,6 +72,9 @@ test("?webp-fallback makes a WebP with our own encoder: upright, no EXIF", async
     expect(text).not.toContain(gone);
   }
   expect(wasm).toHaveLength(1);
+  // The Worker made that request: the Done panel and the log must still count it (D-051).
+  await expect(page.getByText("1 request while it ran. The network log lists them.")).toBeVisible();
+  await expect(page.getByText("The page made 1 request after you added a file")).toBeVisible();
 });
 
 test("several images download as one ZIP with unique names", async ({ page }) => {

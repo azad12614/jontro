@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { IconButton } from "@/islands/shell/IconButton";
 import { formatFileSize } from "@/lib/file-size";
@@ -90,6 +90,11 @@ interface InputTrayProps {
   readonly onMove?: (id: number, by: -1 | 1) => void;
   /** Extra facts shown before the size, for example "12 pages". */
   readonly describe?: (id: number) => string | undefined;
+  /**
+   * Shown in the tray's place once a file is in it: the Photo Stage of a one-image tool (D-128).
+   * Drop and paste still replace the file, and refusals still show.
+   */
+  readonly stage?: ReactNode;
 }
 
 /** The input tray from the merge mockup: a 3px frame, a label row, the file rows, and Add. */
@@ -103,6 +108,7 @@ export function InputTray({
   limits,
   onMove,
   describe,
+  stage,
 }: InputTrayProps) {
   const pickerId = useId();
   const [refused, setRefused] = useState<readonly Refusal[]>([]);
@@ -114,10 +120,30 @@ export function InputTray({
     if (checked.accepted.length > 0) onAdd(checked.accepted);
   });
 
+  const refusals = refused.length > 0 && (
+    <ul
+      role="alert"
+      className="border-b border-line-soft px-4 py-3 text-sm font-semibold text-error"
+    >
+      {refused.map((refusal, index) => (
+        <li key={index}>{refusalMessage(refusal, limits)}</li>
+      ))}
+    </ul>
+  );
+
+  if (stage !== undefined && files.length > 0) {
+    return (
+      <>
+        {stage}
+        {refusals}
+      </>
+    );
+  }
+
   return (
     <section
       aria-label="Input tray"
-      className={`border-3 bg-panel text-ink ${dragging ? "border-link" : "border-line"}`}
+      className={`border-3 text-ink ${dragging ? "border-link bg-sunk" : "border-line bg-panel"}`}
     >
       <div className="border-b-3 border-line px-4 py-3 text-[0.8125rem] font-semibold tracking-widest text-muted uppercase">
         Input tray · {files.length} {files.length === 1 ? "file" : "files"}
@@ -127,7 +153,7 @@ export function InputTray({
           {files.map(({ id, file }, index) => (
             <li
               key={id}
-              className={`grid items-center gap-3.5 border-b border-line-soft px-4 py-3 ${onMove === undefined ? "grid-cols-[minmax(0,1fr)_auto]" : "grid-cols-[56px_minmax(0,1fr)_auto]"}`}
+              className={`grid items-center gap-3.5 border-b border-line-soft px-4 py-3 ${onMove === undefined ? "grid-cols-[minmax(0,1fr)_auto]" : "grid-cols-[56px_minmax(0,1fr)_auto] max-sm:grid-cols-[56px_minmax(0,1fr)]"}`}
             >
               {onMove !== undefined && (
                 <span className="font-display text-[2.75rem] leading-none font-bold text-pdf">
@@ -138,7 +164,7 @@ export function InputTray({
                 <strong className="block truncate text-[1.0625rem] font-semibold">
                   {file.name}
                 </strong>
-                <span className="font-data text-[0.8125rem] text-muted">
+                <span className="font-data text-[0.8125rem] whitespace-nowrap text-muted">
                   {[describe?.(id), formatFileSize(file.size)]
                     .filter((part) => part !== undefined)
                     .join(" · ")}
@@ -149,7 +175,8 @@ export function InputTray({
                   </span>
                 )}
               </span>
-              <span className="flex gap-1">
+              {/* With three buttons, a narrow row puts them on a second line (D-132, F13). */}
+              <span className="flex gap-1 max-sm:col-start-2">
                 {onMove !== undefined && (
                   <>
                     <IconButton
@@ -183,17 +210,15 @@ export function InputTray({
           ))}
         </ul>
       )}
-      {refused.length > 0 && (
-        <ul
-          role="alert"
-          className="border-b border-line-soft px-4 py-3 text-sm font-semibold text-error"
-        >
-          {refused.map((refusal, index) => (
-            <li key={index}>{refusalMessage(refusal, limits)}</li>
-          ))}
-        </ul>
-      )}
-      <div className="flex flex-wrap items-center gap-3.5 p-4">
+      {refusals}
+      {/* Empty, the tray is one tall drop area with the Add button inside (D-132, F3). */}
+      <div
+        className={
+          files.length === 0
+            ? `m-4 flex min-h-48 flex-col items-center justify-center gap-3 border-2 border-dashed p-6 text-center ${dragging ? "border-link" : "border-line-soft"}`
+            : "flex flex-wrap items-center gap-3.5 p-4"
+        }
+      >
         <label
           htmlFor={pickerId}
           className="inline-flex h-11 cursor-pointer items-center gap-2 border-2 border-dashed border-line bg-sunk px-4 text-[0.9375rem] font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"

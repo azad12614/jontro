@@ -51,3 +51,27 @@ test("an image mark takes a PNG, and refuses another file type on pick", async (
   await run.click();
   await expect(page.getByRole("button", { name: "Download PDF" })).toBeVisible();
 });
+
+test("the preview draws the mark where the settings put it", async ({ page }) => {
+  await addPdf(page, "hello.pdf");
+  const preview = page.getByRole("region", { name: "Preview", exact: true });
+  await expect(preview.locator("[data-drawn]")).toBeVisible();
+  const mark = preview.locator("[data-mark]");
+  await expect(mark).toHaveText("DRAFT");
+  const centre = await mark.boundingBox();
+  await page.getByRole("button", { name: "Top left" }).click();
+  await expect.poll(async () => (await mark.boundingBox())?.y).toBeLessThan(centre?.y ?? 0);
+  await page.getByRole("textbox", { name: "Text" }).fill("গোপন");
+  await expect(mark).toHaveCount(0);
+});
+
+test("a new file replaces the preview, and old previews do not pile up", async ({ page }) => {
+  for (const name of ["bookmarks.pdf", "hello.pdf", "bookmarks.pdf", "hello.pdf"]) {
+    await page.getByLabel("Add a PDF").setInputFiles(fixture(name));
+    await expect(page.getByRole("region", { name: "Input tray" })).toContainText(name);
+    await expect(
+      page.getByRole("region", { name: "Preview", exact: true }).locator("[data-drawn]").first(),
+    ).toBeVisible();
+  }
+  await expect(page.getByRole("region", { name: "Preview", exact: true })).toHaveCount(1);
+});

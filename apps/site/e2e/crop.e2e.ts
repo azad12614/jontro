@@ -37,7 +37,7 @@ test("drag an edge, then fine-tune with the keys, then crop", async ({ page }) =
   await page.mouse.move(x, frame.y + frame.height * 0.1, { steps: 5 });
   await page.mouse.up();
   await expect(
-    view.getByText(/^Cut: top (9|10|11)%, right 0%, bottom 0%, left 0%\./),
+    page.getByText(/^Cut: top (9|10|11)%, right 0%, bottom 0%, left 0%\./),
   ).toBeVisible();
   await view.getByRole("slider", { name: "left edge" }).focus();
   await page.keyboard.press("Shift+ArrowRight");
@@ -61,11 +61,11 @@ test("a page can have its own crop, and the others keep the shared one", async (
   await page.keyboard.press("Shift+ArrowDown");
   await view.getByRole("button", { name: "Next page" }).click();
   await expect(view.getByText("Page 2")).toBeVisible();
-  await view.getByRole("button", { name: "Different crop for this page" }).click();
+  await page.getByRole("checkbox", { name: "Different crop for this page" }).check();
   await top.focus();
   await page.keyboard.press("Shift+ArrowDown");
   await expect(top).toHaveAttribute("aria-valuenow", "20");
-  await expect(view.getByText("Own crop: page 2.")).toBeVisible();
+  await expect(page.getByText("Own crop: page 2.")).toBeVisible();
   await view.getByRole("button", { name: "Previous page" }).click();
   await expect(top).toHaveAttribute("aria-valuenow", "10");
 });
@@ -85,4 +85,17 @@ test("resize and margins run on the chosen pages; a bad margin is caught", async
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PDF" }).click();
   expect((await download).suggestedFilename()).toBe("bookmarks-margins.pdf");
+});
+
+test("the crop box fits a narrow screen: no sideways scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.getByLabel("Add a PDF").setInputFiles(fixture("bookmarks.pdf"));
+  await expect(page.getByRole("slider", { name: "right edge" })).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    )
+    .toBe(0);
 });

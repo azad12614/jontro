@@ -1,15 +1,17 @@
 import { outputName, placement, type Turn, turnedSize } from "@jontro/engine";
 import CropImageWorker from "@jontro/engine/crop-image/worker?worker";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { BeforeAfter } from "@/islands/shell/BeforeAfter";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { INPUT_LIMITS } from "@/lib/limits";
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
+import { PhotoStage, STAGE_COLUMNS } from "@/islands/shell/PhotoStage";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RegionSelector } from "@/islands/shell/RegionSelector";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { fieldLabel } from "@/islands/shell/styles";
 import { useSingleFile } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
@@ -45,7 +47,7 @@ const SHAPES: readonly { readonly value: Shape; readonly label: string }[] = [
 ];
 /** Clockwise quarter turns, in order: "Turn right" steps forward, "Turn left" back. */
 const TURNS: readonly Turn[] = [0, 90, 180, 270];
-/** The preview's longest side: twice the 520px frame, so it stays sharp on dense screens. */
+/** The preview's longest side, enough to stay sharp on dense screens. */
 const PREVIEW_SIDE = 1040;
 
 interface View {
@@ -152,25 +154,39 @@ export function CropImageTool() {
   };
 
   const result = state.phase === "done" ? state.outputs : undefined;
+  const stage = (picture: ReactNode): ReactNode =>
+    file !== undefined && (
+      <PhotoStage file={file.file} pixels={bitmap} onRemove={tray.onRemove}>
+        {picture}
+      </PhotoStage>
+    );
   return (
-    <div className="flex flex-wrap items-start gap-6">
-      <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray {...tray} />
+    <div className={STAGE_COLUMNS.wrapper}>
+      <div className={STAGE_COLUMNS.work}>
+        <InputTray
+          {...tray}
+          stage={
+            file !== undefined &&
+            (shown === undefined ? (
+              stage(<span className="py-24 text-header-muted">Drawing the preview…</span>)
+            ) : (
+              <RegionSelector
+                label="Crop box"
+                image={shown}
+                preview={preview}
+                region={region}
+                ratio={lockedRatio}
+                shape={shape}
+                stage={stage}
+                onChange={(next) => {
+                  setRegion(next);
+                  dismiss();
+                }}
+              />
+            ))
+          }
+        />
         <CopyLossNote message={info === undefined ? undefined : copyLossMessage(info.losses)} />
-        {shown !== undefined && (
-          <RegionSelector
-            label="Crop box"
-            image={shown}
-            preview={preview}
-            region={region}
-            ratio={lockedRatio}
-            shape={shape}
-            onChange={(next) => {
-              setRegion(next);
-              dismiss();
-            }}
-          />
-        )}
         {file !== undefined && result !== undefined && (
           <BeforeAfter
             files={[file.file]}
@@ -179,7 +195,38 @@ export function CropImageTool() {
           />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Crop image"
+            canRun={file !== undefined && info !== undefined && shown !== undefined}
+            onRun={() => {
+              if (file === undefined) return;
+              void run(
+                "crop-image",
+                { region, ...view, shape, output: outputOptions(output, location.search) },
+                [file.file],
+              );
+            }}
+            onCancel={reset}
+            downloadLabel={`Download ${output.format.toUpperCase()}`}
+            onDownload={() => {
+              const [bytes] = result ?? [];
+              if (file === undefined || bytes === undefined) return;
+              downloadBytes(
+                bytes,
+                outputName(file.file.name, "cropped", output.format),
+                IMAGE_MIME[output.format],
+              );
+            }}
+            againLabel="Crop another image"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {shown !== undefined && (
           <>
             <RadioGroup
@@ -263,35 +310,7 @@ export function CropImageTool() {
             />
           </>
         )}
-        <RunPanel
-          state={state}
-          runLabel="Crop image"
-          canRun={file !== undefined && info !== undefined && shown !== undefined}
-          onRun={() => {
-            if (file === undefined) return;
-            void run(
-              "crop-image",
-              { region, ...view, shape, output: outputOptions(output, location.search) },
-              [file.file],
-            );
-          }}
-          onCancel={reset}
-          downloadLabel={`Download ${output.format.toUpperCase()}`}
-          onDownload={() => {
-            const [bytes] = result ?? [];
-            if (file === undefined || bytes === undefined) return;
-            downloadBytes(
-              bytes,
-              outputName(file.file.name, "cropped", output.format),
-              IMAGE_MIME[output.format],
-            );
-          }}
-          againLabel="Crop another image"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

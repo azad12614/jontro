@@ -1,11 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { IconButton } from "@/islands/shell/IconButton";
+import { secondaryButton } from "@/islands/shell/RunPanel";
+import { TOOL_OPTIONS_ID } from "@/islands/shell/SidePanel";
+import { labelText } from "@/islands/shell/styles";
 
-/** Page width at 100% zoom, in CSS pixels (D-070). */
-const BASE_WIDTH = 440;
-const ZOOM_STEPS = [0.5, 0.75, 1, 1.5] as const;
-const DEFAULT_ZOOM = 2;
+/**
+ * The smallest page width at 100% zoom, in CSS pixels: 4 to 6 pages across on a wide screen
+ * (D-133). Zoom grows the pages up to one per row.
+ */
+const BASE_WIDTH = 140;
+const ZOOM_STEPS = [1, 1.5, 2, 4] as const;
+const DEFAULT_ZOOM = 0;
+/** From this width the list scrolls inside its box; below it the list is as tall as its pages. */
+const WIDE = "(min-width: 960px)";
 /** The engine refuses wider thumbnails (`MAX_THUMBNAIL_WIDTH`). */
 const MAX_PIXEL_WIDTH = 1600;
 /** How long to wait before drawing again when a run holds the Worker. */
@@ -35,10 +43,28 @@ export function filePages(pageCount: number): PreviewPage[] {
   }));
 }
 
+/** Whether the screen is wide (`WIDE`), kept in step as the window changes. */
+function useWide(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = matchMedia(WIDE);
+      query.addEventListener("change", onChange);
+      return () => {
+        query.removeEventListener("change", onChange);
+      };
+    },
+    () => matchMedia(WIDE).matches,
+    () => true,
+  );
+}
+
 /**
- * The PDF page preview (D-070): one column in a scroll box, drawn only near the view, with zoom
- * and a "Page N of M" tag that follows the scroll. `pages` is what to show, in order: the file as
- * it is (`filePages`), or organize's plan. Give it a new `key` for a new file.
+ * The PDF page preview (D-070, D-133): a grid of thumbnails, drawn only near the view, with zoom
+ * and a "Page N of M" tag that follows the scroll. On wide screens it scrolls in a box at most
+ * 720px tall. On narrow screens it is as tall as its pages, so touch scrolls the page, and a row at
+ * the bottom of the screen keeps the count and a way to the options in reach. `pages` is what to
+ * show, in order: the file as it is (`filePages`), or organize's plan. Give it a new `key` for a
+ * new file.
  */
 export function PageList({
   file,
@@ -70,8 +96,10 @@ export function PageList({
   /** A function, not a plain read: the list can unmount during any await. */
   const stopped = (): boolean => !alive.current;
 
+  const wide = useWide();
   const width = BASE_WIDTH * (ZOOM_STEPS[zoom] ?? 1);
-  const pixelWidth = Math.min(MAX_PIXEL_WIDTH, Math.round(width * window.devicePixelRatio));
+  // A grid column is less than twice its smallest width, so pages drawn at twice it stay sharp.
+  const pixelWidth = Math.min(MAX_PIXEL_WIDTH, Math.round(2 * width * window.devicePixelRatio));
   const target = useRef(pixelWidth);
   target.current = pixelWidth;
 
@@ -136,7 +164,9 @@ export function PageList({
         void pump();
       },
       // One box height ahead and behind, so a page is ready before it scrolls in.
-      { root, rootMargin: "100% 0px" },
+      // Narrow screens have no inner scroll: the window is the view.
+      // A grid shows many pages at once, so "near" is a quarter of the view beyond each edge.
+      { root: wide ? root : null, rootMargin: "25% 0px" },
     );
     observer.current = watcher;
     for (const frame of frames.current.values()) watcher.observe(frame);
@@ -145,17 +175,24 @@ export function PageList({
       observer.current = undefined;
       watcher.disconnect();
     };
-  }, [pump]);
+  }, [pump, wide]);
 
   // A zoom change or a turned page redraws the pages near the view.
   useEffect(() => {
     void pump();
   }, [pixelWidth, pages, pump]);
 
-  /** The tag shows the last page whose top is above a third of the box. */
+  /**
+   * The tag shows the last page whose top is above a third of the box, or the last page once the
+   * box is scrolled to its end (a short last row never reaches that line).
+   */
   const onScroll = (): void => {
     const root = box.current;
     if (root === null) return;
+    if (root.scrollTop + root.clientHeight >= root.scrollHeight - 1) {
+      setCurrent(shown.current.length);
+      return;
+    }
     const line = root.getBoundingClientRect().top + root.clientHeight / 3;
     let position = 1;
     for (const [index, { key }] of shown.current.entries()) {
@@ -198,7 +235,7 @@ export function PageList({
         {/* Screen readers get each page's own name; this tag only follows the scroll. */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-3 right-7 z-10 bg-header-bg px-2.5 py-1 font-data text-sm font-semibold text-header-fg"
+          className="pointer-events-none absolute top-3 right-7 z-10 bg-header-bg px-2.5 py-1 font-data text-sm font-semibold text-header-fg max-[959px]:hidden"
         >
           Page {current} of {pageCount}
         </span>
@@ -207,7 +244,11 @@ export function PageList({
           onScroll={onScroll}
           tabIndex={0}
           aria-label="Pages, scroll to see more"
-          className="grid max-h-[720px] list-none justify-center gap-6 overflow-y-auto overscroll-contain p-4 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+          style={{
+            // At least two pages across until the last zoom step, even on a phone.
+            gridTemplateColumns: `repeat(auto-fill, minmax(min(${String(width)}px, ${zoom === ZOOM_STEPS.length - 1 ? "100%" : "calc(50% - 8px)"}), 1fr))`,
+          }}
+          className="grid list-none items-start gap-4 p-4 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus min-[960px]:max-h-[720px] min-[960px]:overflow-y-auto min-[960px]:overscroll-contain"
         >
           {pages.map(({ key, page, rotation }, index) => {
             const name = pageName(index + 1, page, rotation);
@@ -227,8 +268,7 @@ export function PageList({
                   }}
                   data-key={key}
                   {...(onToggle === undefined ? { role: "img", "aria-label": name } : {})}
-                  style={{ width }}
-                  className="group relative max-w-full"
+                  className="group relative"
                 >
                   <canvas className="block aspect-[1/1.414] w-full border-2 border-dashed border-line-soft bg-sunk group-data-drawn:aspect-auto group-data-drawn:border-solid group-data-drawn:border-line" />
                   <span className="absolute inset-0 grid place-items-center font-data text-[0.8125rem] text-muted group-data-drawn:hidden">
@@ -270,6 +310,21 @@ export function PageList({
           })}
         </ol>
       </div>
+      {!wide && (
+        <div className="sticky bottom-0 z-10 flex min-h-14 items-center justify-between gap-3 border-t-3 border-line bg-panel px-4 py-2">
+          <span className={labelText}>
+            {chosen !== undefined && onToggle !== undefined
+              ? `${String(chosen.size)} of ${String(pageCount)} pages chosen`
+              : `Pages · ${String(pageCount)}`}
+          </span>
+          <a
+            href={`#${TOOL_OPTIONS_ID}`}
+            className={`${secondaryButton} shrink-0 whitespace-nowrap`}
+          >
+            Options and run
+          </a>
+        </div>
+      )}
     </section>
   );
 }

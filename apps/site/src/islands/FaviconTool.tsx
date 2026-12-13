@@ -5,14 +5,17 @@ import { CopyButton } from "@/islands/shell/CopyButton";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { INPUT_LIMITS } from "@/lib/limits";
+import { PhotoStage, STAGE_COLUMNS } from "@/islands/shell/PhotoStage";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { fieldLabel } from "@/islands/shell/styles";
 import { useSingleFile } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadFiles } from "@/lib/download";
 import { FAVICON_HTML, FAVICON_NAMES, MANIFEST_NAME, webManifest } from "@/lib/favicon";
 import { copyLossMessage } from "@/lib/pdf-text";
+import { previewBitmap, type PreviewPhoto } from "@/lib/preview-bitmap";
 
 type Background = "transparent" | "colour";
 
@@ -61,6 +64,9 @@ function Icon({
   );
 }
 
+/** The longest side of the photo on the stage. */
+const PREVIEW_SIDE = 800;
+
 /**
  * Favicon and ICO (PRD tool 25, M3 step 9, D-111). One image, fitted whole inside the square on a
  * see-through or chosen background. Out: favicon.ico (16, 32, 48, 256), five PNG sizes and a web
@@ -81,11 +87,58 @@ export function FaviconTool() {
     accept: "image/jpeg,image/png,image/webp,image/bmp,image/gif",
   });
 
+  // The photo on the Photo Stage (D-128), drawn small, with the image's own size for its header.
+  const [photo, setPhoto] = useState<PreviewPhoto>();
+  useEffect(() => {
+    if (file === undefined) return undefined;
+    let live = true;
+    let decoded: ImageBitmap | undefined;
+    void previewBitmap(file.file, PREVIEW_SIDE).then(
+      (found) => {
+        decoded = found.bitmap;
+        if (live) setPhoto(found);
+        else found.bitmap.close();
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+      setPhoto(undefined);
+      decoded?.close();
+    };
+  }, [file]);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const target = canvas.current;
+    if (photo === undefined || target === null) return;
+    target.width = photo.bitmap.width;
+    target.height = photo.bitmap.height;
+    target.getContext("2d")?.drawImage(photo.bitmap, 0, 0);
+  }, [photo]);
+
   const results = state.phase === "done" ? state.outputs : undefined;
   return (
-    <div className="flex flex-wrap items-start gap-6">
-      <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray {...tray} />
+    <div className={STAGE_COLUMNS.wrapper}>
+      <div className={STAGE_COLUMNS.work}>
+        <InputTray
+          {...tray}
+          stage={
+            file !== undefined && (
+              <PhotoStage file={file.file} pixels={photo} onRemove={tray.onRemove}>
+                {photo === undefined ? (
+                  <span className="py-24 text-header-muted">Drawing the preview…</span>
+                ) : (
+                  <canvas
+                    ref={canvas}
+                    role="img"
+                    aria-label="The image"
+                    className="max-h-(--stage-h) max-w-full object-contain"
+                  />
+                )}
+              </PhotoStage>
+            )
+          }
+        />
         <CopyLossNote message={info === undefined ? undefined : copyLossMessage(info.losses)} />
         {results !== undefined && (
           <>
@@ -118,7 +171,42 @@ export function FaviconTool() {
           </>
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Make favicon"
+            canRun={file !== undefined && info !== undefined}
+            onRun={() => {
+              if (file === undefined) return;
+              void run(
+                "favicon",
+                { background: background === "colour" ? colour : "transparent" },
+                [file.file],
+              );
+            }}
+            onCancel={reset}
+            downloadLabel="Download ZIP"
+            onDownload={() => {
+              if (results === undefined) return;
+              const files = FAVICON_NAMES.flatMap((name, index) => {
+                const bytes = results[index];
+                return bytes === undefined ? [] : [{ name, bytes }];
+              });
+              const manifest = new TextEncoder().encode(webManifest());
+              downloadFiles(
+                [...files, { name: MANIFEST_NAME, bytes: new Uint8Array(manifest) }],
+                "application/zip",
+                "favicon.zip",
+              );
+            }}
+            againLabel="Make another favicon"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         <RadioGroup
           legend="Background"
           options={BACKGROUNDS}
@@ -153,37 +241,7 @@ export function FaviconTool() {
           The whole image fits inside the square. A square image fills it. The Apple icon gets white
           where it would be see-through, as iPhones show that part black.
         </p>
-        <RunPanel
-          state={state}
-          runLabel="Make favicon"
-          canRun={file !== undefined && info !== undefined}
-          onRun={() => {
-            if (file === undefined) return;
-            void run("favicon", { background: background === "colour" ? colour : "transparent" }, [
-              file.file,
-            ]);
-          }}
-          onCancel={reset}
-          downloadLabel="Download ZIP"
-          onDownload={() => {
-            if (results === undefined) return;
-            const files = FAVICON_NAMES.flatMap((name, index) => {
-              const bytes = results[index];
-              return bytes === undefined ? [] : [{ name, bytes }];
-            });
-            const manifest = new TextEncoder().encode(webManifest());
-            downloadFiles(
-              [...files, { name: MANIFEST_NAME, bytes: new Uint8Array(manifest) }],
-              "application/zip",
-              "favicon.zip",
-            );
-          }}
-          againLabel="Make another favicon"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

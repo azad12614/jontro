@@ -5,7 +5,7 @@ import { deflateSync } from "node:zlib";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { fixture } from "./fixture";
+import { fixture, openOutput } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
 
 test.beforeEach(async ({ page }) => {
@@ -50,6 +50,7 @@ test("a vertical stack keeps each size, centred, with the gap in the background 
   await expect(rows(page)).toHaveCount(2);
   await page.getByLabel(/^Gap/).fill("10");
   await page.getByLabel("Background colour").fill("#0000ff");
+  await openOutput(page);
   await page.getByLabel("PNG", { exact: true }).check();
   await expect(status(page)).toHaveText("Output size: 300 × 414 px.");
   const { name, width, height, pixels } = await combineAndRead(page, "Download PNG", [
@@ -72,8 +73,9 @@ test("the order follows the tray, and a row aligns to the top", async ({ page })
     .setInputFiles([fixture("phone-gps.jpg"), fixture("transparent.png")]);
   await expect(rows(page)).toHaveCount(2);
   await page.getByRole("button", { name: "Move transparent.png up" }).click();
-  await page.getByLabel("Horizontal (side by side)").check();
+  await page.getByLabel("Horizontal", { exact: true }).check();
   await page.getByLabel("Top").check();
+  await openOutput(page);
   await page.getByLabel("PNG", { exact: true }).check();
   await expect(status(page)).toHaveText("Output size: 304 × 400 px.");
   const { name, pixels } = await combineAndRead(page, "Download PNG", [[0, 0]]);
@@ -154,4 +156,17 @@ test("past the canvas limit the page warns, and the result is scaled down to fit
   } else {
     expect([width, height]).toEqual([4, 70_000]);
   }
+});
+
+test("the preview follows the layout before the run", async ({ page }) => {
+  await page
+    .getByLabel("Add images")
+    .setInputFiles([fixture("phone-gps.jpg"), fixture("transparent.png")]);
+  const images = page.getByRole("region", { name: "Preview", exact: true }).locator("img");
+  await expect(images).toHaveCount(2);
+  const top = async (index: number) => (await images.nth(index).boundingBox())?.y ?? 0;
+  await expect.poll(async () => (await top(1)) > (await top(0))).toBe(true);
+  await page.getByLabel("Horizontal").check();
+  const left = async (index: number) => (await images.nth(index).boundingBox())?.x ?? 0;
+  await expect.poll(async () => (await left(1)) > (await left(0))).toBe(true);
 });

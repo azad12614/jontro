@@ -8,6 +8,7 @@ import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { TextField } from "@/islands/shell/TextField";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadFiles } from "@/lib/download";
@@ -104,7 +105,47 @@ export function ResizeTool() {
           resultType={IMAGE_MIME[output.format]}
         />
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel={count > 1 ? `Resize ${String(count)} images` : "Resize"}
+            canRun={count > 0 && checking === 0 && size !== undefined}
+            onRun={() => {
+              if (size === undefined) return;
+              void run(
+                "resize",
+                { size, output: outputOptions(output, location.search) },
+                files.map((file) => file.file),
+              );
+            }}
+            onCancel={reset}
+            downloadLabel={
+              count > 1
+                ? `Download ZIP (${String(count)} images)`
+                : `Download ${output.format.toUpperCase()}`
+            }
+            onDownload={() => {
+              if (results === undefined) return;
+              const names = imageOutputNames(
+                files.map((file) => file.file.name),
+                "resized",
+                output.format,
+              );
+              const outputs = results.map((bytes, index) => ({
+                name: names[index] ?? `image-${String(index + 1)}.${output.format}`,
+                bytes,
+              }));
+              downloadFiles(outputs, IMAGE_MIME[output.format], "resized-images.zip");
+            }}
+            againLabel="Resize other images"
+            onAgain={() => {
+              setFiles([]);
+              reset();
+            }}
+          />
+        }
+      >
         <RadioGroup
           legend="Resize by"
           options={RESIZE_MODES}
@@ -172,44 +213,7 @@ export function ResizeTool() {
             changed();
           }}
         />
-        <RunPanel
-          state={state}
-          runLabel={count > 1 ? `Resize ${String(count)} images` : "Resize"}
-          canRun={count > 0 && checking === 0 && size !== undefined}
-          onRun={() => {
-            if (size === undefined) return;
-            void run(
-              "resize",
-              { size, output: outputOptions(output, location.search) },
-              files.map((file) => file.file),
-            );
-          }}
-          onCancel={reset}
-          downloadLabel={
-            count > 1
-              ? `Download ZIP (${String(count)} images)`
-              : `Download ${output.format.toUpperCase()}`
-          }
-          onDownload={() => {
-            if (results === undefined) return;
-            const names = imageOutputNames(
-              files.map((file) => file.file.name),
-              "resized",
-              output.format,
-            );
-            const outputs = results.map((bytes, index) => ({
-              name: names[index] ?? `image-${String(index + 1)}.${output.format}`,
-              bytes,
-            }));
-            downloadFiles(outputs, IMAGE_MIME[output.format], "resized-images.zip");
-          }}
-          againLabel="Resize other images"
-          onAgain={() => {
-            setFiles([]);
-            reset();
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

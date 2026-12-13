@@ -7,6 +7,7 @@ import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { isValidPageRange, PageRangeField } from "@/islands/shell/PageRangeField";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadFiles } from "@/lib/download";
@@ -93,7 +94,42 @@ export function SplitTool() {
           />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Split PDF"
+            canRun={file !== undefined && info !== undefined && settingsValid}
+            onRun={() => {
+              if (file !== undefined) void run("split-pdf", options, [file.file]);
+            }}
+            onCancel={reset}
+            downloadLabel={
+              outputCount > 1 ? `Download ZIP (${String(outputCount)} PDFs)` : "Download PDF"
+            }
+            onDownload={() => {
+              if (state.phase !== "done" || file === undefined) return;
+              const names = splitNames(
+                file.file.name,
+                mode,
+                state.outputs.length,
+                pages,
+                pageCount,
+              );
+              const outputs = state.outputs.map((bytes, index) => ({
+                name: names[index] ?? `part-${String(index + 1)}.pdf`,
+                bytes,
+              }));
+              const zipName = file.file.name.replace(/\.pdf$/i, "") + "-split.zip";
+              downloadFiles(outputs, "application/pdf", zipName);
+            }}
+            againLabel="Split another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {info !== undefined && (
           <>
             <RadioGroup
@@ -140,33 +176,7 @@ export function SplitTool() {
             <CopyLossNote message={copyLossMessage(info.losses)} />
           </>
         )}
-        <RunPanel
-          state={state}
-          runLabel="Split PDF"
-          canRun={file !== undefined && info !== undefined && settingsValid}
-          onRun={() => {
-            if (file !== undefined) void run("split-pdf", options, [file.file]);
-          }}
-          onCancel={reset}
-          downloadLabel={
-            outputCount > 1 ? `Download ZIP (${String(outputCount)} PDFs)` : "Download PDF"
-          }
-          onDownload={() => {
-            if (state.phase !== "done" || file === undefined) return;
-            const names = splitNames(file.file.name, mode, state.outputs.length, pages, pageCount);
-            const outputs = state.outputs.map((bytes, index) => ({
-              name: names[index] ?? `part-${String(index + 1)}.pdf`,
-              bytes,
-            }));
-            const zipName = file.file.name.replace(/\.pdf$/i, "") + "-split.zip";
-            downloadFiles(outputs, "application/pdf", zipName);
-          }}
-          againLabel="Split another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

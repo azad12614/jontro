@@ -35,3 +35,18 @@ export function boxName(index: number, effect: Effect): string {
   const label = EFFECTS.find((option) => option.value === effect)?.label ?? effect;
   return `Box ${String(index + 1)}, ${label.toLowerCase()}`;
 }
+
+/**
+ * A box in image pixels moved to a preview drawn `scale` times the image's size: whole pixels, at
+ * least one, and inside the preview, as the engine's effects need.
+ */
+export function previewBox(region: Region, scale: number, preview: Size): Region {
+  const x = Math.min(preview.width - 1, Math.floor(region.x * scale));
+  const y = Math.min(preview.height - 1, Math.floor(region.y * scale));
+  return {
+    x,
+    y,
+    width: Math.max(1, Math.min(preview.width - x, Math.round(region.width * scale))),
+    height: Math.max(1, Math.min(preview.height - y, Math.round(region.height * scale))),
+  };
+}

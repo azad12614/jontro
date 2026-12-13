@@ -9,12 +9,14 @@ import {
 import CombineWorker from "@jontro/engine/combine/worker?worker";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { CombinePreview } from "@/islands/CombinePreview";
 import { ImageFigure } from "@/islands/shell/BeforeAfter";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
-import { RadioGroup } from "@/islands/shell/RadioGroup";
+import { RadioGroup, type RadioOption } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { fieldLabel } from "@/islands/shell/styles";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
@@ -35,10 +37,10 @@ interface ImageFile extends TrayFile {
   readonly height: number;
 }
 
-const ARRANGEMENTS: readonly { readonly value: Arrangement; readonly label: string }[] = [
-  { value: "vertical", label: "Vertical (one above the other)" },
-  { value: "horizontal", label: "Horizontal (side by side)" },
-  { value: "grid", label: "Grid" },
+const ARRANGEMENTS: readonly RadioOption<Arrangement>[] = [
+  { value: "vertical", label: "Vertical", hint: "One above the other" },
+  { value: "horizontal", label: "Horizontal", hint: "Side by side" },
+  { value: "grid", label: "Grid", hint: "Rows and columns" },
 ];
 const ALIGN_LABELS: Record<"vertical" | "horizontal", Record<Align, string>> = {
   vertical: { start: "Left", centre: "Centre", end: "Right" },
@@ -160,6 +162,9 @@ export function CombineTool() {
               " That is bigger than this browser can draw, so Combine scales the whole image down to fit."}
           </p>
         )}
+        {placed !== undefined && files.length > 1 && resultBlob === undefined && (
+          <CombinePreview images={files} layout={placed} background={background} />
+        )}
         {resultBlob !== undefined && (
           <ImageFigure
             title="Result"
@@ -168,7 +173,42 @@ export function CombineTool() {
           />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel={`Combine ${String(count)} images`}
+            canRun={count >= 2 && checking === 0}
+            onRun={() => {
+              void run(
+                "combine",
+                {
+                  layout,
+                  background,
+                  output: outputOptions({ ...output, background }, location.search),
+                },
+                files.map((file) => file.file),
+              );
+            }}
+            onCancel={reset}
+            downloadLabel={`Download ${output.format.toUpperCase()}`}
+            onDownload={() => {
+              const [first] = files;
+              if (result === undefined || first === undefined) return;
+              downloadBytes(
+                result,
+                outputName(first.file.name, "combined", output.format),
+                IMAGE_MIME[output.format],
+              );
+            }}
+            againLabel="Combine other images"
+            onAgain={() => {
+              setFiles([]);
+              reset();
+            }}
+          />
+        }
+      >
         <RadioGroup
           legend="Layout"
           options={ARRANGEMENTS}
@@ -250,39 +290,7 @@ export function CombineTool() {
             changed();
           }}
         />
-        <RunPanel
-          state={state}
-          runLabel={`Combine ${String(count)} images`}
-          canRun={count >= 2 && checking === 0}
-          onRun={() => {
-            void run(
-              "combine",
-              {
-                layout,
-                background,
-                output: outputOptions({ ...output, background }, location.search),
-              },
-              files.map((file) => file.file),
-            );
-          }}
-          onCancel={reset}
-          downloadLabel={`Download ${output.format.toUpperCase()}`}
-          onDownload={() => {
-            const [first] = files;
-            if (result === undefined || first === undefined) return;
-            downloadBytes(
-              result,
-              outputName(first.file.name, "combined", output.format),
-              IMAGE_MIME[output.format],
-            );
-          }}
-          againLabel="Combine other images"
-          onAgain={() => {
-            setFiles([]);
-            reset();
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

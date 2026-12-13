@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { expect, type Download, type Page, test } from "@playwright/test";
 import { unzipSync } from "fflate";
 
-import { fixture } from "./fixture";
+import { fixture, openOutput } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
 
 async function open(page: Page): Promise<void> {
@@ -77,6 +77,7 @@ test("a 20 KB target is met, by a smaller pixel size once quality is not enough"
 test("a PNG meets a target by its pixel size alone", async ({ page }) => {
   await open(page);
   await add(page, ["large-photo.jpg"]);
+  await openOutput(page);
   await page.getByLabel("PNG").check();
   await setTarget(page, "200");
   await compress(page);

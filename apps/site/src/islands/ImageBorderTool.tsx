@@ -1,13 +1,15 @@
 import { drawFrame, type Frame, framedSize, outputName } from "@jontro/engine";
 import ImageBorderWorker from "@jontro/engine/image-border/worker?worker";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { BeforeAfter } from "@/islands/shell/BeforeAfter";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { INPUT_LIMITS } from "@/lib/limits";
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
+import { PhotoStage, STAGE_COLUMNS } from "@/islands/shell/PhotoStage";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { fieldLabel } from "@/islands/shell/styles";
 import { useSingleFile } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
@@ -22,7 +24,7 @@ import {
 } from "@/lib/image-output";
 import { copyLossMessage } from "@/lib/pdf-text";
 
-/** The preview's longest side: twice its 520px box, so it stays sharp on dense screens. */
+/** The preview's longest side, enough to stay sharp on dense screens. */
 const PREVIEW_SIDE = 1040;
 
 /**
@@ -99,26 +101,36 @@ export function ImageBorderTool() {
   const limits =
     bitmap === undefined ? undefined : frameLimits(bitmap.width, bitmap.height, frame.border);
   const result = state.phase === "done" ? state.outputs : undefined;
+  const stage = (picture: ReactNode): ReactNode =>
+    file !== undefined && (
+      <PhotoStage file={file.file} pixels={bitmap} onRemove={tray.onRemove}>
+        {picture}
+      </PhotoStage>
+    );
   return (
-    <div className="flex flex-wrap items-start gap-6">
-      <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray {...tray} />
+    <div className={STAGE_COLUMNS.wrapper}>
+      <div className={STAGE_COLUMNS.work}>
+        <InputTray
+          {...tray}
+          stage={stage(
+            size === undefined ? (
+              <span className="py-24 text-header-muted">Drawing the preview…</span>
+            ) : (
+              <figure className="flex flex-col items-center gap-3">
+                <canvas
+                  ref={canvas}
+                  role="img"
+                  aria-label="Preview with the border"
+                  className="max-h-(--stage-h) max-w-full object-contain"
+                />
+                <figcaption className="font-data text-[0.8125rem] text-header-muted">
+                  With the border: {size.width} × {size.height} px
+                </figcaption>
+              </figure>
+            ),
+          )}
+        />
         <CopyLossNote message={info === undefined ? undefined : copyLossMessage(info.losses)} />
-        {size !== undefined && (
-          <figure className="flex flex-col gap-2">
-            <figcaption className="text-[0.9375rem] text-muted">
-              Preview · {size.width} × {size.height} px
-            </figcaption>
-            <div className="flex max-h-[520px] items-center justify-center border-2 border-line bg-sunk p-2">
-              <canvas
-                ref={canvas}
-                role="img"
-                aria-label="Preview with the border"
-                className="max-h-[500px] max-w-full object-contain"
-              />
-            </div>
-          </figure>
-        )}
         {file !== undefined && result !== undefined && (
           <BeforeAfter
             files={[file.file]}
@@ -127,7 +139,43 @@ export function ImageBorderTool() {
           />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Add border"
+            canRun={file !== undefined && info !== undefined && bitmap !== undefined}
+            onRun={() => {
+              if (file === undefined || limits === undefined) return;
+              const clamped = {
+                ...frame,
+                border: Math.min(frame.border, limits.border),
+                radius: Math.min(frame.radius, limits.radius),
+              };
+              void run(
+                "image-border",
+                { frame: clamped, output: outputOptions(output, location.search) },
+                [file.file],
+              );
+            }}
+            onCancel={reset}
+            downloadLabel={`Download ${output.format.toUpperCase()}`}
+            onDownload={() => {
+              const [bytes] = result ?? [];
+              if (file === undefined || bytes === undefined) return;
+              downloadBytes(
+                bytes,
+                outputName(file.file.name, "border", output.format),
+                IMAGE_MIME[output.format],
+              );
+            }}
+            againLabel="Frame another image"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {limits !== undefined && (
           <>
             <div>
@@ -192,40 +240,7 @@ export function ImageBorderTool() {
             />
           </>
         )}
-        <RunPanel
-          state={state}
-          runLabel="Add border"
-          canRun={file !== undefined && info !== undefined && bitmap !== undefined}
-          onRun={() => {
-            if (file === undefined || limits === undefined) return;
-            const clamped = {
-              ...frame,
-              border: Math.min(frame.border, limits.border),
-              radius: Math.min(frame.radius, limits.radius),
-            };
-            void run(
-              "image-border",
-              { frame: clamped, output: outputOptions(output, location.search) },
-              [file.file],
-            );
-          }}
-          onCancel={reset}
-          downloadLabel={`Download ${output.format.toUpperCase()}`}
-          onDownload={() => {
-            const [bytes] = result ?? [];
-            if (file === undefined || bytes === undefined) return;
-            downloadBytes(
-              bytes,
-              outputName(file.file.name, "border", output.format),
-              IMAGE_MIME[output.format],
-            );
-          }}
-          againLabel="Frame another image"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

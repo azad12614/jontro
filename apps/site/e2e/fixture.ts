@@ -18,3 +18,9 @@ export async function makeUnreadable(page: Page, name: string): Promise<void> {
     };
   }, name);
 }
+
+/** Opens the collapsed Output group of an image tool (D-129), so its settings can be changed. */
+export async function openOutput(page: Page): Promise<void> {
+  const group = page.locator("details").filter({ has: page.getByText("Output", { exact: true }) });
+  if ((await group.getAttribute("open")) === null) await group.locator("summary").click();
+}

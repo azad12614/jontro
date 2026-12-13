@@ -31,11 +31,22 @@ export function blockSize({ width, height }: Box): number {
   return Math.max(6, Math.round(Math.min(width, height) / 8));
 }
 
-/** Applies one effect to one box, in place. The box must lie inside the image. */
-export function applyEffect(pixels: Pixels, box: Box, effect: Effect): void {
+/**
+ * Applies one effect to one box, in place. The box must lie inside the image. On a small preview,
+ * `full` is the box on the real image and `scale` the preview's size over the image's, so the preview
+ * is as strong as the result and no stronger.
+ */
+export function applyEffect(
+  pixels: Pixels,
+  box: Box,
+  effect: Effect,
+  full: Box = box,
+  scale = 1,
+): void {
+  const scaled = (size: number) => Math.max(1, Math.round(size * scale));
   if (effect === "black") blackOut(pixels, box);
-  else if (effect === "pixelate") pixelate(pixels, box, blockSize(box));
-  else blur(pixels, box, blurRadius(box));
+  else if (effect === "pixelate") pixelate(pixels, box, scaled(blockSize(full)));
+  else blur(pixels, box, scaled(blurRadius(full)));
 }
 
 function blackOut({ data, width }: Pixels, box: Box): void {

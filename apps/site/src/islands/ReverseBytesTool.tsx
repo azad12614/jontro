@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadFiles } from "@/lib/download";
 import type { InputLimits } from "@/lib/limits";
@@ -45,36 +46,38 @@ export function ReverseBytesTool() {
           limits={TEST_LIMITS}
         />
       </div>
-      <div className="flex-[1_1_300px]">
-        <RunPanel
-          state={state}
-          runLabel="Reverse bytes"
-          canRun={files.length > 0}
-          onRun={() => {
-            const pauseMs = testPauseMs();
-            void run(
-              "reverse-bytes",
-              pauseMs > 0 ? { pauseMs } : {},
-              files.map(({ file }) => file),
-            );
-          }}
-          onCancel={reset}
-          downloadLabel="Download"
-          onDownload={() => {
-            if (state.phase !== "done") return;
-            const outputs = state.outputs.map((bytes, index) => ({
-              name: outputName(files[index]?.file.name ?? "file", "reversed"),
-              bytes,
-            }));
-            downloadFiles(outputs, "application/octet-stream", "reversed-files.zip");
-          }}
-          againLabel="Reverse other files"
-          onAgain={() => {
-            setFiles([]);
-            reset();
-          }}
-        />
-      </div>
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Reverse bytes"
+            canRun={files.length > 0}
+            onRun={() => {
+              const pauseMs = testPauseMs();
+              void run(
+                "reverse-bytes",
+                pauseMs > 0 ? { pauseMs } : {},
+                files.map(({ file }) => file),
+              );
+            }}
+            onCancel={reset}
+            downloadLabel="Download"
+            onDownload={() => {
+              if (state.phase !== "done") return;
+              const outputs = state.outputs.map((bytes, index) => ({
+                name: outputName(files[index]?.file.name ?? "file", "reversed"),
+                bytes,
+              }));
+              downloadFiles(outputs, "application/octet-stream", "reversed-files.zip");
+            }}
+            againLabel="Reverse other files"
+            onAgain={() => {
+              setFiles([]);
+              reset();
+            }}
+          />
+        }
+      />
     </div>
   );
 }

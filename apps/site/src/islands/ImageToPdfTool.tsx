@@ -7,6 +7,7 @@ import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { TextField } from "@/islands/shell/TextField";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
 import { filesLossMessage, pageCountText, pdfFileName } from "@/lib/pdf-text";
@@ -23,8 +24,8 @@ const PAGE_SIZES: readonly { readonly value: PageSize; readonly label: string }[
 
 const MARGINS: readonly { readonly value: Margin; readonly label: string }[] = [
   { value: "none", label: "None" },
-  { value: "small", label: "Small (10 mm)" },
-  { value: "large", label: "Large (25 mm)" },
+  { value: "small", label: "Small · 10 mm" },
+  { value: "large", label: "Large · 25 mm" },
 ];
 
 interface ImageFile extends TrayFile {
@@ -105,7 +106,32 @@ export function ImageToPdfTool() {
           )}
         />
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Make PDF"
+            canRun={files.length > 0 && checking === 0}
+            onRun={() => {
+              void run(
+                "image-to-pdf",
+                { pageSize, margin },
+                files.map((file) => file.file),
+              );
+            }}
+            onCancel={reset}
+            downloadLabel={`Download PDF (${pages})`}
+            onDownload={() => {
+              downloadPdf(state, pdfFileName(name, defaultName));
+            }}
+            againLabel="Make a PDF from other images"
+            onAgain={() => {
+              setFiles([]);
+              reset();
+            }}
+          />
+        }
+      >
         <TextField
           label="Output file name"
           value={name}
@@ -130,29 +156,7 @@ export function ImageToPdfTool() {
             changed();
           }}
         />
-        <RunPanel
-          state={state}
-          runLabel="Make PDF"
-          canRun={files.length > 0 && checking === 0}
-          onRun={() => {
-            void run(
-              "image-to-pdf",
-              { pageSize, margin },
-              files.map((file) => file.file),
-            );
-          }}
-          onCancel={reset}
-          downloadLabel={`Download PDF (${pages})`}
-          onDownload={() => {
-            downloadPdf(state, pdfFileName(name, defaultName));
-          }}
-          againLabel="Make a PDF from other images"
-          onAgain={() => {
-            setFiles([]);
-            reset();
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

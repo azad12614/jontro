@@ -1,18 +1,20 @@
-import { outputName } from "@jontro/engine";
+import { applyEffect, outputName } from "@jontro/engine";
 import BlurWorker from "@jontro/engine/blur/worker?worker";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { BeforeAfter } from "@/islands/shell/BeforeAfter";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { INPUT_LIMITS } from "@/lib/limits";
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
+import { PhotoStage, STAGE_COLUMNS } from "@/islands/shell/PhotoStage";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RegionSelector } from "@/islands/shell/RegionSelector";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSingleFile } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { boxName, EFFECTS, type EffectBox, startRegion } from "@/lib/blur";
+import { boxName, EFFECTS, type EffectBox, previewBox, startRegion } from "@/lib/blur";
 import { downloadBytes } from "@/lib/download";
 import {
   DEFAULT_OUTPUT,
@@ -24,8 +26,9 @@ import {
 import { copyLossMessage } from "@/lib/pdf-text";
 import type { Region } from "@/lib/region";
 
-/** The preview's longest side: twice the 520px frame, so it stays sharp on dense screens. */
+/** The preview's longest side, enough to stay sharp on dense screens. */
 const PREVIEW_SIDE = 1040;
+const REDRAW_AFTER_MS = 80;
 
 /** The image drawn small for the region selector. */
 function drawPreview(bitmap: ImageBitmap): ImageBitmap | undefined {
@@ -37,6 +40,24 @@ function drawPreview(bitmap: ImageBitmap): ImageBitmap | undefined {
   const context = canvas.getContext("2d");
   if (context === null) return undefined;
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.transferToImageBitmap();
+}
+
+/** The preview with every box's effect on it; `scale` is the preview's size over the image's. */
+function drawEffects(
+  preview: ImageBitmap,
+  scale: number,
+  boxes: readonly EffectBox[],
+): ImageBitmap | undefined {
+  const canvas = new OffscreenCanvas(preview.width, preview.height);
+  const context = canvas.getContext("2d");
+  if (context === null) return undefined;
+  context.drawImage(preview, 0, 0);
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+  for (const box of boxes) {
+    applyEffect(pixels, previewBox(box.region, scale, canvas), box.effect, box.region, scale);
+  }
+  context.putImageData(pixels, 0, 0);
   return canvas.transferToImageBitmap();
 }
 
@@ -92,6 +113,25 @@ export function BlurTool() {
   // The preview is freed when a new one replaces it, or when the page closes the tool.
   useEffect(() => () => preview?.close(), [preview]);
 
+  // Each box shows its effect live (D-128), drawn by the engine's own effect code on the preview.
+  // It runs on the main thread, so it waits for the boxes to rest: a redraw on every pointer move
+  // of a large box freezes the page.
+  const [withEffects, setWithEffects] = useState<ImageBitmap>();
+  useEffect(() => {
+    if (preview === undefined || size === undefined) {
+      setWithEffects(undefined);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setWithEffects(drawEffects(preview, preview.width / size.width, boxes));
+    }, REDRAW_AFTER_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [preview, size, boxes]);
+  // Freed when a new drawing replaces it, never while it is still the one shown.
+  useEffect(() => () => withEffects?.close(), [withEffects]);
+
   const current = boxes[selected];
   const update = (change: { region?: Region; effect?: EffectBox["effect"] }): void => {
     setBoxes((list) =>
@@ -101,32 +141,48 @@ export function BlurTool() {
   };
 
   const result = state.phase === "done" ? state.outputs : undefined;
+  const stage = (picture: ReactNode): ReactNode =>
+    file !== undefined && (
+      <PhotoStage file={file.file} pixels={size} onRemove={tray.onRemove}>
+        {picture}
+      </PhotoStage>
+    );
   return (
-    <div className="flex flex-wrap items-start gap-6">
-      <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray {...tray} />
+    <div className={STAGE_COLUMNS.wrapper}>
+      <div className={STAGE_COLUMNS.work}>
+        <InputTray
+          {...tray}
+          stage={
+            file !== undefined &&
+            (size === undefined || current === undefined ? (
+              stage(<span className="py-24 text-header-muted">Drawing the preview…</span>)
+            ) : (
+              <RegionSelector
+                label={boxName(selected, current.effect)}
+                image={size}
+                preview={withEffects}
+                stage={stage}
+                region={current.region}
+                ratio={undefined}
+                shape="rectangle"
+                shade={false}
+                others={boxes.flatMap((box, index) =>
+                  index === selected
+                    ? []
+                    : [{ region: box.region, name: boxName(index, box.effect) }],
+                )}
+                onSelect={(index) => {
+                  // `others` leaves the selected box out: indexes after it are one lower.
+                  setSelected(index < selected ? index : index + 1);
+                }}
+                onChange={(region) => {
+                  update({ region });
+                }}
+              />
+            ))
+          }
+        />
         <CopyLossNote message={info === undefined ? undefined : copyLossMessage(info.losses)} />
-        {size !== undefined && current !== undefined && (
-          <RegionSelector
-            label={boxName(selected, current.effect)}
-            image={size}
-            preview={preview}
-            region={current.region}
-            ratio={undefined}
-            shape="rectangle"
-            shade={false}
-            others={boxes.flatMap((box, index) =>
-              index === selected ? [] : [{ region: box.region, name: boxName(index, box.effect) }],
-            )}
-            onSelect={(index) => {
-              // `others` leaves the selected box out: indexes after it are one lower.
-              setSelected(index < selected ? index : index + 1);
-            }}
-            onChange={(region) => {
-              update({ region });
-            }}
-          />
-        )}
         {file !== undefined && result !== undefined && (
           <BeforeAfter
             files={[file.file]}
@@ -135,7 +191,41 @@ export function BlurTool() {
           />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel={boxes.length > 1 ? `Apply ${String(boxes.length)} boxes` : "Apply"}
+            canRun={file !== undefined && info !== undefined && boxes.length > 0}
+            onRun={() => {
+              if (file === undefined) return;
+              void run(
+                "blur-image",
+                {
+                  boxes: boxes.map(({ region, effect }) => ({ ...region, effect })),
+                  output: outputOptions(output, location.search),
+                },
+                [file.file],
+              );
+            }}
+            onCancel={reset}
+            downloadLabel={`Download ${output.format.toUpperCase()}`}
+            onDownload={() => {
+              const [bytes] = result ?? [];
+              if (file === undefined || bytes === undefined) return;
+              downloadBytes(
+                bytes,
+                outputName(file.file.name, "blurred", output.format),
+                IMAGE_MIME[output.format],
+              );
+            }}
+            againLabel="Blur another image"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {size !== undefined && current !== undefined && (
           <>
             <RadioGroup
@@ -188,38 +278,7 @@ export function BlurTool() {
             />
           </>
         )}
-        <RunPanel
-          state={state}
-          runLabel={boxes.length > 1 ? `Apply ${String(boxes.length)} boxes` : "Apply"}
-          canRun={file !== undefined && info !== undefined && boxes.length > 0}
-          onRun={() => {
-            if (file === undefined) return;
-            void run(
-              "blur-image",
-              {
-                boxes: boxes.map(({ region, effect }) => ({ ...region, effect })),
-                output: outputOptions(output, location.search),
-              },
-              [file.file],
-            );
-          }}
-          onCancel={reset}
-          downloadLabel={`Download ${output.format.toUpperCase()}`}
-          onDownload={() => {
-            const [bytes] = result ?? [];
-            if (file === undefined || bytes === undefined) return;
-            downloadBytes(
-              bytes,
-              outputName(file.file.name, "blurred", output.format),
-              IMAGE_MIME[output.format],
-            );
-          }}
-          againLabel="Blur another image"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

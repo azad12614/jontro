@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { fixture } from "./fixture";
+import { fixture, openOutput } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
 
 test.beforeEach(async ({ page }) => {
@@ -26,6 +26,7 @@ async function setBox(page: Page, x: number, y: number, width: number, height: n
 
 /** Applies, downloads the PNG, and gives the RGBA pixels at the points in it and in the original. */
 async function applyAndRead(page: Page, points: readonly [number, number][]) {
+  await openOutput(page);
   await page.getByLabel("PNG", { exact: true }).check();
   await page.getByRole("button", { name: /^Apply/ }).click();
   const download = page.waitForEvent("download");

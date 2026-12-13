@@ -100,3 +100,12 @@ test("blurTool refuses bad options, no boxes and two images", async () => {
     invalid,
   );
 });
+
+test("on a preview, pixel blocks are the full box's blocks at the preview's scale", () => {
+  const full = { x: 0, y: 0, width: 400, height: 400 };
+  const pixels = image(100, [0, 0, 0, 255], [0, 0]);
+  applyEffect(pixels, { x: 0, y: 0, width: 100, height: 100 }, "pixelate", full, 0.25);
+  // blockSize(400) is 50 image pixels, so 13 preview pixels (rounded).
+  expect(pixels.data[12 * 4]).toBeGreaterThan(0);
+  expect(pixels.data[13 * 4]).toBe(0);
+});

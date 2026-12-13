@@ -1,15 +1,17 @@
 import { outputName, renderText, type TextFont, type TextSettings } from "@jontro/engine";
 import AddTextWorker from "@jontro/engine/add-text/worker?worker";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { BeforeAfter } from "@/islands/shell/BeforeAfter";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { INPUT_LIMITS } from "@/lib/limits";
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
+import { PhotoStage, STAGE_COLUMNS } from "@/islands/shell/PhotoStage";
 import { PositionGrid } from "@/islands/shell/PositionGrid";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { TextField } from "@/islands/shell/TextField";
 import { useSingleFile } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
@@ -75,6 +77,7 @@ export function AddTextTool() {
   const [bar, setBar] = useState<TextSettings["bar"]>("black");
   const [output, setOutput] = useState<ImageOutput>(DEFAULT_OUTPUT);
   const [photo, setPhoto] = useState<ImageBitmap>();
+  const [pixels, setPixels] = useState<{ width: number; height: number }>();
   const [fontError, setFontError] = useState<string>();
   const { state, run, inspect, reset, dismiss } = useToolRunner(() => new AddTextWorker());
   const { file, info, choose, tray } = useSingleFile({
@@ -99,16 +102,19 @@ export function AddTextTool() {
     let live = true;
     let decoded: ImageBitmap | undefined;
     void previewBitmap(file.file, PREVIEW_SIDE).then(
-      (bitmap) => {
+      ({ bitmap, width, height }) => {
         decoded = bitmap;
-        if (live) setPhoto(bitmap);
-        else bitmap.close();
+        if (live) {
+          setPhoto(bitmap);
+          setPixels({ width, height });
+        } else bitmap.close();
       },
       () => undefined,
     );
     return () => {
       live = false;
       setPhoto(undefined);
+      setPixels(undefined);
       decoded?.close();
     };
   }, [file]);
@@ -151,28 +157,31 @@ export function AddTextTool() {
   }, [photo, settings]);
 
   const result = state.phase === "done" ? state.outputs : undefined;
+  const stage = (picture: ReactNode): ReactNode =>
+    file !== undefined && (
+      <PhotoStage file={file.file} pixels={pixels} onRemove={tray.onRemove}>
+        {picture}
+      </PhotoStage>
+    );
   return (
-    <div className="flex flex-wrap items-start gap-6">
-      <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-        <InputTray {...tray} />
+    <div className={STAGE_COLUMNS.wrapper}>
+      <div className={STAGE_COLUMNS.work}>
+        <InputTray
+          {...tray}
+          stage={stage(
+            photo === undefined ? (
+              <span className="py-24 text-header-muted">Drawing the preview…</span>
+            ) : (
+              <canvas
+                ref={canvas}
+                role="img"
+                aria-label="Preview with the text"
+                className="max-h-(--stage-h) max-w-full object-contain"
+              />
+            ),
+          )}
+        />
         <CopyLossNote message={info === undefined ? undefined : copyLossMessage(info.losses)} />
-        {file !== undefined && (
-          <figure className="flex flex-col gap-2">
-            <figcaption className="text-[0.9375rem] text-muted">Preview</figcaption>
-            <div className="flex h-[520px] items-center justify-center border-2 border-line bg-sunk p-2">
-              {photo === undefined ? (
-                <span className="text-muted">Drawing the preview…</span>
-              ) : (
-                <canvas
-                  ref={canvas}
-                  role="img"
-                  aria-label="Preview with the text"
-                  className="max-h-full max-w-full object-contain"
-                />
-              )}
-            </div>
-          </figure>
-        )}
         {file !== undefined && result !== undefined && (
           <BeforeAfter
             files={[file.file]}
@@ -181,7 +190,47 @@ export function AddTextTool() {
           />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Add text"
+            canRun={file !== undefined && info !== undefined && settings !== undefined}
+            onRun={() => {
+              if (file === undefined || settings === undefined) return;
+              void (async () => {
+                let fonts: readonly File[];
+                try {
+                  fonts = await loadFonts(settings.font);
+                } catch {
+                  setFontError(FONT_ERROR);
+                  return;
+                }
+                await run(
+                  "add-text",
+                  { text: settings, output: outputOptions(output, location.search) },
+                  [...fonts, file.file],
+                );
+              })();
+            }}
+            onCancel={reset}
+            downloadLabel={`Download ${output.format.toUpperCase()}`}
+            onDownload={() => {
+              const [bytes] = result ?? [];
+              if (file === undefined || bytes === undefined) return;
+              downloadBytes(
+                bytes,
+                outputName(file.file.name, "text", output.format),
+                IMAGE_MIME[output.format],
+              );
+            }}
+            againLabel="Add text to another image"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         <TextField
           label="Text"
           value={text}
@@ -255,44 +304,7 @@ export function AddTextTool() {
             {fontError}
           </p>
         )}
-        <RunPanel
-          state={state}
-          runLabel="Add text"
-          canRun={file !== undefined && info !== undefined && settings !== undefined}
-          onRun={() => {
-            if (file === undefined || settings === undefined) return;
-            void (async () => {
-              let fonts: readonly File[];
-              try {
-                fonts = await loadFonts(settings.font);
-              } catch {
-                setFontError(FONT_ERROR);
-                return;
-              }
-              await run(
-                "add-text",
-                { text: settings, output: outputOptions(output, location.search) },
-                [...fonts, file.file],
-              );
-            })();
-          }}
-          onCancel={reset}
-          downloadLabel={`Download ${output.format.toUpperCase()}`}
-          onDownload={() => {
-            const [bytes] = result ?? [];
-            if (file === undefined || bytes === undefined) return;
-            downloadBytes(
-              bytes,
-              outputName(file.file.name, "text", output.format),
-              IMAGE_MIME[output.format],
-            );
-          }}
-          againLabel="Add text to another image"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

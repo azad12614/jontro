@@ -6,6 +6,7 @@ import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { PasswordField } from "@/islands/shell/PasswordField";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
@@ -67,7 +68,29 @@ export function ProtectTool() {
         <InputTray {...tray} />
         <CopyLossNote message={losses === undefined ? undefined : copyLossMessage(losses)} />
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Protect PDF"
+            canRun={canRun}
+            onRun={() => {
+              if (file === undefined) return;
+              const limits = limit ? { ownerPassword: owner, ...allowed } : null;
+              void run("protect-pdf", { password, limits }, [file.file]);
+            }}
+            onCancel={reset}
+            downloadLabel="Download PDF"
+            onDownload={() => {
+              if (file !== undefined) downloadPdf(state, outputName(file.file.name, "protected"));
+            }}
+            againLabel="Protect another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {losses !== undefined && (
           <>
             <PasswordField
@@ -120,26 +143,7 @@ export function ProtectTool() {
             )}
           </>
         )}
-        <RunPanel
-          state={state}
-          runLabel="Protect PDF"
-          canRun={canRun}
-          onRun={() => {
-            if (file === undefined) return;
-            const limits = limit ? { ownerPassword: owner, ...allowed } : null;
-            void run("protect-pdf", { password, limits }, [file.file]);
-          }}
-          onCancel={reset}
-          downloadLabel="Download PDF"
-          onDownload={() => {
-            if (file !== undefined) downloadPdf(state, outputName(file.file.name, "protected"));
-          }}
-          againLabel="Protect another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

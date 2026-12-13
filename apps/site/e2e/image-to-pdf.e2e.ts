@@ -21,7 +21,7 @@ test("all five image types become one PDF, one page each, in the order set", asy
   await page.getByRole("button", { name: "Move tiny.gif up" }).click();
   await expect(rows(page).nth(3)).toContainText("tiny.gif");
   await page.getByLabel("A4").check();
-  await page.getByLabel("Small (10 mm)").check();
+  await page.getByLabel("Small · 10 mm").check();
   await page.getByLabel("Output file name").fill("trip-photos");
   await page.getByRole("button", { name: "Make PDF" }).click();
   const download = page.waitForEvent("download");

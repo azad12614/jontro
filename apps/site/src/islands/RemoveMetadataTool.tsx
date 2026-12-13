@@ -6,6 +6,7 @@ import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { ReportTable } from "@/islands/shell/ReportTable";
 import { InputTray } from "@/islands/shell/InputTray";
 import { RunPanel } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadBytes } from "@/lib/download";
@@ -46,7 +47,33 @@ export function RemoveMetadataTool() {
           before !== undefined && <ReportTable title="Hidden data" rows={before} />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            // The second output is the report of what is left, not a file to count or download.
+            state={
+              state.phase === "done" ? { ...state, outputs: state.outputs.slice(0, 1) } : state
+            }
+            runLabel="Remove metadata"
+            canRun={file !== undefined && info !== undefined}
+            onRun={() => {
+              if (file !== undefined)
+                void run("remove-pdf-metadata", { keepAttachments }, [file.file]);
+            }}
+            onCancel={reset}
+            downloadLabel="Download PDF"
+            onDownload={() => {
+              if (cleaned !== undefined && file !== undefined) {
+                downloadBytes(cleaned, outputName(file.file.name, "clean"), "application/pdf");
+              }
+            }}
+            againLabel="Clean another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {hasAttachments === true && (
           <label className="flex min-h-11 items-center gap-3">
             <input
@@ -61,28 +88,7 @@ export function RemoveMetadataTool() {
             Keep attached files
           </label>
         )}
-        <RunPanel
-          // The second output is the report of what is left, not a file to count or download.
-          state={state.phase === "done" ? { ...state, outputs: state.outputs.slice(0, 1) } : state}
-          runLabel="Remove metadata"
-          canRun={file !== undefined && info !== undefined}
-          onRun={() => {
-            if (file !== undefined)
-              void run("remove-pdf-metadata", { keepAttachments }, [file.file]);
-          }}
-          onCancel={reset}
-          downloadLabel="Download PDF"
-          onDownload={() => {
-            if (cleaned !== undefined && file !== undefined) {
-              downloadBytes(cleaned, outputName(file.file.name, "clean"), "application/pdf");
-            }
-          }}
-          againLabel="Clean another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

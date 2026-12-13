@@ -1,14 +1,12 @@
-import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, useRef } from "react";
 
 import type { RenderPage } from "@/islands/shell/PageList";
 import { secondaryButton } from "@/islands/shell/RunPanel";
+import { usePageCanvas } from "@/islands/shell/usePageCanvas";
 import { cropSummary, moveSide, type Side, sideName, type Sides } from "@/lib/crop";
 
 /** The page's drawn width in CSS pixels. */
 const WIDTH = 520;
-/** The engine refuses wider thumbnails (`MAX_THUMBNAIL_WIDTH`). */
-const MAX_PIXEL_WIDTH = 1600;
-const RETRY_MS = 500;
 const STEP = 0.01;
 const BIG_STEP = 0.1;
 
@@ -41,8 +39,9 @@ export function CropView({
   render,
   crop,
   exceptions,
+  at,
+  onAt,
   onCrop,
-  onOwnCrop,
 }: {
   readonly file: File;
   /** The chosen pages, in order. */
@@ -50,50 +49,15 @@ export function CropView({
   readonly render: RenderPage;
   readonly crop: Sides;
   readonly exceptions: ReadonlyMap<number, Sides>;
+  /** Which of the chosen pages is shown. */
+  readonly at: number;
+  readonly onAt: (at: number) => void;
   /** A new crop for this page's own crop, or for the main crop when `page` has none. */
   readonly onCrop: (page: number, sides: Sides) => void;
-  /** Gives the page its own crop (a copy of the main one), or takes it away. */
-  readonly onOwnCrop: (page: number, own: boolean) => void;
 }) {
-  const [index, setIndex] = useState(0);
-  const [drawn, setDrawn] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const at = Math.min(index, pages.length - 1);
   const page = pages[at];
-
-  useEffect(() => {
-    if (page === undefined) return;
-    const job = { stopped: false };
-    setDrawn(false);
-    void (async () => {
-      const width = Math.min(Math.round(WIDTH * devicePixelRatio), MAX_PIXEL_WIDTH);
-      for (;;) {
-        const image = await render(file, page, width, 0);
-        if (job.stopped) {
-          if (image instanceof ImageBitmap) image.close();
-          return;
-        }
-        if (image !== "retry") {
-          const context = canvas.current?.getContext("bitmaprenderer");
-          if (image === undefined || !canvas.current || !context) {
-            image?.close();
-            return;
-          }
-          // The transfer does not size the canvas.
-          canvas.current.width = image.width;
-          canvas.current.height = image.height;
-          context.transferFromImageBitmap(image);
-          setDrawn(true);
-          return;
-        }
-        await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
-      }
-    })();
-    return () => {
-      job.stopped = true;
-    };
-  }, [file, page, render]);
+  const { canvas, drawn } = usePageCanvas(file, page, render, WIDTH);
 
   if (page === undefined) return null;
   const own = exceptions.get(page);
@@ -139,7 +103,6 @@ export function CropView({
     bottom: `${String(sides[2] * 100)}%`,
     left: `${String(sides[3] * 100)}%`,
   };
-  const ownPages = pages.filter((number) => exceptions.has(number));
   return (
     <section aria-label="Crop" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -153,7 +116,7 @@ export function CropView({
             className={secondaryButton}
             disabled={at === 0}
             onClick={() => {
-              setIndex(at - 1);
+              onAt(at - 1);
             }}
           >
             Previous page
@@ -163,18 +126,18 @@ export function CropView({
             className={secondaryButton}
             disabled={at === pages.length - 1}
             onClick={() => {
-              setIndex(at + 1);
+              onAt(at + 1);
             }}
           >
             Next page
           </button>
         </span>
       </div>
-      <div className="self-center p-4">
+      <div className="w-full p-4">
         <div
           ref={frame}
-          className="relative border-2 border-line bg-sunk"
-          style={{ width: WIDTH }}
+          className="relative mx-auto border-2 border-line bg-sunk"
+          style={{ width: `min(${String(WIDTH)}px, 100%)` }}
           data-drawn={drawn ? "" : undefined}
         >
           <canvas ref={canvas} className="block h-auto w-full" />
@@ -206,29 +169,51 @@ export function CropView({
           </div>
         </div>
       </div>
+    </section>
+  );
+}
+
+/** The side panel's part of the crop view: what the box on the shown page cuts, and whose crop it is. */
+export function CropSettings({
+  page,
+  pages,
+  crop,
+  exceptions,
+  onOwnCrop,
+}: {
+  readonly page: number;
+  /** The chosen pages, in order. */
+  readonly pages: readonly number[];
+  readonly crop: Sides;
+  readonly exceptions: ReadonlyMap<number, Sides>;
+  readonly onOwnCrop: (page: number, own: boolean) => void;
+}) {
+  const own = exceptions.get(page);
+  const ownPages = pages.filter((number) => exceptions.has(number));
+  return (
+    <div className="flex flex-col items-start gap-2">
       <p aria-live="polite" className="text-[0.9375rem] text-ink">
-        {cropSummary(sides)}{" "}
+        {cropSummary(own ?? crop)}{" "}
         <span className="text-muted">
           {own === undefined ? "Shared by every chosen page." : "This page's own crop."}
         </span>
       </p>
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          className={secondaryButton}
-          aria-pressed={own !== undefined}
-          onClick={() => {
-            onOwnCrop(page, own === undefined);
+      <label className="flex min-h-11 items-center gap-3 text-[0.9375rem] text-ink">
+        <input
+          type="checkbox"
+          checked={own !== undefined}
+          onChange={(event) => {
+            onOwnCrop(page, event.target.checked);
           }}
-        >
-          Different crop for this page
-        </button>
-        {ownPages.length > 0 && (
-          <span className="text-sm text-muted">
-            Own crop: {ownPages.length === 1 ? "page" : "pages"} {ownPages.join(", ")}.
-          </span>
-        )}
-      </div>
-    </section>
+          className="size-5 accent-pdf"
+        />
+        Different crop for this page
+      </label>
+      {ownPages.length > 0 && (
+        <span className="text-sm text-muted">
+          Own crop: {ownPages.length === 1 ? "page" : "pages"} {ownPages.join(", ")}.
+        </span>
+      )}
+    </div>
   );
 }

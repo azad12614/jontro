@@ -6,6 +6,7 @@ import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
 import { PageList, type RenderPage } from "@/islands/shell/PageList";
 import { RunPanel, secondaryButton } from "@/islands/shell/RunPanel";
+import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
@@ -79,7 +80,27 @@ export function OrganizeTool() {
           />
         )}
       </div>
-      <div className="flex flex-[1_1_300px] flex-col gap-4">
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Save PDF"
+            canRun={file !== undefined && plan.length > 0}
+            onRun={() => {
+              if (file !== undefined) void run("organize-pdf", planOptions(plan), [file.file]);
+            }}
+            onCancel={reset}
+            downloadLabel={`Download PDF (${pageCountText(plan.length)})`}
+            onDownload={() => {
+              if (file !== undefined) downloadPdf(state, outputName(file.file.name, "organized"));
+            }}
+            againLabel="Organize another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {info !== undefined && plan.length > 0 && (
           <>
             <section aria-label="Page actions" className="flex flex-col gap-3">
@@ -194,24 +215,7 @@ export function OrganizeTool() {
             <CopyLossNote message={copyLossMessage(info.losses)} />
           </>
         )}
-        <RunPanel
-          state={state}
-          runLabel="Save PDF"
-          canRun={file !== undefined && plan.length > 0}
-          onRun={() => {
-            if (file !== undefined) void run("organize-pdf", planOptions(plan), [file.file]);
-          }}
-          onCancel={reset}
-          downloadLabel={`Download PDF (${pageCountText(plan.length)})`}
-          onDownload={() => {
-            if (file !== undefined) downloadPdf(state, outputName(file.file.name, "organized"));
-          }}
-          againLabel="Organize another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      </div>
+      </SidePanel>
     </div>
   );
 }

@@ -29,8 +29,8 @@ function pngSize(bytes: Buffer): [number, number] {
 
 test("one page as PNG at 72 DPI is the page's own size in pixels", async ({ page }) => {
   await addPdf(page, "hello.pdf");
-  await page.getByLabel("PNG (sharp text, bigger files)").check();
-  await page.getByLabel("72 DPI (screen)").check();
+  await page.getByLabel("PNG", { exact: true }).check();
+  await page.getByLabel("72 DPI", { exact: true }).check();
   await page.getByRole("button", { name: "Make images" }).click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PNG" }).click();
@@ -47,8 +47,8 @@ test("WebP works through our own encoder too (D-058, ?webp-fallback)", async ({ 
   await page.goto("/pdf/pdf-to-image/?webp-fallback");
   await waitForToolPrepared(page);
   await addPdf(page, "hello.pdf");
-  await page.getByLabel("WebP (smallest files, newer apps)").check();
-  await page.getByLabel("72 DPI (screen)").check();
+  await page.getByLabel("WebP", { exact: true }).check();
+  await page.getByLabel("72 DPI", { exact: true }).check();
   await page.getByRole("button", { name: "Make images" }).click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download WEBP" }).click();
@@ -73,8 +73,8 @@ test("chosen pages become a ZIP of JPGs", async ({ page }) => {
 
 test("a poster page at 300 DPI is drawn smaller, and the Note says so", async ({ page }) => {
   await addPdf(page, "poster.pdf");
-  await page.getByLabel("PNG (sharp text, bigger files)").check();
-  await page.getByLabel("300 DPI (print)").check();
+  await page.getByLabel("PNG", { exact: true }).check();
+  await page.getByLabel("300 DPI", { exact: true }).check();
   await page.getByRole("button", { name: "Make images" }).click();
   await expect(page.getByRole("note")).toHaveText(
     "Page 1 was too big for this browser at 300 DPI, so the image is smaller.",

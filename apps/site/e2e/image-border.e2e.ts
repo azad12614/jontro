@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { fixture } from "./fixture";
+import { fixture, openOutput } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
 
 test.beforeEach(async ({ page }) => {
@@ -41,6 +41,7 @@ test("a red border outside the photo, with see-through round corners in PNG", as
   // The starting frame: a 9 px border (3% of 300) and 15 px corners (5%).
   await expect(page.getByRole("figure").first()).toContainText("318 × 418 px");
   await page.getByLabel("Border colour").fill("#ff0000");
+  await openOutput(page);
   await page.getByLabel("PNG").check();
   const { name, size, pixels } = await runAndRead(page, "Download PNG", [
     [0, 0],

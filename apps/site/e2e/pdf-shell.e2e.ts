@@ -52,7 +52,8 @@ test("a protected PDF is refused as soon as it is added (D-066)", async ({ page 
   await expect(page.getByLabel("Pages", { exact: true })).toHaveCount(0);
 });
 
-// M2 step 5c: the page preview (D-070), drawn by PDF.js in our Worker through `render`.
+// M2 step 5c: the page preview (D-070, a grid since D-133), drawn by PDF.js in our Worker through
+// `render`.
 test.describe("page preview", () => {
   const drawn = (page: Page) => page.locator("[data-key][data-drawn]");
 
@@ -86,7 +87,7 @@ test.describe("page preview", () => {
     expect(shape).toBeCloseTo(1.414, 1);
     // 40 pages, but only those near the view are drawn.
     await page.waitForTimeout(500);
-    expect(await drawn(page).count()).toBeLessThan(10);
+    expect(await drawn(page).count()).toBeLessThan(40);
     await expect(page.getByText("Page 1 of 40")).toBeVisible();
     await pages.evaluate((box) => {
       box.scrollTop = box.scrollHeight;
@@ -95,16 +96,19 @@ test.describe("page preview", () => {
     await expect(page.locator('[data-key="40"][data-drawn]')).toBeVisible();
   });
 
-  test("zoom steps through 50% to 150% and redraws wider", async ({ page }) => {
+  test("zoom steps from 100% to 400% and redraws wider", async ({ page }) => {
     await addPdf(page, "hello.pdf");
     const canvas = drawn(page).locator("canvas");
     await expect(canvas).toBeVisible();
     const widthAt100 = await canvas.evaluate((element) => element.clientWidth);
-    await page.getByRole("button", { name: "Zoom in" }).click();
-    await expect(page.locator("output", { hasText: "150%" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Zoom out" })).toBeDisabled();
+    for (const step of ["150%", "200%", "400%"]) {
+      await page.getByRole("button", { name: "Zoom in" }).click();
+      await expect(page.locator("output", { hasText: step })).toBeVisible();
+    }
     await expect(page.getByRole("button", { name: "Zoom in" })).toBeDisabled();
     expect(await canvas.evaluate((element) => element.clientWidth)).toBeGreaterThan(widthAt100);
-    for (const step of ["100%", "75%", "50%"]) {
+    for (const step of ["200%", "150%", "100%"]) {
       await page.getByRole("button", { name: "Zoom out" }).click();
       await expect(page.locator("output", { hasText: step })).toBeVisible();
     }
