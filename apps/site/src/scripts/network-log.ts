@@ -6,6 +6,8 @@ import {
   logCounts,
   logStatus,
   OFFLINE_PASS_EVENT,
+  type RequestEntry,
+  WORKER_REQUESTS_EVENT,
 } from "@/lib/network-log";
 
 /** Finds an element by id and checks its type. A missing element is a build bug, so it throws. */
@@ -31,7 +33,7 @@ export function startNetworkLog(): void {
   let pageRowAdded = false;
 
   /** Page loads arrive as PerformanceNavigationTiming, a subclass of PerformanceResourceTiming. */
-  function addRow(entry: PerformanceResourceTiming): void {
+  function addRow(entry: RequestEntry & { readonly startTime: number }): void {
     if (entry instanceof PerformanceNavigationTiming) {
       if (pageRowAdded) return;
       pageRowAdded = true;
@@ -86,6 +88,20 @@ export function startNetworkLog(): void {
     const urls: unknown[] = event.detail;
     offlinePassAt = performance.now();
     offlinePassUrls = new Set(urls.filter((url) => typeof url === "string"));
+  });
+  addEventListener(WORKER_REQUESTS_EVENT, (event) => {
+    if (!(event instanceof CustomEvent) || !Array.isArray(event.detail)) return;
+    const requests: unknown[] = event.detail;
+    for (const item of requests) {
+      if (typeof item !== "object" || item === null) continue;
+      if (!("name" in item) || !("initiatorType" in item) || !("time" in item)) continue;
+      const { name, initiatorType, time } = item;
+      if (typeof name !== "string" || typeof initiatorType !== "string") continue;
+      if (typeof time !== "number") continue;
+      const startTime = time - performance.timeOrigin;
+      addRow({ name, initiatorType, entryType: "resource", startTime });
+    }
+    updateSummary();
   });
   addEventListener(FILE_ADDED_EVENT, () => {
     fileAddedAt ??= performance.now();

@@ -1,5 +1,6 @@
 // The network log (DESIGN.md, "Network Log"): every request the page makes, read from the browser's
-// Resource Timing list (D-051). The closed log shows one plain line, the numbers are inside (D-055).
+// Resource Timing list (D-051), the page's and its Worker's. The closed log shows one plain line,
+// the numbers are inside (D-055).
 
 /** The drop zone sends this event on `window` when the user adds a file (M1 step 3c). */
 export const FILE_ADDED_EVENT = "jontro:file-added";
@@ -11,6 +12,9 @@ export const FILE_ADDED_EVENT = "jontro:file-added";
  * a file arrived even though the page asked before.
  */
 export const OFFLINE_PASS_EVENT = "jontro:offline-pass";
+
+/** The runner's hook sends the Worker's own requests on `window`, as `detail` (`WorkerRequest[]`). */
+export const WORKER_REQUESTS_EVENT = "jontro:worker-requests";
 
 /** The fields of a PerformanceResourceTiming or PerformanceNavigationTiming entry the log uses. */
 export interface RequestEntry {
@@ -81,4 +85,14 @@ export function logStatus(afterFileCount: number): string {
 /** The counts inside the open log. The browser never reports bytes sent, so no size is claimed. */
 export function logCounts(pageLoadCount: number, afterFileCount: number): string {
   return `Loading this page: ${plural(pageLoadCount, "request")}, none carry your files. After you added a file: ${plural(afterFileCount, "request")}.`;
+}
+
+/**
+ * The proof line on the Done panel (D-129): the requests the page and its Worker made while the tool
+ * ran, the same ones the log lists. Green only when there were none.
+ */
+export function runProof(requestCount: number): string {
+  return requestCount === 0
+    ? "0 requests while it ran. Your file did not leave this device."
+    : `${plural(requestCount, "request")} while it ran. The network log lists them.`;
 }

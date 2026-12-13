@@ -7,14 +7,26 @@ import {
 } from "@jontro/engine";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { WORKER_REQUESTS_EVENT } from "@/lib/network-log";
 import { loadZip } from "@/lib/zip";
 
 export type RunState =
   | { readonly phase: "ready" }
   | { readonly phase: "working"; readonly fraction: number }
-  | { readonly phase: "done"; readonly outputs: readonly Uint8Array<ArrayBuffer>[] }
+  /** `requests` counts what the page and its Worker fetched during the run, for the Done panel's proof line. */
+  | {
+      readonly phase: "done";
+      readonly outputs: readonly Uint8Array<ArrayBuffer>[];
+      readonly requests: number;
+    }
   /** `fileName` names the file that was refused or could not be read, when there is one. */
   | { readonly phase: "error"; readonly error: RunError; readonly fileName?: string };
+
+/** The requests the page and its Worker made since `time`, as the network log sees them. */
+function requestsSince(time: number, fromWorker: readonly number[]): number {
+  const own = performance.getEntriesByType("resource").map((entry) => entry.startTime);
+  return [...own, ...fromWorker].filter((start) => start >= time).length;
+}
 
 /**
  * Drives one tool's Worker from a React island. The Worker and the ZIP code load when the page is
@@ -22,7 +34,12 @@ export type RunState =
  */
 export function useToolRunner(createWorker: () => Worker) {
   const runnerRef = useRef<ReturnType<typeof createToolRunner> | undefined>(undefined);
-  runnerRef.current ??= createToolRunner(fromWorker(createWorker));
+  /** When the Worker's own requests started, on the page's clock. */
+  const workerTimes = useRef<number[]>([]);
+  runnerRef.current ??= createToolRunner(fromWorker(createWorker), (requests) => {
+    workerTimes.current.push(...requests.map(({ time }) => time - performance.timeOrigin));
+    dispatchEvent(new CustomEvent(WORKER_REQUESTS_EVENT, { detail: requests }));
+  });
   const runner = runnerRef.current;
   const [state, setState] = useState<RunState>({ phase: "ready" });
 
@@ -55,6 +72,7 @@ export function useToolRunner(createWorker: () => Worker) {
     async (tool: string, options: unknown, files: readonly File[]): Promise<void> => {
       const mine = ++generation.current;
       const isCurrent = (): boolean => generation.current === mine;
+      const startedAt = performance.now();
       setState({ phase: "working", fraction: 0 });
       const read = await Promise.all(files.map(readBytes));
       await drawing.current;
@@ -72,7 +90,11 @@ export function useToolRunner(createWorker: () => Worker) {
       if (!isCurrent()) return;
       setState(
         result.ok
-          ? { phase: "done", outputs: result.outputs }
+          ? {
+              phase: "done",
+              outputs: result.outputs,
+              requests: requestsSince(startedAt, workerTimes.current),
+            }
           : { phase: "error", error: result.error },
       );
     },

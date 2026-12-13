@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { describeRequest, logCounts, logStatus } from "./network-log";
+import { describeRequest, logCounts, logStatus, runProof } from "./network-log";
 
 const ORIGIN = "https://jontro.example";
 
@@ -88,5 +88,10 @@ describe("summaries", () => {
     expect(logCounts(1, 1)).toBe(
       "Loading this page: 1 request, none carry your files. After you added a file: 1 request.",
     );
+  });
+
+  test("the Done panel says how many requests the run made", () => {
+    expect(runProof(0)).toBe("0 requests while it ran. Your file did not leave this device.");
+    expect(runProof(2)).toBe("2 requests while it ran. The network log lists them.");
   });
 });

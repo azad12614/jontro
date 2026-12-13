@@ -1,4 +1,5 @@
 import { formatFileSize } from "@/lib/file-size";
+import { runProof } from "@/lib/network-log";
 import { runErrorMessage } from "@/lib/run-errors";
 
 import type { RunState } from "./useToolRunner";
@@ -29,8 +30,10 @@ const keyButton =
   "h-14 border-2 border-b-6 border-line border-b-key-edge bg-key px-6 font-display font-bold text-on-key uppercase hover:bg-key-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus active:border-b-2 disabled:border-line-soft disabled:bg-panel disabled:text-disabled";
 
 /**
- * The state panels and the amber key (DESIGN.md, "State panels" and "Key"). Working, Done and Error
- * share one frame size and slot. One amber key per screen state: Run, or Download when done.
+ * The state panels and the amber key (DESIGN.md, "State panels" and "Key"), at the bottom of the
+ * side panel. Working, Done and Error share one slot. The side panel is the 3px frame, so the
+ * panels inside take none of their own; Error bleeds to the frame as a Fault Wash band. One amber key
+ * per screen state: Run, or Download when done.
  */
 export function RunPanel({
   state,
@@ -47,7 +50,7 @@ export function RunPanel({
   return (
     <div className="flex flex-col gap-4">
       {state.phase === "working" && (
-        <section aria-label="Working" className="border-3 border-line bg-panel p-5 text-ink">
+        <section aria-label="Working" className="text-ink">
           <h2 className={panelTitle}>Working</h2>
           <progress
             aria-label="Progress"
@@ -62,13 +65,18 @@ export function RunPanel({
       )}
 
       {state.phase === "done" && (
-        <section aria-label="Done" className="border-3 border-line bg-panel p-5 text-ink">
+        <section aria-label="Done" className="text-ink">
           <h2 className={panelTitle}>Done</h2>
           <p className="mt-3 font-display text-[4rem] leading-none font-bold text-ok">
             {formatFileSize(state.outputs.reduce((total, output) => total + output.byteLength, 0))}
           </p>
           <p className="mt-2 text-muted">
             {state.outputs.length} {state.outputs.length === 1 ? "file" : "files"} ready.
+          </p>
+          <p
+            className={`mt-2 text-sm font-semibold ${state.requests === 0 ? "text-ok" : "text-ink"}`}
+          >
+            {runProof(state.requests)}
           </p>
           <div className="mt-4 flex flex-wrap gap-2.5">
             <button
@@ -90,7 +98,7 @@ export function RunPanel({
         <section
           aria-label="Error"
           role="alert"
-          className="border-3 border-error bg-error-bg p-5 text-ink"
+          className="-mx-5 border-y-3 border-error bg-error-bg px-5 py-4 text-ink"
         >
           <h2 className={`${panelTitle} flex items-center gap-2.5 text-error`}>
             <svg

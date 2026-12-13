@@ -38,6 +38,10 @@ test("a run ends in Done, and no request happens after the file is added", async
   await expect(done).toBeVisible();
   await expect(done.getByText("4 B")).toBeVisible();
   await expect(done.getByText("1 file ready.")).toBeVisible();
+  // The proof line counts the requests made while the tool ran (D-129).
+  await expect(
+    done.getByText("0 requests while it ran. Your file did not leave this device."),
+  ).toBeVisible();
 
   // The Worker code loaded before the file arrived, so the log still shows 0 (D-052).
   const log = page.getByRole("group", { name: "Network log for this page" });
