@@ -32,7 +32,7 @@ const menuHeading =
       <a
         href="/"
         class:list={[
-          "flex shrink-0 items-center gap-2.5 text-header-fg no-underline max-[380px]:gap-2",
+          "flex min-h-11 shrink-0 items-center gap-2.5 text-header-fg no-underline max-[380px]:gap-2",
           onDarkFocus,
         ]}
       >
@@ -151,7 +151,7 @@ const menuHeading =
       <a
         href="/privacy/"
         class:list={[
-          "shrink-0 font-semibold whitespace-nowrap text-header-fg hover:underline max-lg:hidden",
+          "inline-flex min-h-11 shrink-0 items-center font-semibold whitespace-nowrap text-header-fg hover:underline max-lg:hidden",
           onDarkFocus,
         ]}
       >
@@ -179,7 +179,7 @@ const menuHeading =
                 <li>
                   <a
                     href={toolPath(tool)}
-                    class:list={["block py-1.5 text-ink hover:underline", onLightFocus]}
+                    class:list={["block py-2.5 text-ink hover:underline", onLightFocus]}
                   >
                     {tool.name}
                   </a>
@@ -189,7 +189,7 @@ const menuHeading =
             <a
               href={categoryPath(id)}
               class:list={[
-                "mt-1 inline-block py-1.5 font-semibold text-link underline underline-offset-4",
+                "mt-1 inline-block py-2.5 font-semibold text-link underline underline-offset-4",
                 onLightFocus,
               ]}
             >

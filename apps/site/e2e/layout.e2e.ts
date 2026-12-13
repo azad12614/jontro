@@ -1,6 +1,6 @@
 // M4 step 8b: the shared layout parts. The Photo Stage on the one-image tools (D-128), the sticky
 // side panel (D-129) and the page grid (D-133).
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { fixture } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
@@ -80,4 +80,49 @@ test("on a phone the page list has no inner scroll, and its row stays at the bot
   await expect(options).toBeInViewport();
   await options.click();
   await expect(page.getByRole("region", { name: "Page actions" })).toBeInViewport();
+});
+
+test("on a very short screen the side panel does not stick, so its options are not squeezed", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 430 });
+  await open(page, "/pdf/watermark-pdf/");
+  await page.getByLabel("Add a PDF").setInputFiles(fixture("hello.pdf"));
+  await page.getByRole("button", { name: "Add watermark" }).click();
+  await expect(page.getByRole("region", { name: "Done" })).toBeVisible();
+  const hidden = await page
+    .locator("#tool-options > div")
+    .first()
+    .evaluate((options) => options.scrollHeight - options.clientHeight);
+  expect(hidden).toBe(0);
+});
+
+test("after Remove from the keyboard, focus lands on the Add button", async ({ page }) => {
+  await open(page, "/images/crop-image/");
+  await page.getByLabel("Add an image").setInputFiles(fixture("transparent.png"));
+  // The stage is rebuilt once, when the preview is drawn: focus Remove after that.
+  await expect(page.getByRole("group", { name: /^Crop box/ })).toBeVisible();
+  await page.getByRole("button", { name: "Remove transparent.png" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Add an image")).toBeFocused();
+});
+
+test("sliders, menu links and site links are at least 44px tall (DESIGN.md)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "/pdf/watermark-pdf/");
+  await page.getByLabel("Add a PDF").setInputFiles(fixture("hello.pdf"));
+  const height = async (target: Locator): Promise<number> =>
+    (await target.boundingBox())?.height ?? 0;
+  const footer = page.getByRole("contentinfo");
+  const targets = [
+    page.getByRole("slider", { name: /Opacity/ }),
+    page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link"),
+    footer.getByRole("link", { name: "Credits" }),
+    page.getByRole("banner").getByRole("link", { name: "How privacy works" }),
+    page.getByRole("banner").getByRole("link", { name: "Jontro" }),
+  ];
+  for (const target of targets) expect(await height(target)).toBeGreaterThanOrEqual(44);
+  await page.getByRole("button", { name: "All tools" }).click();
+  const menu = page.getByRole("region", { name: "All tools" });
+  expect(await height(menu.getByRole("link", { name: "Merge PDF" }))).toBeGreaterThanOrEqual(44);
 });

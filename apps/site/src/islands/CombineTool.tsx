@@ -234,7 +234,7 @@ export function CombineTool() {
                 setColumns(Number(event.target.value));
                 changed();
               }}
-              className="mt-2 w-full accent-image"
+              className="mt-2 h-11 w-full accent-image"
             />
           </div>
         ) : (
@@ -263,7 +263,7 @@ export function CombineTool() {
               setGap(Number(event.target.value));
               changed();
             }}
-            className="mt-2 w-full accent-image"
+            className="mt-2 h-11 w-full accent-image"
           />
         </div>
         <div>

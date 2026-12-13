@@ -13,7 +13,7 @@ import { SidePanel } from "@/islands/shell/SidePanel";
 import { fieldLabel } from "@/islands/shell/styles";
 import { TextField } from "@/islands/shell/TextField";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadFiles } from "@/lib/download";
+import { downloadFiles, namedOutputs } from "@/lib/download";
 import {
   DEFAULT_OUTPUT,
   formatOf,
@@ -304,10 +304,7 @@ export function WatermarkImageTool() {
                 "watermarked",
                 output.format,
               );
-              const outputs = results.map((bytes, index) => ({
-                name: names[index] ?? `image-${String(index + 1)}.${output.format}`,
-                bytes,
-              }));
+              const outputs = namedOutputs(results, names, `.${output.format}`);
               downloadFiles(outputs, IMAGE_MIME[output.format], "watermarked-images.zip");
             }}
             againLabel="Watermark other images"
@@ -398,7 +395,7 @@ export function WatermarkImageTool() {
             onChange={(event) => {
               change(setOpacity)(Number(event.target.value));
             }}
-            className="mt-2 w-full accent-image"
+            className="mt-2 h-11 w-full accent-image"
           />
         </div>
         <RadioGroup

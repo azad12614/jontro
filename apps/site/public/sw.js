@@ -28,7 +28,7 @@ async function store(request, response) {
   return response;
 }
 
-/** Pages: the network first, so an online visit always gets the newest page. */
+/** Pages and unhashed files: the network first, so an online visit always gets the newest one. */
 async function networkFirst(request) {
   try {
     return await store(request, await fetch(request));
@@ -50,6 +50,9 @@ async function cacheFirst(request) {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(request.mode === "navigate" ? networkFirst(request) : cacheFirst(request));
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  // Only Astro's /_astro/ files carry a hash in their name, so only they never change (D-054).
+  const hashed = url.pathname.startsWith("/_astro/");
+  event.respondWith(hashed ? cacheFirst(request) : networkFirst(request));
 });

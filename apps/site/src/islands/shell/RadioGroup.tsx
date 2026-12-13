@@ -105,7 +105,7 @@ export function RadioGroup<T extends string | number>({
         {options.map((option) => (
           <label
             key={option.value}
-            className="relative inline-flex min-h-11 cursor-pointer items-center border border-line bg-sunk px-3 text-sm font-semibold text-ink has-checked:bg-ink has-checked:text-panel has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+            className="relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center border border-line bg-sunk px-3 text-sm font-semibold text-ink has-checked:bg-ink has-checked:text-panel has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
           >
             {/* The native input covers the chip, so a click or a tap lands on it. */}
             <input

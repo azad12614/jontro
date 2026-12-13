@@ -191,7 +191,7 @@ export function ImageBorderTool() {
                 onChange={(event) => {
                   change({ border: Number(event.target.value) });
                 }}
-                className="mt-2 w-full accent-image"
+                className="mt-2 h-11 w-full accent-image"
               />
             </div>
             <div>
@@ -222,7 +222,7 @@ export function ImageBorderTool() {
                 onChange={(event) => {
                   change({ radius: Number(event.target.value) });
                 }}
-                className="mt-2 w-full accent-image"
+                className="mt-2 h-11 w-full accent-image"
               />
             </div>
             {frame.radius > 0 && output.format === "jpg" && (

@@ -269,7 +269,7 @@ export function WatermarkTool() {
                 onChange={(event) => {
                   change(setOpacity)(Number(event.target.value));
                 }}
-                className="mt-2 w-full accent-pdf"
+                className="mt-2 h-11 w-full accent-pdf"
               />
             </div>
             <RadioGroup legend="Angle" options={ANGLES} value={angle} onChange={change(setAngle)} />

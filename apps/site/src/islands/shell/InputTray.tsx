@@ -111,6 +111,14 @@ export function InputTray({
   stage,
 }: InputTrayProps) {
   const pickerId = useId();
+  const picker = useRef<HTMLInputElement>(null);
+  const shownFiles = useRef(files.length);
+  // A Remove button leaves with its file, and focus would fall to the page: give it to Add.
+  useEffect(() => {
+    const fewer = files.length < shownFiles.current;
+    shownFiles.current = files.length;
+    if (fewer && document.activeElement === document.body) picker.current?.focus();
+  }, [files.length]);
   const [refused, setRefused] = useState<readonly Refusal[]>([]);
   // A one-file tray replaces its file, so only the new file counts against the limits.
   const { dragging, take } = useFileIntake((added) => {
@@ -238,6 +246,7 @@ export function InputTray({
           {addLabel}
           <input
             id={pickerId}
+            ref={picker}
             type="file"
             className="sr-only"
             multiple={multiple}

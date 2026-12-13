@@ -65,10 +65,12 @@ export function useToolRunner(createWorker: () => Worker) {
 
   /** Bumped by every run and reset. A run that sees it change was stopped, and stays quiet. */
   const generation = useRef(0);
-  /** The page being drawn, if any. A run waits for it, as both share the Worker's one-job slot. */
+  /** Every page still being drawn. A run waits for them, as all share the Worker's one-job slot. */
   const drawing = useRef<Promise<unknown>>(Promise.resolve());
+  /** Runs that wait for the slot or hold it. No new drawing starts while there is one. */
+  const running = useRef(0);
 
-  const run = useCallback(
+  const start = useCallback(
     async (tool: string, options: unknown, files: readonly File[]): Promise<void> => {
       const mine = ++generation.current;
       const isCurrent = (): boolean => generation.current === mine;
@@ -99,6 +101,18 @@ export function useToolRunner(createWorker: () => Worker) {
       );
     },
     [runner],
+  );
+
+  const run = useCallback(
+    async (tool: string, options: unknown, files: readonly File[]): Promise<void> => {
+      running.current++;
+      try {
+        await start(tool, options, files);
+      } finally {
+        running.current--;
+      }
+    },
+    [start],
   );
 
   /**
@@ -136,8 +150,10 @@ export function useToolRunner(createWorker: () => Worker) {
       file: File,
       options: unknown,
     ): Promise<ImageBitmap | "retry" | undefined> => {
+      if (running.current > 0) return "retry";
       const job = runner.preview(tool, file, options);
-      drawing.current = job;
+      // Two previews can ask at once, and the refused one must not hide the one still drawing.
+      drawing.current = Promise.all([drawing.current, job]).then(() => undefined);
       const result = await job;
       if (result.ok) return result.image;
       return result.error.kind === "busy" || result.error.kind === "cancelled"

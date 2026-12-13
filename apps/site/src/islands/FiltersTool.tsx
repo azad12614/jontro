@@ -220,7 +220,7 @@ export function FiltersTool() {
                   onChange={(event) => {
                     change({ [key]: Number(event.target.value) });
                   }}
-                  className="mt-2 w-full accent-image"
+                  className="mt-2 h-11 w-full accent-image"
                 />
               </div>
             ))}

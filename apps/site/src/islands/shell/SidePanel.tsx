@@ -4,8 +4,8 @@ import { Children, type ReactNode } from "react";
 export const TOOL_OPTIONS_ID = "tool-options";
 
 /**
- * The side panel of every tool (D-129): a framed column beside the work area. On wide screens it
- * stays in view while the page scrolls. A panel taller than the screen scrolls inside itself, and
+ * The side panel of every tool (D-129): a framed column beside the work area. On wide screens at
+ * least 700px tall it stays in view while the page scrolls. A panel taller than the screen scrolls inside itself, and
  * the key in `footer` stays pinned at its bottom. Below about 960px it sits under the work area.
  */
 export function SidePanel({
@@ -20,7 +20,7 @@ export function SidePanel({
   return (
     <div
       id={TOOL_OPTIONS_ID}
-      className="flex flex-[1_1_300px] scroll-mt-4 flex-col border-3 border-line bg-panel text-ink min-[960px]:sticky min-[960px]:top-4 min-[960px]:max-h-[calc(100dvh-2rem)]"
+      className="flex flex-[1_1_300px] scroll-mt-4 flex-col border-3 border-line bg-panel text-ink min-[960px]:[@media(min-height:700px)]:sticky min-[960px]:[@media(min-height:700px)]:top-4 min-[960px]:[@media(min-height:700px)]:max-h-[calc(100dvh-2rem)]"
     >
       {Children.toArray(children).length === 0 ? (
         <div className="p-5">{footer}</div>

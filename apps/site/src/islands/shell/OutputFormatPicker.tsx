@@ -50,7 +50,7 @@ export function OutputFormatPicker({
             onChange={(event) => {
               onChange({ ...value, quality: Number(event.target.value) });
             }}
-            className="mt-2 w-full accent-image"
+            className="mt-2 h-11 w-full accent-image"
           />
         </div>
       )}

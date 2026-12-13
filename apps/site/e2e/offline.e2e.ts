@@ -127,3 +127,15 @@ test("the kill switch deletes every cache and removes the service worker", async
     )
     .toEqual({ caches: 0, workers: 0 });
 });
+
+test("online, a file with no hash in its name comes from the server, not an old copy", async ({
+  page,
+}) => {
+  await visitUntilOfflineReady(page);
+  const body = await page.evaluate(async () => {
+    const cache = await caches.open("jontro-v1");
+    await cache.put("/site.webmanifest", new Response("old copy"));
+    return (await fetch("/site.webmanifest")).text();
+  });
+  expect(body).toContain('"name": "Jontro"');
+});
