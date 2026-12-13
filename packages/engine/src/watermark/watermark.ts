@@ -1,19 +1,32 @@
-import { type PDFPage, rgb, StandardFonts } from "@cantoo/pdf-lib";
+import {
+  concatTransformationMatrix,
+  drawObject,
+  type PDFPage,
+  popGraphicsState,
+  pushGraphicsState,
+  rgb,
+  rotateDegrees,
+  setGraphicsState,
+  StandardFonts,
+  translate,
+} from "@cantoo/pdf-lib";
 
 import { detectFileType } from "../file-type";
+import { jpegOrientation } from "../image/jpeg-metadata";
 import { ownBytes } from "../pdf/copy-pages";
 import { copyLosses, openPdf } from "../pdf/open";
+import { WATERMARK_COLORS, WATERMARK_SIZES } from "../pdf/mark-layout";
+import { orientationMatrix } from "../pdf/orientation";
 import { pagesInRanges, parsePageRanges } from "../pdf/page-ranges";
 import { place, shownSize } from "../pdf/place";
 import { createThumbnailRenderer } from "../pdf/pdfjs";
 import { firstNonLatin } from "../pdf/win-ansi";
 import type { WorkerTool } from "../worker/serve-tool";
 
-const SIZES = { small: 24, medium: 48, large: 72 } as const;
 const COLORS = {
-  gray: rgb(0.45, 0.45, 0.45),
-  red: rgb(0.75, 0.1, 0.1),
-  blue: rgb(0.1, 0.25, 0.65),
+  gray: rgb(...WATERMARK_COLORS.gray),
+  red: rgb(...WATERMARK_COLORS.red),
+  blue: rgb(...WATERMARK_COLORS.blue),
 } as const;
 const ANGLES = [0, 45, 90] as const;
 const SCALES = [0.25, 0.5, 0.75] as const;
@@ -32,7 +45,7 @@ type Mark =
   | (Common & {
       readonly kind: "text";
       readonly text: string;
-      readonly size: keyof typeof SIZES;
+      readonly size: keyof typeof WATERMARK_SIZES;
       readonly color: keyof typeof COLORS;
     })
   | (Common & { readonly kind: "image"; readonly scale: (typeof SCALES)[number] });
@@ -51,7 +64,8 @@ export const watermarkTool: WorkerTool = {
     if (!opened.ok) return opened;
     // The whole file is kept; only a digital signature breaks, as the file is rewritten.
     const losses = copyLosses(opened.pdf).filter((loss) => loss === "signature");
-    return { ok: true, info: { pageCount: opened.pdf.getPageCount(), losses } };
+    const pageSizes = opened.pdf.getPages().map((page) => shownSize(page));
+    return { ok: true, info: { pageCount: pageSizes.length, losses, pageSizes } };
   },
   async run(inputs, options, reportProgress) {
     const parsed = parseOptions(options);
@@ -73,7 +87,7 @@ export const watermarkTool: WorkerTool = {
     let draw: (page: PDFPage) => void;
     if (parsed.kind === "text") {
       const font = await pdf.embedFont(StandardFonts.HelveticaBold);
-      const size = SIZES[parsed.size];
+      const size = WATERMARK_SIZES[parsed.size];
       const width = font.widthOfTextAtSize(parsed.text, size);
       const height = font.heightAtSize(size, { descender: false });
       draw = (page) => {
@@ -98,16 +112,27 @@ export const watermarkTool: WorkerTool = {
       } catch {
         return { ok: false, error: { kind: "broken-image" } };
       }
+      // The mark is placed as it is shown: a JPG its EXIF turns swaps its sides.
+      const orientation = type.type === "jpeg" ? jpegOrientation(image) : 1;
+      const turned = orientation >= 5;
+      const ratio = turned ? embedded.width / embedded.height : embedded.height / embedded.width;
       draw = (page) => {
         const width = shownSize(page).width * parsed.scale;
-        const height = (width * embedded.height) / embedded.width;
+        const height = width * ratio;
         const at = place(page, width, height, parsed);
-        page.drawImage(embedded, {
-          ...at,
-          width: width * at.fit,
-          height: height * at.fit,
-          opacity: parsed.opacity,
-        });
+        const name = page.node.newXObject("Image", embedded.ref);
+        const opacity = pdf.context.obj({ Type: "ExtGState", ca: parsed.opacity });
+        page.pushOperators(
+          pushGraphicsState(),
+          setGraphicsState(page.node.newExtGState("GS", opacity)),
+          translate(at.x, at.y),
+          rotateDegrees(at.rotate.angle),
+          concatTransformationMatrix(
+            ...orientationMatrix(orientation, 0, 0, width * at.fit, height * at.fit),
+          ),
+          drawObject(name),
+          popGraphicsState(),
+        );
       };
     }
     // Each page once: overlapping ranges ("1-3, 2-4") must not stamp a page twice.

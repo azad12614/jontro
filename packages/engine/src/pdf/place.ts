@@ -1,9 +1,8 @@
 import { degrees, type PDFPage } from "@cantoo/pdf-lib";
 
-// Placing a mark on a page as it is shown (watermark, page numbers): the page's /Rotate applied.
+import { fitMark } from "./mark-layout";
 
-/** A mark keeps half an inch from the page edge and fits inside the rest. */
-const EDGE = 36;
+// Placing a mark on a page as it is shown (watermark, page numbers): the page's /Rotate applied.
 
 /** The page size as shown, its /Rotate applied. */
 export function shownSize(page: PDFPage): { readonly width: number; readonly height: number } {
@@ -27,20 +26,7 @@ export function place(
   const shown = shownSize(page);
   const radians = (angle * Math.PI) / 180;
   const [cos, sin] = [Math.cos(radians), Math.sin(radians)];
-  const boundsWidth = width * cos + height * sin;
-  const boundsHeight = width * sin + height * cos;
-  // On a page under 144pt, the edge shrinks to a quarter of the short side, so `fit` stays positive.
-  const edge = Math.min(EDGE, Math.min(shown.width, shown.height) / 4);
-  const fit = Math.min(
-    1,
-    (shown.width - 2 * edge) / boundsWidth,
-    (shown.height - 2 * edge) / boundsHeight,
-  );
-  const [halfWidth, halfHeight] = [(boundsWidth * fit) / 2, (boundsHeight * fit) / 2];
-  const column = spot % 3;
-  const row = Math.floor(spot / 3);
-  const centreX = [edge + halfWidth, shown.width / 2, shown.width - edge - halfWidth][column] ?? 0;
-  const centreY = [shown.height - edge - halfHeight, shown.height / 2, edge + halfHeight][row] ?? 0;
+  const { centreX, centreY, fit } = fitMark(shown, width, height, { angle, place: spot });
   // The mark turns about its origin (lower left), so the origin sits half the turned mark away.
   const [w, h] = [(width * fit) / 2, (height * fit) / 2];
   const shownX = centreX - (w * cos - h * sin);

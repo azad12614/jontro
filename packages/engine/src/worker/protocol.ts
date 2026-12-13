@@ -48,6 +48,13 @@ export interface FileInfo {
   readonly losses: readonly CopyLoss[];
   /** Remove metadata only (D-083): the hidden data rows, label and value, as the inspector shows them. */
   readonly hiddenData?: readonly (readonly [string, string])[];
+  /** Watermark and page numbers only: each page's size as shown, in points, for the preview. */
+  readonly pageSizes?: readonly PageSize[];
+}
+
+export interface PageSize {
+  readonly width: number;
+  readonly height: number;
 }
 
 /**
@@ -71,6 +78,17 @@ export type WorkerResponse =
   | { readonly type: "rendered"; readonly jobId: number; readonly image: ImageBitmap }
   /** `jobId` is null when the request was too malformed to read its job id. */
   | { readonly type: "error"; readonly jobId: number | null; readonly error: EngineError };
+
+/**
+ * A request the Worker itself made (PDF.js files, the WebP `.wasm`). The page's Resource Timing list
+ * does not have these, so the Worker sends them for the network log (D-051). `time` is milliseconds
+ * since the epoch, as the Worker and the page count from different starts.
+ */
+export interface WorkerRequest {
+  readonly name: string;
+  readonly initiatorType: string;
+  readonly time: number;
+}
 
 type Parsed<T> = { readonly ok: true; readonly value: T } | { readonly ok: false };
 
@@ -96,6 +114,21 @@ function parseEngineError(value: unknown): Parsed<EngineError> {
   return kind === undefined ? { ok: false } : { ok: true, value: { kind } };
 }
 
+function parsePageSizes(value: unknown): Parsed<readonly PageSize[]> {
+  if (!Array.isArray(value)) return { ok: false };
+  const items: readonly unknown[] = value;
+  const sizes: PageSize[] = [];
+  for (const item of items) {
+    if (typeof item !== "object" || item === null) return { ok: false };
+    if (!("width" in item) || !("height" in item)) return { ok: false };
+    const { width, height } = item;
+    if (typeof width !== "number" || typeof height !== "number") return { ok: false };
+    if (!(width > 0) || !(height > 0)) return { ok: false };
+    sizes.push({ width, height });
+  }
+  return { ok: true, value: sizes };
+}
+
 function parseFileInfo(value: unknown): Parsed<FileInfo> {
   if (typeof value !== "object" || value === null) return { ok: false };
   if (!("pageCount" in value) || !("losses" in value) || !Array.isArray(value.losses)) {
@@ -110,6 +143,12 @@ function parseFileInfo(value: unknown): Parsed<FileInfo> {
     const loss = COPY_LOSSES.find((known) => known === item);
     if (loss === undefined) return { ok: false };
     losses.push(loss);
+  }
+  if ("pageSizes" in value) {
+    const pageSizes = parsePageSizes(value.pageSizes);
+    return pageSizes.ok
+      ? { ok: true, value: { pageCount, losses, pageSizes: pageSizes.value } }
+      : { ok: false };
   }
   if (!("hiddenData" in value) || value.hiddenData === undefined) {
     return { ok: true, value: { pageCount, losses } };
@@ -160,6 +199,24 @@ export function isPdfjsHandshake(data: unknown): boolean {
     "action" in data &&
     data.action === "ready"
   );
+}
+
+/** Parses the Worker's own request report. Any other message is not one. */
+export function parseWorkerRequests(data: unknown): Parsed<readonly WorkerRequest[]> {
+  if (typeof data !== "object" || data === null) return { ok: false };
+  if (!("type" in data) || data.type !== "requests") return { ok: false };
+  if (!("requests" in data) || !Array.isArray(data.requests)) return { ok: false };
+  const items: readonly unknown[] = data.requests;
+  const requests: WorkerRequest[] = [];
+  for (const item of items) {
+    if (typeof item !== "object" || item === null) return { ok: false };
+    if (!("name" in item) || !("initiatorType" in item) || !("time" in item)) return { ok: false };
+    const { name, initiatorType, time } = item;
+    if (typeof name !== "string" || !URL.canParse(name)) return { ok: false };
+    if (typeof initiatorType !== "string" || typeof time !== "number") return { ok: false };
+    requests.push({ name, initiatorType, time });
+  }
+  return { ok: true, value: requests };
 }
 
 /** Parses a message that arrived from the Worker. */

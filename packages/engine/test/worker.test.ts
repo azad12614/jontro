@@ -6,6 +6,7 @@ import { reverseBytesTool } from "../src/reverse-bytes/reverse-bytes";
 import {
   type EngineError,
   parseRunRequest,
+  parseWorkerRequests,
   parseWorkerResponse,
   type WorkerResponse,
 } from "../src/worker/protocol";
@@ -473,4 +474,32 @@ describe("render (M2 step 5b)", () => {
       Reflect.deleteProperty(globalThis, "ImageBitmap");
     }
   });
+});
+
+test("the runner passes on the Worker's own request report and keeps the job going", async () => {
+  const report = { name: "https://jontro.example/a.wasm", initiatorType: "fetch", time: 5 };
+  const spawn: SpawnWorker = (events) => ({
+    post: (request) => {
+      events.onMessage({ type: "requests", requests: [report] });
+      events.onMessage({ type: "done", jobId: request.jobId, outputs: [] });
+    },
+    terminate: () => undefined,
+  });
+  const seen: unknown[] = [];
+  const runner = createToolRunner(spawn, (requests) => seen.push(...requests));
+  expect(await runner.run("t", {}, [])).toEqual({ ok: true, outputs: [] });
+  expect(seen).toEqual([report]);
+});
+
+test("a request report that does not match is refused", () => {
+  const good = { name: "https://jontro.example/a.wasm", initiatorType: "fetch", time: 5 };
+  expect(parseWorkerRequests({ type: "requests", requests: [good] }).ok).toBe(true);
+  for (const bad of [
+    { type: "requests" },
+    { type: "requests", requests: [{ ...good, name: "not a url" }] },
+    { type: "requests", requests: [{ ...good, time: "5" }] },
+    { type: "requests", requests: [good, null] },
+  ]) {
+    expect(parseWorkerRequests(bad)).toEqual({ ok: false });
+  }
 });

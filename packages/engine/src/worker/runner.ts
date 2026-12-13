@@ -4,8 +4,10 @@ import {
   type FileInfo,
   isPdfjsHandshake,
   ownBuffer,
+  parseWorkerRequests,
   parseWorkerResponse,
   type RunRequest,
+  type WorkerRequest,
   type WorkerResponse,
 } from "./protocol";
 
@@ -121,8 +123,14 @@ interface ActiveJob {
   readonly settle: (answer: JobAnswer | RunError) => void;
 }
 
-/** Creates a runner for one tool page. The Worker starts lazily on the first run. */
-export function createToolRunner(spawn: SpawnWorker): ToolRunner {
+/**
+ * Creates a runner for one tool page. The Worker starts lazily on the first run. `onRequests` gets
+ * the requests the Worker itself made, before the answer that follows them.
+ */
+export function createToolRunner(
+  spawn: SpawnWorker,
+  onRequests: (requests: readonly WorkerRequest[]) => void = () => undefined,
+): ToolRunner {
   let worker: WorkerHandle | undefined;
   let active: ActiveJob | undefined;
   let nextJobId = 1;
@@ -143,6 +151,11 @@ export function createToolRunner(spawn: SpawnWorker): ToolRunner {
 
   function onMessage(data: unknown): void {
     if (isPdfjsHandshake(data)) return;
+    const report = parseWorkerRequests(data);
+    if (report.ok) {
+      onRequests(report.value);
+      return;
+    }
     const response = parseWorkerResponse(data);
     if (!response.ok) {
       // A message we cannot read means the Worker is not in a known state. Fail safe.

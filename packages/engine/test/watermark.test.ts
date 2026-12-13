@@ -94,3 +94,14 @@ test("Bangla text, a bad option or a missing image is refused", async () => {
   expect(await run([hello], { ...text, kind: "image", scale: 0.5 })).toBe("invalid-options");
   expect(await run([await fixture("restricted.pdf")], mark)).toBe("protected-pdf");
 });
+
+test("a JPG mark turned by its EXIF is drawn upright, its bytes unchanged", async () => {
+  const image = { kind: "image", pages: "1", opacity: 0.5, angle: 0, place: 0, scale: 0.5 };
+  const hello = await fixture("hello.pdf");
+  const out = await run([hello, await fixture("orientation-6.jpg")], image);
+  if (typeof out === "string") throw new Error(out);
+  const text = Buffer.from(out).toString("latin1");
+  // Stored 4 x 2: the bytes stay that way, and the drawing turns.
+  expect(text).toMatch(/\/Width 4\b/);
+  expect(text).toMatch(/\/Height 2\b/);
+});

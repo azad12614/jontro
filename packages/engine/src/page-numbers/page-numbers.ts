@@ -2,14 +2,14 @@ import { rgb, StandardFonts } from "@cantoo/pdf-lib";
 
 import { ownBytes } from "../pdf/copy-pages";
 import { copyLosses, openPdf } from "../pdf/open";
+import { STAMP_SIZES } from "../pdf/mark-layout";
 import { pagesInRanges, parsePageRanges } from "../pdf/page-ranges";
 import { createThumbnailRenderer } from "../pdf/pdfjs";
-import { place } from "../pdf/place";
+import { place, shownSize } from "../pdf/place";
 import { firstNonLatin } from "../pdf/win-ansi";
 import { STAMP_FORMATS, stampLine, type StampText } from "./stamp-line";
 import type { WorkerTool } from "../worker/serve-tool";
 
-const SIZES = { small: 9, medium: 11, large: 14 } as const;
 /** Top left, centre, right; bottom left, centre, right: places on the 3 x 3 grid. */
 const PLACES = [0, 1, 2, 6, 7, 8] as const;
 const MAX_TEXT = 60;
@@ -20,7 +20,7 @@ interface Stamp extends StampText {
   readonly pages: string;
   readonly start: number;
   readonly place: (typeof PLACES)[number];
-  readonly size: keyof typeof SIZES;
+  readonly size: keyof typeof STAMP_SIZES;
 }
 
 /**
@@ -37,7 +37,8 @@ export const pageNumbersTool: WorkerTool = {
     if (!opened.ok) return opened;
     // The whole file is kept; only a digital signature breaks, as the file is rewritten.
     const losses = copyLosses(opened.pdf).filter((loss) => loss === "signature");
-    return { ok: true, info: { pageCount: opened.pdf.getPageCount(), losses } };
+    const pageSizes = opened.pdf.getPages().map((page) => shownSize(page));
+    return { ok: true, info: { pageCount: pageSizes.length, losses, pageSizes } };
   },
   async run(inputs, options, reportProgress) {
     const [input] = inputs;
@@ -54,7 +55,7 @@ export const pageNumbersTool: WorkerTool = {
     if (!ranges.ok) return invalidOptions;
     const chosen = pagesInRanges(ranges.ranges);
     const font = await pdf.embedFont(StandardFonts.Helvetica);
-    const size = SIZES[stamp.size];
+    const size = STAMP_SIZES[stamp.size];
     const height = font.heightAtSize(size, { descender: false });
     const last = stamp.start + chosen.length - 1;
     for (const [index, number] of chosen.entries()) {

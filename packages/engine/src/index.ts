@@ -8,10 +8,19 @@ export {
   type CopyLoss,
   type EngineError,
   type FileInfo,
+  type PageSize,
+  type WorkerRequest,
   isPdfjsHandshake,
 } from "./worker/protocol";
 export { parsePageRanges, type PageRangeResult } from "./pdf/page-ranges";
 export { firstNonLatin } from "./pdf/win-ansi";
+export {
+  fitMark,
+  HELVETICA_ASCENDER,
+  STAMP_SIZES,
+  WATERMARK_COLORS,
+  WATERMARK_SIZES,
+} from "./pdf/mark-layout";
 export { stampLine, type StampFormat } from "./page-numbers/stamp-line";
 export {
   createToolRunner,
@@ -34,9 +43,15 @@ export { addFont } from "./image/font";
 export { canvasFits } from "./image/canvas-limit";
 export { placement, type Turn, turnedSize } from "./crop-image/crop-image";
 export { drawFrame, type Frame, framedSize } from "./image-border/image-border";
-export { type Align, type Arrangement, combineLayout, type Layout } from "./combine/layout";
+export {
+  type Align,
+  type Arrangement,
+  combineLayout,
+  type Layout,
+  type Placed,
+} from "./combine/layout";
 export { type FilterSettings, NO_FILTERS } from "./filters/pixels";
-export type { Effect } from "./blur/pixels";
+export { applyEffect, type Effect } from "./blur/pixels";
 export { drawMark, type Mark } from "./watermark-image/mark";
 export { firstUnwritable, fontFamilies, TEXT_FONTS, type TextFont } from "./image/text-fonts";
 export { renderText, type TextSettings } from "./add-text/text-layout";

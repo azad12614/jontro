@@ -121,10 +121,29 @@ async function render(
   }
 }
 
+/**
+ * Tells the page what this Worker fetched since the last report, ahead of the next answer.
+ * shortcut: a cancelled or crashed Worker never reports, so its last requests are not listed.
+ */
+function reportRequests(): void {
+  const requests = performance.getEntriesByType("resource").map((entry) => ({
+    name: entry.name,
+    initiatorType:
+      "initiatorType" in entry && typeof entry.initiatorType === "string"
+        ? entry.initiatorType
+        : "other",
+    time: performance.timeOrigin + entry.startTime,
+  }));
+  if (requests.length === 0) return;
+  performance.clearResourceTimings();
+  postMessage({ type: "requests", requests });
+}
+
 /** Worker entry point: serves one tool. Call it once at the top of a tool's worker file. */
 export function serveTool(tool: WorkerTool): void {
   addEventListener("message", (event: MessageEvent<unknown>) => {
     void handleMessage(event.data, tool, (response, transfer) => {
+      reportRequests();
       postMessage(response, transfer);
     });
   });
