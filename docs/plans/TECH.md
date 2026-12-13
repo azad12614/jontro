@@ -111,6 +111,8 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `apps/site/playwright.config.ts` | Browsers, the test port 4329, the test servers. On CI: one retry with a trace, and the HTML report (D-086). Firefox gets an empty `browser.download.viewableInternally.enabledTypes`: it saves a WebP and then opens it in a tab, and Playwright reports no download (M3 step 4a) |
 | `apps/site/public/_headers` | Cloudflare response headers, including the rest of the CSP, and `no-cache` for `sw.js` |
 | `apps/site/public/_redirects` | Cloudflare 301 redirects from the old `/tools/<slug>/` URLs to the category paths (D-121), checked against the registry by `src/lib/redirects.test.ts` |
+| `apps/site/public/og/` | The three Open Graph images, 1200 x 630 PNG: the site, PDF tools, image tools (D-115). Made once from the design tokens and fonts, with a Chromium screenshot |
+| `apps/site/src/pages/sitemap.xml.ts`, `robots.txt.ts` | Build the sitemap and robots.txt from `src/lib/seo.ts`, on the `site` URL (D-113) |
 | `apps/site/public/sw.js` | The service worker: offline use after one visit (D-054) |
 | `apps/site/public/sw-kill-switch.js` | The kill switch: copy it over `sw.js` and deploy to clear every cache (D-036, D-054) |
 
@@ -130,13 +132,14 @@ jontro/
                           useSinglePdf (one PDF in the tray, inspected on add), PageRangeField, PageList, PasswordField,
                           PositionGrid and CopyLossNote). PdfShellTool is the M2 test tool
     src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), CategoryPage.astro and ToolIndex.astro (the category pages and their numbered tool grid, D-121), ui/ (shadcn parts, copied in only when a tool needs one, D-056; none yet)
-    src/lib/              small shared helpers: tools.ts (the tool registry in demand order, its paths and category leads; M1 step 2, D-120, D-121), schema.ts (Schema.org JSON-LD for tool pages, D-117), search.ts (header search), network-log.ts (log rows and summary text), pdf-text.ts (page range and "will be lost" sentences), download.ts, zip.ts
+    src/lib/              small shared helpers: tools.ts (the tool registry in demand order, its paths and category leads; M1 step 2, D-120, D-121), schema.ts (Schema.org JSON-LD for tool pages, D-117), seo.ts (sitemap, robots.txt and share images, D-115), search.ts (header search), network-log.ts (log rows and summary text), pdf-text.ts (page range and "will be lost" sentences), download.ts, zip.ts
                           (loads the ZIP code on idle), limits.ts (the large file warning placeholder)
     src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour), network-log.ts (fills the log live),
                           offline.ts (registers the service worker, D-054)
     src/styles/           global.css (Tailwind theme), tokens.css (copy of the design tokens)
     public/_headers       CSP and other headers for Cloudflare
     public/_redirects     301s from the old /tools/<slug>/ URLs (D-121)
+    public/og/            the three Open Graph images (D-115)
     public/sw.js          the service worker, and sw-kill-switch.js (D-054)
     src/test-probes/      Worker code for spike probe pages (test build only, D-048)
     e2e/                  Playwright tests
@@ -390,7 +393,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/inspector.test.ts` | PDF inspector: version, page sizes, fonts, no encryption; hidden data (Info fields, XMP, document ID, embedded files, comment authors, old versions) on `rich-metadata.pdf` and `incremental-update.pdf`; a protected PDF shows File and Security only, with AES-256 or RC4 and whether it needs a password; a subset tag dropped and a font file read as embedded; PDF dates; refusals; a `startxref` inside a stream is not an old version |
 | `packages/engine/test/remove-metadata.test.ts` | Remove PDF metadata: every old value is gone from the bytes (Info, XMP, comment author, attachment, ID) on `rich-metadata.pdf`; the old saved version goes too, with a correct trailer `/Size`; attachments kept on request, the comment kept without its author; form field names stay; inspect gives the hidden data rows; protected PDF and bad options refused |
 | `packages/engine/test/compress.test.ts` | Compress PDF with a stand-in re-encoder (our own `Reencode`): every JPEG of `scanned.pdf` re-encoded, capped by the page size at the level's DPI, with the new pixel size written; each level's DPI and quality; under a 5% cut the input comes back unchanged; a JPEG 2000 image left alone; protected PDF and bad options refused; a JPEG used as a soft mask never re-encoded |
-| `apps/site/src/lib/*.test.ts` | The tool registry, the Schema.org data, search, network log text, file sizes, run error messages, the resize size fields, the compress result line and names, the border slider ranges, and the page range and "will be lost" sentences |
+| `apps/site/src/lib/*.test.ts` | The tool registry, the Schema.org data, the sitemap (it lists every public page in `src/pages`), robots.txt, search, network log text, file sizes, run error messages, the resize size fields, the compress result line and names, the border slider ranges, and the page range and "will be lost" sentences |
 | `apps/site/e2e/header.e2e.ts`, `network-log.e2e.ts` | The menu and search, and the network log (D-051, D-055) |
 | `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, and no request after a file is added |
 | `apps/site/e2e/offline.e2e.ts` | The tool works with the network off after one visit, and the kill switch clears every cache (D-054) |
@@ -427,6 +430,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/webp.e2e.ts` | Through `encodeOutput`, in our Worker in all 3 browsers: the forced `@jsquash/webp` fallback keeps colour and transparency and loads one `.wasm` file from our own origin (M3 step 1, D-089, D-096); a JPEG gets white behind transparent areas (M3 step 3, D-037) |
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
 | `apps/site/e2e/category.e2e.ts`, `home.e2e.ts`, `privacy-credits.e2e.ts` | The M4 pages: each category page lists its tools in registry order, the tool page breadcrumb links to its category, and each tool page carries its Schema.org data (D-117); the home page bands; the privacy page shows the sent CSP and the credits list every license (D-125) |
+| `apps/site/e2e/seo.e2e.ts` | A tool page's canonical link and Open Graph tags with its category image; the share images, the sitemap and robots.txt are served (D-115) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |
 

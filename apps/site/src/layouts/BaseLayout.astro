@@ -2,16 +2,23 @@
 // The page frame from DESIGN.md: the black rail header, the face, and the rail footer.
 import CloudflareAnalytics from "@/components/CloudflareAnalytics.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
+import { SHARE_IMAGES, type ShareImage } from "@/lib/seo";
 import "@/styles/global.css";
 
 interface Props {
   title: string;
   description: string;
-  /** Keeps the page out of search results (the 404 page). */
+  /** Keeps the page out of search results (the 404 page). Such a page has no canonical link. */
   noindex?: boolean;
+  /** The Open Graph image: a tool or category page uses its category's image (D-115). */
+  shareImage?: ShareImage;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, shareImage = "site" } = Astro.props;
+if (Astro.site === undefined) throw new Error("astro.config.ts has no site: page URLs need it");
+const withSlash = (path: string): string => (path.endsWith("/") ? path : `${path}/`);
+const pageUrl = new URL(withSlash(Astro.url.pathname), Astro.site).href;
+const image = SHARE_IMAGES[shareImage];
 
 const FOOTER_LINKS = [
   { href: "/privacy/", label: "How privacy works" },
@@ -26,8 +33,18 @@ const FOOTER_LINKS = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={pageUrl} />}
     <title>{title}</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Jontro" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={new URL(image.path, Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={image.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- Applies a saved theme choice before first paint. Astro adds this script's hash to the CSP. -->
     <script is:inline>
       try {

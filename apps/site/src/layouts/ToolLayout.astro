@@ -34,7 +34,12 @@ if (Astro.site === undefined)
 const schema = tool && jsonLd(toolSchema(tool, Astro.site));
 ---
 
-<BaseLayout title={`${name} | Jontro`} description={description} noindex={noindex}>
+<BaseLayout
+  title={`${name} | Jontro`}
+  description={description}
+  noindex={noindex}
+  shareImage={tool?.category ?? "site"}
+>
   <nav aria-label="Breadcrumb" class="mb-3 flex gap-2 text-sm text-muted">
     {category && (
       <>
