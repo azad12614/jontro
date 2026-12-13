@@ -1,4 +1,5 @@
-# M0 steps 11 and 12. Same gates as the pre-push hook, Playwright in 3 browsers, then deploy from main.
+# M0 steps 11 and 12, M4 step 8. Same gates as the pre-push hook, Playwright in 3 browsers, Lighthouse,
+# then deploy from main.
 # Actions are pinned to a commit SHA (rule 21). Update the SHAs by hand (D-044).
 name: CI
 
@@ -58,10 +59,36 @@ jobs:
           path: apps/site/playwright-report/
           retention-days: 7
 
+  lighthouse:
+    name: Lighthouse (desktop gate, mobile log)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      # The runner's own Chrome. Desktop scores under 90 fail the job (D-119).
+      - run: bun run lighthouse
+        working-directory: apps/site
+      # Mobile scores go to the log only until the v1.x mobile pass (D-119).
+      - run: bun run lighthouse:mobile
+        working-directory: apps/site
+      - name: Keep the Lighthouse reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: apps/site/.lighthouseci/
+          include-hidden-files: true
+          retention-days: 7
+
   deploy:
     name: Deploy to Cloudflare (main only)
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [check, e2e]
+    needs: [check, e2e, lighthouse]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

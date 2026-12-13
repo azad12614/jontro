@@ -22,6 +22,8 @@ export const DEV_ALLOWED: ReadonlySet<string> = new Set([
   "Python-2.0",
   "MPL-2.0", // D-039
   "LGPL-3.0-or-later", // D-040
+  "PSF-2.0", // D-127
+  "FSL-1.1-Apache-2.0", // D-127, the Sentry CLI under Lighthouse
 ]);
 // Each exception needs a line in docs/DECISIONS.md. Only libheif-js (D-023) is planned so far.
 const EXCEPTIONS = new Map<string, string>();

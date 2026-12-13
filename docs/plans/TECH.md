@@ -77,6 +77,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 |---|---|
 | `bun test` (built into Bun) | Unit tests (`*.test.ts`): the engine on real fixture files, and the check scripts |
 | `@playwright/test` | Browser tests in Chromium, Firefox and WebKit (native, D-042) |
+| `@lhci/cli` | Lighthouse CI: scores every built page, desktop gate and mobile log (M4 step 8, D-119). Pinned to 0.16.1, the newest release past the 7-day wait |
 | Ghostscript (system program, not a dependency) | Made the `hello.pdf` fixture once. No code is copied |
 | `qpdf` 11.9.0 (system program from apt, not a dependency, M2) | Makes the encrypted PDF fixtures, so pdf-lib is not tested only against its own output (D-059). Also rebuilds the index of the hand-written fixture PDFs and adds the embedded file |
 | Python Pillow 10.2 (system program, not a dependency) | Made the image fixtures, and the JPEG 2000 image inside `jpx-image.pdf`. The one-off fixture scripts are not committed; `fixtures/README.md` records how each file was made |
@@ -109,6 +110,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `apps/site/wrangler.jsonc` | The Cloudflare Worker: name `jontro`, static files from `dist/` only, `workers.dev` on, preview URLs off |
 | `apps/site/components.json` | Where shadcn/ui parts go when a tool needs one (none in use since D-056) |
 | `apps/site/playwright.config.ts` | Browsers, the test port 4329, the test servers. On CI: one retry with a trace, and the HTML report (D-086). Firefox gets an empty `browser.download.viewableInternally.enabledTypes`: it saves a WebP and then opens it in a tab, and Playwright reports no download (M3 step 4a) |
+| `apps/site/lighthouserc.desktop.json`, `lighthouserc.mobile.json` | Lighthouse CI on every page in `dist/`: the desktop profile fails under 90 in any category, the phone profile only warns (D-119). The 404 page skips the SEO check, since it is `noindex` on purpose. Reports go to `.lighthouseci/`, never to a public upload |
 | `apps/site/public/_headers` | Cloudflare response headers, including the rest of the CSP, and `no-cache` for `sw.js` |
 | `apps/site/public/_redirects` | Cloudflare 301 redirects from the old `/tools/<slug>/` URLs to the category paths (D-121), checked against the registry by `src/lib/redirects.test.ts` |
 | `apps/site/public/og/` | The three Open Graph images, 1200 x 630 PNG: the site, PDF tools, image tools (D-115). Made once from the design tokens and fonts, with a Chromium screenshot |
@@ -445,12 +447,12 @@ Unit tests end in `.test.ts` and run with `bun test`. Playwright tests end in `.
 - `knip` for unused files, exports and dependencies.
 - `lefthook` for the pre-push hook, which runs the full `bun run check`. `husky` has had no release since 2024.
 - No update bot (D-044). Update by hand with `bun update`; `minimumReleaseAge` in `bunfig.toml` still enforces the 7-day wait. Action SHAs in `.github/workflows/` are updated by hand too.
-- **[Fact, clean local copy, M0 step 11]** Playwright runs under Bun, so CI installs Bun only. **[Claim]** Lighthouse CI (M4) may still need Node.
+- **[Fact, clean local copy, M0 step 11]** Playwright runs under Bun, so CI installs Bun only. **[Fact, M4 step 8]** `lhci` starts with a `node` shebang, so its CI job uses the runner's own Node and Chrome.
 
 ### CI (GitHub Actions)
 
-- **Pull request:** frozen install, format check, lint, typecheck (`astro check` + `tsc`), `bun test`, build, Playwright (3 browsers), JS size check (Lighthouse CI from M4, D-034), license check, knip, em dash check.
-- **Push to `main`:** the same, then `wrangler deploy`.
+- **Pull request:** frozen install, format check, lint, typecheck (`astro check` + `tsc`), `bun test`, build, Playwright (3 browsers), JS size check, Lighthouse CI (desktop gate, mobile log, D-119), license check, knip, em dash check.
+- **Push to `main`:** the same, then `wrangler deploy`. Lighthouse is a CI job, not part of `bun run check`: it runs Chrome on every page and takes minutes (D-034).
 
 ## 9. Supply chain
 
