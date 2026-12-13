@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { IconButton } from "@/islands/shell/IconButton";
 import { formatFileSize } from "@/lib/file-size";
-import { LARGE_FILE_WARNING_BYTES } from "@/lib/limits";
+import { admitFiles, type InputLimits, type Refusal, refusalMessage } from "@/lib/limits";
 import { FILE_ADDED_EVENT } from "@/lib/network-log";
 
 /** One file in the tray. `id` stays the same while the file is in the list. */
@@ -84,8 +84,8 @@ interface InputTrayProps {
   /** The picker's `accept` hint. The real type check reads the file's bytes (step 6). */
   readonly accept?: string;
   readonly multiple?: boolean;
-  /** Files bigger than this get a warning. Defaults to the shared placeholder limit. */
-  readonly warnAboveBytes?: number;
+  /** The size warning and the refusals, from `INPUT_LIMITS` by what the tool takes in. */
+  readonly limits: InputLimits;
   /** Order matters (merge): rows get order numbers and move up and down buttons. */
   readonly onMove?: (id: number, by: -1 | 1) => void;
   /** Extra facts shown before the size, for example "12 pages". */
@@ -100,12 +100,19 @@ export function InputTray({
   addLabel,
   accept,
   multiple = true,
-  warnAboveBytes = LARGE_FILE_WARNING_BYTES,
+  limits,
   onMove,
   describe,
 }: InputTrayProps) {
   const pickerId = useId();
-  const { dragging, take } = useFileIntake(onAdd);
+  const [refused, setRefused] = useState<readonly Refusal[]>([]);
+  // A one-file tray replaces its file, so only the new file counts against the limits.
+  const { dragging, take } = useFileIntake((added) => {
+    const kept = multiple ? files.map(({ file }) => file) : [];
+    const checked = admitFiles(kept, multiple ? added : added.slice(0, 1), limits);
+    setRefused(checked.refused);
+    if (checked.accepted.length > 0) onAdd(checked.accepted);
+  });
 
   return (
     <section
@@ -136,7 +143,7 @@ export function InputTray({
                     .filter((part) => part !== undefined)
                     .join(" · ")}
                 </span>
-                {file.size > warnAboveBytes && (
+                {file.size > limits.warnBytes && (
                   <span className="mt-1 block text-sm font-semibold">
                     Large file. It may be slow, or fail if this device runs out of memory.
                   </span>
@@ -173,6 +180,16 @@ export function InputTray({
                 />
               </span>
             </li>
+          ))}
+        </ul>
+      )}
+      {refused.length > 0 && (
+        <ul
+          role="alert"
+          className="border-b border-line-soft px-4 py-3 text-sm font-semibold text-error"
+        >
+          {refused.map((refusal, index) => (
+            <li key={index}>{refusalMessage(refusal, limits)}</li>
           ))}
         </ul>
       )}

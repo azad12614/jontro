@@ -34,6 +34,7 @@ import {
   type Size,
   SIZES,
 } from "@/lib/watermark";
+import { INPUT_LIMITS } from "@/lib/limits";
 
 interface ImageFile extends TrayFile {
   readonly info: FileInfo;
@@ -226,6 +227,7 @@ export function WatermarkImageTool() {
           files={files}
           addLabel="Add images"
           accept={ACCEPT}
+          limits={INPUT_LIMITS.image}
           onAdd={add}
           onRemove={(id) => {
             setFiles((list) => list.filter((file) => file.id !== id));

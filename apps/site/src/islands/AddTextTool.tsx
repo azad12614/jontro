@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BeforeAfter } from "@/islands/shell/BeforeAfter";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
+import { INPUT_LIMITS } from "@/lib/limits";
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
 import { PositionGrid } from "@/islands/shell/PositionGrid";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
@@ -77,6 +78,7 @@ export function AddTextTool() {
   const [fontError, setFontError] = useState<string>();
   const { state, run, inspect, reset, dismiss } = useToolRunner(() => new AddTextWorker());
   const { file, info, choose, tray } = useSingleFile({
+    limits: INPUT_LIMITS.image,
     tool: "add-text",
     inspect,
     reset,

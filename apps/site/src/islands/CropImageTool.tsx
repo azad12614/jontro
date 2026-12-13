@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { BeforeAfter } from "@/islands/shell/BeforeAfter";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
+import { INPUT_LIMITS } from "@/lib/limits";
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RegionSelector } from "@/islands/shell/RegionSelector";
@@ -85,6 +86,7 @@ export function CropImageTool() {
   const [region, setRegion] = useState<Region>({ x: 0, y: 0, width: 1, height: 1 });
   const { state, run, inspect, reset, dismiss } = useToolRunner(() => new CropImageWorker());
   const { file, info, choose, tray } = useSingleFile({
+    limits: INPUT_LIMITS.image,
     tool: "crop-image",
     inspect,
     reset,

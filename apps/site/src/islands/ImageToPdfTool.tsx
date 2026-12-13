@@ -10,6 +10,7 @@ import { RunPanel } from "@/islands/shell/RunPanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
 import { filesLossMessage, pageCountText, pdfFileName } from "@/lib/pdf-text";
+import { INPUT_LIMITS } from "@/lib/limits";
 
 type PageSize = "image" | "a4" | "letter";
 type Margin = "none" | "small" | "large";
@@ -90,6 +91,7 @@ export function ImageToPdfTool() {
           files={files}
           addLabel="Add images"
           accept="image/jpeg,image/png,image/webp,image/bmp,image/gif"
+          limits={INPUT_LIMITS.image}
           onAdd={add}
           onRemove={(id) => {
             setFiles((list) => list.filter((file) => file.id !== id));

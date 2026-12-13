@@ -5,6 +5,7 @@ import { CopyButton } from "@/islands/shell/CopyButton";
 import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
 import { fieldLabel } from "@/islands/shell/styles";
 import { formatFileSize } from "@/lib/file-size";
+import { INPUT_LIMITS } from "@/lib/limits";
 
 /** Longer text is not put in a text box: the browser slows down. Copy still works (D-112). */
 const MAX_SHOWN = 2_000_000;
@@ -83,6 +84,7 @@ export function Base64Tool() {
         files={file === undefined ? [] : [file]}
         addLabel="Add an image"
         accept="image/jpeg,image/png,image/webp,image/bmp,image/gif"
+        limits={INPUT_LIMITS.image}
         multiple={false}
         onAdd={(added) => {
           choose(toTrayFiles(added.slice(0, 1))[0]);

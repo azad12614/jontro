@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { BeforeAfter } from "@/islands/shell/BeforeAfter";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
+import { INPUT_LIMITS } from "@/lib/limits";
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { fieldLabel } from "@/islands/shell/styles";
@@ -34,6 +35,7 @@ export function ImageBorderTool() {
   const [bitmap, setBitmap] = useState<ImageBitmap>();
   const { state, run, inspect, reset, dismiss } = useToolRunner(() => new ImageBorderWorker());
   const { file, info, choose, tray } = useSingleFile({
+    limits: INPUT_LIMITS.image,
     tool: "image-border",
     inspect,
     reset,

@@ -140,8 +140,8 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 Settle these while building, and log each answer in `DECISIONS.md`.
 
 1. Domain: `jontro.app`, `jontro.dev` or `jontro.tools` (all looked free on 10 December 2026, and `jontro.com` is taken). Chosen at the last M4 step (D-113).
-2. Max file size per tool, and what happens above it. Settled: a soft (warn) and a hard (refuse) limit per category, measured in M4 step 7 (D-118).
-3. Batch limits (how many files at once). Settled: a measured file count and total size per category, from M4 step 7 (D-123).
+2. Max file size per tool, and what happens above it. Settled: a soft (warn) and a hard (refuse) limit per category, measured in M4 step 7 (D-118). Shipped with estimated values until the laptop test (D-126).
+3. Batch limits (how many files at once). Settled: a measured file count and total size per category, from M4 step 7 (D-123). Shipped with estimated values until the laptop test (D-126).
 4. Text on each tool page for search (a how-to, an FAQ, a "how it stays private" box). Settled: the how-to and the box ship in v1.0, the FAQ in v1.x (D-116).
 5. Visual style: settled (D-029, `../DESIGN.md`). Logo: a crosshair mark and the JONTRO wordmark, with no Bangla word in the header (D-087); a final logo is still open.
 6. Team and hours (left open on purpose).

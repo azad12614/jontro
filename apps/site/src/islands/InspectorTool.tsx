@@ -7,6 +7,7 @@ import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { parseReport, reportText } from "@/lib/inspector";
 import { runErrorMessage } from "@/lib/run-errors";
 import { ReportTable } from "@/islands/shell/ReportTable";
+import { INPUT_LIMITS } from "@/lib/limits";
 
 /**
  * PDF inspector (PRD tool 14, D-082): read only. The report shows as soon as a PDF is added, with
@@ -31,6 +32,7 @@ export function InspectorTool() {
         files={file === undefined ? [] : [file]}
         addLabel="Add a PDF"
         accept="application/pdf"
+        limits={INPUT_LIMITS.pdf}
         multiple={false}
         onAdd={(added) => {
           choose(toTrayFiles(added.slice(0, 1))[0]);

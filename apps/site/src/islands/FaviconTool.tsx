@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { CopyButton } from "@/islands/shell/CopyButton";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
+import { INPUT_LIMITS } from "@/lib/limits";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { fieldLabel } from "@/islands/shell/styles";
@@ -72,6 +73,7 @@ export function FaviconTool() {
   const snippetId = useId();
   const { state, run, inspect, reset, dismiss } = useToolRunner(() => new FaviconWorker());
   const { file, info, choose, tray } = useSingleFile({
+    limits: INPUT_LIMITS.image,
     tool: "favicon",
     inspect,
     reset,

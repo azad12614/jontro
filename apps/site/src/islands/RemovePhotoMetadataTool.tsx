@@ -7,6 +7,7 @@ import { ReportTable } from "@/islands/shell/ReportTable";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadFiles } from "@/lib/download";
+import { INPUT_LIMITS } from "@/lib/limits";
 
 interface ImageFile extends TrayFile {
   readonly info: FileInfo;
@@ -48,6 +49,7 @@ export function RemovePhotoMetadataTool() {
           files={files}
           addLabel="Add images"
           accept="image/jpeg,image/png,image/webp"
+          limits={INPUT_LIMITS.image}
           onAdd={add}
           onRemove={(id) => {
             setFiles((list) => list.filter((file) => file.id !== id));

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { BeforeAfter } from "@/islands/shell/BeforeAfter";
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
+import { INPUT_LIMITS } from "@/lib/limits";
 import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
 import { RegionSelector } from "@/islands/shell/RegionSelector";
@@ -52,6 +53,7 @@ export function BlurTool() {
   const [preview, setPreview] = useState<ImageBitmap>();
   const { state, run, inspect, reset, dismiss } = useToolRunner(() => new BlurWorker());
   const { file, info, choose, tray } = useSingleFile({
+    limits: INPUT_LIMITS.image,
     tool: "blur-image",
     inspect,
     reset,

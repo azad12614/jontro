@@ -17,6 +17,7 @@ import {
   outputOptions,
 } from "@/lib/image-output";
 import { filesLossMessage } from "@/lib/pdf-text";
+import { INPUT_LIMITS } from "@/lib/limits";
 
 interface ImageFile extends TrayFile {
   readonly info: FileInfo;
@@ -63,6 +64,7 @@ export function ConvertTool() {
           files={files}
           addLabel="Add images"
           accept="image/jpeg,image/png,image/webp,image/bmp,image/gif"
+          limits={INPUT_LIMITS.image}
           onAdd={add}
           onRemove={(id) => {
             setFiles((list) => list.filter((file) => file.id !== id));

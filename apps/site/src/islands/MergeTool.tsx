@@ -9,6 +9,7 @@ import { TextField } from "@/islands/shell/TextField";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
 import { filesLossMessage, pageCountText, pdfFileName } from "@/lib/pdf-text";
+import { INPUT_LIMITS } from "@/lib/limits";
 
 const DEFAULT_NAME = "merged.pdf";
 
@@ -69,6 +70,7 @@ export function MergeTool() {
           files={files}
           addLabel="Add PDFs"
           accept="application/pdf"
+          limits={INPUT_LIMITS.pdf}
           onAdd={add}
           onRemove={(id) => {
             setFiles((list) => list.filter((file) => file.id !== id));

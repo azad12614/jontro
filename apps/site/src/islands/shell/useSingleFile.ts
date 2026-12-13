@@ -2,6 +2,7 @@ import type { FileInfo } from "@jontro/engine";
 import { useState } from "react";
 
 import { toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";
+import { type InputLimits, INPUT_LIMITS } from "@/lib/limits";
 
 interface SingleFileOptions {
   readonly tool: string;
@@ -14,7 +15,7 @@ interface SingleFileOptions {
 /**
  * One file in the input tray, inspected as soon as it is added (D-067). A new file replaces it.
  * `onChoose` clears a tool's own settings for the new file; `onInspected` sets them from what the
- * inspect found. `addLabel` and `accept` are the tray's button text and file types.
+ * inspect found. `addLabel`, `accept` and `limits` are the tray's button text, file types and limits.
  */
 export function useSingleFile({
   tool,
@@ -24,7 +25,12 @@ export function useSingleFile({
   onInspected,
   addLabel,
   accept,
-}: SingleFileOptions & { readonly addLabel: string; readonly accept: string }) {
+  limits,
+}: SingleFileOptions & {
+  readonly addLabel: string;
+  readonly accept: string;
+  readonly limits: InputLimits;
+}) {
   const [file, setFile] = useState<TrayFile | undefined>(undefined);
   const [info, setInfo] = useState<FileInfo | undefined>(undefined);
 
@@ -48,6 +54,7 @@ export function useSingleFile({
     files: file === undefined ? [] : [file],
     addLabel,
     accept,
+    limits,
     multiple: false,
     onAdd: (added: File[]) => {
       choose(toTrayFiles(added.slice(0, 1))[0]);
@@ -62,5 +69,10 @@ export function useSingleFile({
 
 /** One PDF in the input tray (the PDF tools). */
 export function useSinglePdf(options: SingleFileOptions) {
-  return useSingleFile({ ...options, addLabel: "Add a PDF", accept: "application/pdf" });
+  return useSingleFile({
+    ...options,
+    addLabel: "Add a PDF",
+    accept: "application/pdf",
+    limits: INPUT_LIMITS.pdf,
+  });
 }

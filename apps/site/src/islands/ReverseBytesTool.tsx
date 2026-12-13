@@ -6,12 +6,21 @@ import { InputTray, toTrayFiles, type TrayFile } from "@/islands/shell/InputTray
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadFiles } from "@/lib/download";
+import type { InputLimits } from "@/lib/limits";
 
 /** Test only: `?pause=<ms>` slows the run, so Playwright can see Working and press Cancel. */
 function testPauseMs(): number {
   const pause = Number(new URLSearchParams(location.search).get("pause") ?? "0");
   return Number.isInteger(pause) && pause > 0 ? pause : 0;
 }
+
+/** Small limits, so Playwright can test the warning and each refusal with small files. */
+const TEST_LIMITS: InputLimits = {
+  warnBytes: 1_000_000,
+  maxBytes: 2_000_000,
+  maxFiles: 3,
+  maxBatchBytes: 3_000_000,
+};
 
 /** The M1 dummy tool (PLAN.md, M1 "done when"). It exists only in the test build (D-048). */
 export function ReverseBytesTool() {
@@ -33,8 +42,7 @@ export function ReverseBytesTool() {
             setFiles((current) => current.filter((file) => file.id !== id));
             reset();
           }}
-          // The test tool warns early, so Playwright can test the warning with a small file.
-          warnAboveBytes={1_000_000}
+          limits={TEST_LIMITS}
         />
       </div>
       <div className="flex-[1_1_300px]">

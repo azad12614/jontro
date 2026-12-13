@@ -45,3 +45,32 @@ test("a large file gets a warning", async ({ page }) => {
     "Large file.",
   );
 });
+
+test("files past the limits are refused with the reason, and the rest are added (D-126)", async ({
+  page,
+}) => {
+  // The test page's limits: 2 MB a file, 3 files and 3 MB in all.
+  const bin = (name: string, size: number) => ({
+    name,
+    mimeType: "application/octet-stream",
+    buffer: Buffer.alloc(size),
+  });
+  const tray = page.getByRole("region", { name: "Input tray" });
+  await page
+    .getByLabel("Add files")
+    .setInputFiles([bin("huge.bin", 2_500_000), bin("a.bin", 1_500_000)]);
+  await expect(tray.getByRole("alert")).toHaveText(
+    "huge.bin was not added. It is bigger than 2.0 MB, the most this tool takes in one file.",
+  );
+  await expect(tray).toContainText("Input tray · 1 file");
+
+  await page.getByLabel("Add files").setInputFiles([bin("b.bin", 1_600_000), bin("c.bin", 10)]);
+  await expect(tray.getByRole("alert")).toHaveText(
+    "b.bin was not added. All files together may be at most 3.0 MB.",
+  );
+  await page.getByLabel("Add files").setInputFiles([bin("d.bin", 10), bin("e.bin", 10)]);
+  await expect(tray.getByRole("alert")).toHaveText(
+    "e.bin was not added. This tool takes at most 3 files at a time.",
+  );
+  await expect(tray).toContainText("Input tray · 3 files");
+});

@@ -22,6 +22,7 @@ import { downloadFiles } from "@/lib/download";
 import { formatOf, IMAGE_MIME, type ImageOutput, outputOptions } from "@/lib/image-output";
 import { filesLossMessage } from "@/lib/pdf-text";
 import { wholeError } from "@/lib/whole-number";
+import { INPUT_LIMITS } from "@/lib/limits";
 
 interface ImageFile extends TrayFile {
   readonly info: FileInfo;
@@ -84,6 +85,7 @@ export function CompressImageTool() {
           files={files}
           addLabel="Add images"
           accept="image/jpeg,image/png,image/webp,image/bmp,image/gif"
+          limits={INPUT_LIMITS.image}
           onAdd={add}
           onRemove={(id) => {
             setFiles((list) => list.filter((file) => file.id !== id));
