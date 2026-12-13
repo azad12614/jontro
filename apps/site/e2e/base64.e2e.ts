@@ -25,7 +25,8 @@ test("a PNG gives its exact Base64 and a PNG data URL, with sizes", async ({ pag
 test("the type comes from the bytes, not the name, and a non-image is refused", async ({
   page,
 }) => {
-  const jpeg = await readFile(fixture("large-photo.jpg"));
+  // A tiny JPEG: a big one makes WebKit fill the field too slowly under full-suite load.
+  const jpeg = await readFile(fixture("orientation-6.jpg"));
   await page
     .getByLabel("Add an image")
     .setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: jpeg });
