@@ -8,7 +8,8 @@ test.beforeEach(async ({ page }) => {
 
 test("the tool page template has every part, in the DESIGN.md order", async ({ page }) => {
   await expect(page).toHaveTitle("Reverse bytes | Jontro");
-  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Test tools");
+  // Test pages (D-048) are not in the registry, so the breadcrumb shows the tool name alone.
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toHaveText("Reverse bytes");
   const parts = [
     page.getByRole("heading", { level: 1, name: "Reverse bytes" }),
     page.getByRole("region", { name: "Input tray" }),

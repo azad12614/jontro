@@ -124,13 +124,13 @@ jontro/
     src/pages/            index.astro (home), 404.astro, pdf/ and images/ (one page per tool, static HTML, D-121),
                           test/ (tool shell test pages, and probe/ spike pages, built only with JONTRO_TEST_PAGES=1, D-048)
     src/layouts/          BaseLayout.astro: the page frame (SiteHeader, the footer, the theme script),
-                          ToolLayout.astro: the shared tool page (M1 step 5)
+                          ToolLayout.astro: the shared tool page (M1 step 5) and its Schema.org data (D-117)
     src/islands/          React islands: ThemeSwitch, one per tool (ReverseBytesTool is the test tool),
                           shell/ (shared tool parts: InputTray, RunPanel, useToolRunner, RadioGroup, TextField, and for PDFs
                           useSinglePdf (one PDF in the tray, inspected on add), PageRangeField, PageList, PasswordField,
                           PositionGrid and CopyLossNote). PdfShellTool is the M2 test tool
     src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), CategoryPage.astro and ToolIndex.astro (the category pages and their numbered tool grid, D-121), ui/ (shadcn parts, copied in only when a tool needs one, D-056; none yet)
-    src/lib/              small shared helpers: tools.ts (the tool registry in demand order, its paths and category leads; M1 step 2, D-120, D-121), search.ts (header search), network-log.ts (log rows and summary text), pdf-text.ts (page range and "will be lost" sentences), download.ts, zip.ts
+    src/lib/              small shared helpers: tools.ts (the tool registry in demand order, its paths and category leads; M1 step 2, D-120, D-121), schema.ts (Schema.org JSON-LD for tool pages, D-117), search.ts (header search), network-log.ts (log rows and summary text), pdf-text.ts (page range and "will be lost" sentences), download.ts, zip.ts
                           (loads the ZIP code on idle), limits.ts (the large file warning placeholder)
     src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour), network-log.ts (fills the log live),
                           offline.ts (registers the service worker, D-054)
@@ -390,7 +390,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/inspector.test.ts` | PDF inspector: version, page sizes, fonts, no encryption; hidden data (Info fields, XMP, document ID, embedded files, comment authors, old versions) on `rich-metadata.pdf` and `incremental-update.pdf`; a protected PDF shows File and Security only, with AES-256 or RC4 and whether it needs a password; a subset tag dropped and a font file read as embedded; PDF dates; refusals; a `startxref` inside a stream is not an old version |
 | `packages/engine/test/remove-metadata.test.ts` | Remove PDF metadata: every old value is gone from the bytes (Info, XMP, comment author, attachment, ID) on `rich-metadata.pdf`; the old saved version goes too, with a correct trailer `/Size`; attachments kept on request, the comment kept without its author; form field names stay; inspect gives the hidden data rows; protected PDF and bad options refused |
 | `packages/engine/test/compress.test.ts` | Compress PDF with a stand-in re-encoder (our own `Reencode`): every JPEG of `scanned.pdf` re-encoded, capped by the page size at the level's DPI, with the new pixel size written; each level's DPI and quality; under a 5% cut the input comes back unchanged; a JPEG 2000 image left alone; protected PDF and bad options refused; a JPEG used as a soft mask never re-encoded |
-| `apps/site/src/lib/*.test.ts` | The tool registry, search, network log text, file sizes, run error messages, the resize size fields, the compress result line and names, the border slider ranges, and the page range and "will be lost" sentences |
+| `apps/site/src/lib/*.test.ts` | The tool registry, the Schema.org data, search, network log text, file sizes, run error messages, the resize size fields, the compress result line and names, the border slider ranges, and the page range and "will be lost" sentences |
 | `apps/site/e2e/header.e2e.ts`, `network-log.e2e.ts` | The menu and search, and the network log (D-051, D-055) |
 | `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, and no request after a file is added |
 | `apps/site/e2e/offline.e2e.ts` | The tool works with the network off after one visit, and the kill switch clears every cache (D-054) |
@@ -426,6 +426,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/canvas-worker.e2e.ts` | In our Worker, in all 3 browsers: Bangla in Hind Siliguri draws the main thread's glyphs, not the fallback's (D-090); `canvasFits` finds the longest side and passes an 8192 x 8192 canvas (D-095); halving step by step downscales without moiré (D-097) |
 | `apps/site/e2e/webp.e2e.ts` | Through `encodeOutput`, in our Worker in all 3 browsers: the forced `@jsquash/webp` fallback keeps colour and transparency and loads one `.wasm` file from our own origin (M3 step 1, D-089, D-096); a JPEG gets white behind transparent areas (M3 step 3, D-037) |
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
+| `apps/site/e2e/category.e2e.ts`, `home.e2e.ts`, `privacy-credits.e2e.ts` | The M4 pages: each category page lists its tools in registry order, the tool page breadcrumb links to its category, and each tool page carries its Schema.org data (D-117); the home page bands; the privacy page shows the sent CSP and the credits list every license (D-125) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |
 

@@ -26,3 +26,17 @@ test("a tool page's breadcrumb links to its category page", async ({ page }) => 
   await crumb.getByRole("link", { name: "PDF tools" }).click();
   await expect(page).toHaveURL(/\/pdf\/$/);
 });
+
+test("a tool page carries WebApplication and breadcrumb Schema.org data (D-117)", async ({
+  page,
+}) => {
+  await page.goto("/pdf/image-to-pdf/");
+  const data = page.locator('script[type="application/ld+json"]');
+  await expect(data).toHaveCount(1);
+  const text = (await data.textContent()) ?? "";
+  expect(() => {
+    JSON.parse(text);
+  }).not.toThrow();
+  expect(text).toContain('"@type":"WebApplication","name":"Image to PDF"');
+  expect(text).toMatch(/"name":"Home".*"name":"PDF tools".*"name":"Image to PDF"/);
+});

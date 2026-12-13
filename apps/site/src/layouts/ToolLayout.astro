@@ -1,9 +1,10 @@
 ---
 // The shared tool page (PLAN.md M1 step 5, DESIGN.md "Layout"): title, lead, the tool frame, the
-// limits line, the network log, the how-to, and the "stays on your device" box. The Schema.org data
-// gets its slot now and its content in M4 step 5 (D-117). The FAQ waits for v1.x (D-116).
+// limits line, the network log, the how-to, the "stays on your device" box, and the Schema.org data
+// (D-117). The FAQ waits for v1.x (D-116).
 import NetworkLog from "@/components/NetworkLog.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { jsonLd, toolSchema } from "@/lib/schema";
 import { CATEGORIES, categoryPath, toolPath, TOOLS } from "@/lib/tools";
 
 interface Props {
@@ -28,6 +29,9 @@ if (tool === undefined && !Astro.url.pathname.startsWith("/test/")) {
   throw new Error(`${Astro.url.pathname} uses ToolLayout but is not in the tool registry`);
 }
 const category = CATEGORIES.find(({ id }) => id === tool?.category);
+if (Astro.site === undefined)
+  throw new Error("astro.config.ts has no site: Schema.org URLs need it");
+const schema = tool && jsonLd(toolSchema(tool, Astro.site));
 ---
 
 <BaseLayout title={`${name} | Jontro`} description={description} noindex={noindex}>
@@ -82,5 +86,5 @@ const category = CATEGORIES.find(({ id }) => id === tool?.category);
     </section>
   </div>
 
-  <slot name="schema" />
+  {schema && <script is:inline type="application/ld+json" set:html={schema} />}
 </BaseLayout>
