@@ -38,14 +38,12 @@ const INK = {
   title="Jontro | Free PDF and image tools in your browser"
   description={`${String(TOOLS.length)} free PDF and image tools that run in your browser. Your files are never uploaded, and the tools keep working with Wi-Fi off.`}
 >
-  <h1 class="max-w-[980px] font-display text-[clamp(3rem,6vw,4.75rem)] leading-[0.95] font-bold text-ink uppercase">
-    Tools that never upload your files.
-  </h1>
+  <h1 class="max-w-[980px] display-title">Tools that never upload your files.</h1>
   <p class="mt-4 max-w-[62ch] text-lg text-pretty text-muted">
     {TOOLS.length} tools for PDFs and images. Each one runs inside this browser tab and keeps
     working with Wi-Fi off.
   </p>
-  <div class="mt-8 max-w-[720px]">
+  <div class="mt-8">
     <NetworkLog />
     <p class="mt-3 text-sm text-muted">
       Try it: open a tool, turn off Wi-Fi, and run it. Open the log to see every request the page

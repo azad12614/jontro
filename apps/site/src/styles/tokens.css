@@ -1,5 +1,6 @@
 /* Jontro design tokens v1. Copied from docs/mockups/tokens.css. Source of truth: docs/DESIGN.md frontmatter. */
 :root {
+  color-scheme: light;
   --ground: #e4e7e2;
   --panel: #f6f7f4;
   --sunk: #ffffff;
@@ -41,6 +42,7 @@
   --header-edge-soft: #4a514c;
 }
 [data-theme="dark"] {
+  color-scheme: dark;
   --ground: #121513;
   --panel: #1b1f1c;
   --sunk: #0d0f0e;
@@ -83,6 +85,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --ground: #121513;
     --panel: #1b1f1c;
     --sunk: #0d0f0e;

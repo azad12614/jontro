@@ -17,9 +17,7 @@ const tools = TOOLS.filter((tool) => tool.category === id);
 ---
 
 <BaseLayout title={`${label} | Jontro`} description={lead} shareImage={id}>
-  <h1 class="font-display text-[clamp(3rem,6vw,4.75rem)] leading-[0.95] font-bold text-ink uppercase">
-    {label}
-  </h1>
+  <h1 class="display-title">{label}</h1>
   <p class="mt-4 max-w-[60ch] text-lg text-pretty text-muted">{lead}</p>
   <p class="mt-2 font-data text-[0.8125rem] text-muted">{tools.length} tools</p>
   <div class="mt-8 max-w-[720px]">
