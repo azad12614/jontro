@@ -10,7 +10,7 @@ import { RunPanel } from "@/islands/shell/RunPanel";
 import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadFiles } from "@/lib/download";
+import { downloadFiles, namedOutputs } from "@/lib/download";
 import { IMAGE_MIME, type ImageFormat, webpFallbackForced } from "@/lib/image-output";
 import { imageNames, pagesInOrder, parseShrunk, shrunkMessage } from "@/lib/pdf-to-image";
 import { fieldText, pagesInField } from "@/lib/split";
@@ -110,10 +110,7 @@ export function PdfToImageTool() {
             onDownload={() => {
               if (file === undefined) return;
               const names = imageNames(file.file.name, pagesInOrder(pages, pageCount), format);
-              const outputs = images.map((bytes, index) => ({
-                name: names[index] ?? `image-${String(index + 1)}.${format}`,
-                bytes,
-              }));
+              const outputs = namedOutputs(images, names, `.${format}`);
               const zipName = file.file.name.replace(/\.pdf$/i, "") + "-images.zip";
               downloadFiles(outputs, IMAGE_MIME[format], zipName);
             }}

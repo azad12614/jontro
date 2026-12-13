@@ -19,7 +19,7 @@ import {
   goalOption,
   MAX_TARGET_KB,
 } from "@/lib/compress-image";
-import { downloadFiles } from "@/lib/download";
+import { downloadFiles, namedOutputs } from "@/lib/download";
 import { formatOf, IMAGE_MIME, type ImageOutput, outputOptions } from "@/lib/image-output";
 import { filesLossMessage } from "@/lib/pdf-text";
 import { wholeError } from "@/lib/whole-number";
@@ -133,10 +133,7 @@ export function CompressImageTool() {
             onDownload={() => {
               if (results === undefined) return;
               const names = compressNames(named, output.format);
-              const outputs = results.map((bytes, index) => ({
-                name: names[index] ?? `image-${String(index + 1)}.${output.format}`,
-                bytes,
-              }));
+              const outputs = namedOutputs(results, names, `.${output.format}`);
               downloadFiles(outputs, IMAGE_MIME[output.format], "compressed-images.zip");
             }}
             againLabel="Compress other images"

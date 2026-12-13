@@ -19,6 +19,10 @@ export async function makeUnreadable(page: Page, name: string): Promise<void> {
   }, name);
 }
 
+/** How many pixels the page is wider than the window. Anything over 0 scrolls sideways. */
+export const sidewaysOverflow = (page: Page): Promise<number> =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
 /** Opens the collapsed Output group of an image tool (D-129), so its settings can be changed. */
 export async function openOutput(page: Page): Promise<void> {
   const group = page.locator("details").filter({ has: page.getByText("Output", { exact: true }) });

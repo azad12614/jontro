@@ -25,6 +25,21 @@ export function downloadPdf(state: RunState, name: string): void {
   if (output !== undefined) downloadBytes(output, name, "application/pdf");
 }
 
+/**
+ * Each output with its file name, in order. A missing name would be a bug in the tool's naming, and
+ * the file still downloads under a numbered one.
+ */
+export function namedOutputs(
+  outputs: readonly Uint8Array<ArrayBuffer>[],
+  names: readonly string[],
+  extension: string,
+): { readonly name: string; readonly bytes: Uint8Array<ArrayBuffer> }[] {
+  return outputs.map((bytes, index) => ({
+    name: names[index] ?? `file-${String(index + 1)}${extension}`,
+    bytes,
+  }));
+}
+
 /** Saves one file as it is, or several as one ZIP named `zipName`. */
 export function downloadFiles(
   files: readonly { readonly name: string; readonly bytes: Uint8Array<ArrayBuffer> }[],

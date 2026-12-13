@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { sidewaysOverflow } from "./fixture";
+
 test.beforeEach(async ({ page }) => {
   // Tests never send page views to Cloudflare: the real beacon is blocked.
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
@@ -90,7 +92,7 @@ test("on a phone the header fits: icon keys for All tools and search, and search
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/pdf/merge-pdf/");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(await sidewaysOverflow(page)).toBe(0);
 
   // The keys keep their names for screen readers, and are 44px squares (D-087).
   const tools = page.getByRole("button", { name: "All tools" });

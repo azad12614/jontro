@@ -10,7 +10,7 @@ import { RunPanel } from "@/islands/shell/RunPanel";
 import { SidePanel } from "@/islands/shell/SidePanel";
 import { useSinglePdf } from "@/islands/shell/useSingleFile";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadFiles } from "@/lib/download";
+import { downloadFiles, namedOutputs } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
 import { fieldText, pagesInField, type SplitMode, splitNames } from "@/lib/split";
 import { fieldLabel } from "@/islands/shell/styles";
@@ -116,10 +116,7 @@ export function SplitTool() {
                 pages,
                 pageCount,
               );
-              const outputs = state.outputs.map((bytes, index) => ({
-                name: names[index] ?? `part-${String(index + 1)}.pdf`,
-                bytes,
-              }));
+              const outputs = namedOutputs(state.outputs, names, ".pdf");
               const zipName = file.file.name.replace(/\.pdf$/i, "") + "-split.zip";
               downloadFiles(outputs, "application/pdf", zipName);
             }}

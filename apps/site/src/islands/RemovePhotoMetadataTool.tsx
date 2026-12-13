@@ -7,7 +7,7 @@ import { ReportTable } from "@/islands/shell/ReportTable";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { SidePanel } from "@/islands/shell/SidePanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadFiles } from "@/lib/download";
+import { downloadFiles, namedOutputs } from "@/lib/download";
 import { INPUT_LIMITS } from "@/lib/limits";
 
 interface ImageFile extends TrayFile {
@@ -92,10 +92,7 @@ export function RemovePhotoMetadataTool() {
             onDownload={() => {
               if (results === undefined) return;
               const names = uniqueNames(files.map((file) => outputName(file.file.name, "clean")));
-              const outputs = results.map((bytes, index) => ({
-                name: names[index] ?? `image-${String(index + 1)}`,
-                bytes,
-              }));
+              const outputs = namedOutputs(results, names, "");
               // One image downloads with its own type; several go in a ZIP.
               const type = files[0]?.file.type ?? "";
               downloadFiles(outputs, type, "clean-images.zip");

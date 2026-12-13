@@ -3,7 +3,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { waitForToolPrepared } from "./tool-ready";
-import { fixture } from "./fixture";
+import { fixture, sidewaysOverflow } from "./fixture";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
@@ -91,11 +91,5 @@ test("the crop box fits a narrow screen: no sideways scroll", async ({ page }) =
   await page.setViewportSize({ width: 360, height: 780 });
   await page.getByLabel("Add a PDF").setInputFiles(fixture("bookmarks.pdf"));
   await expect(page.getByRole("slider", { name: "right edge" })).toBeVisible();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      ),
-    )
-    .toBe(0);
+  await expect.poll(() => sidewaysOverflow(page)).toBe(0);
 });

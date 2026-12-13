@@ -9,7 +9,7 @@ import { OutputFormatPicker } from "@/islands/shell/OutputFormatPicker";
 import { RunPanel } from "@/islands/shell/RunPanel";
 import { SidePanel } from "@/islands/shell/SidePanel";
 import { useToolRunner } from "@/islands/shell/useToolRunner";
-import { downloadFiles } from "@/lib/download";
+import { downloadFiles, namedOutputs } from "@/lib/download";
 import {
   DEFAULT_OUTPUT,
   IMAGE_MIME,
@@ -109,10 +109,7 @@ export function ConvertTool() {
                 "converted",
                 output.format,
               );
-              const outputs = results.map((bytes, index) => ({
-                name: names[index] ?? `image-${String(index + 1)}.${output.format}`,
-                bytes,
-              }));
+              const outputs = namedOutputs(results, names, `.${output.format}`);
               downloadFiles(outputs, IMAGE_MIME[output.format], "converted-images.zip");
             }}
             againLabel="Convert other images"

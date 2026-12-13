@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { sidewaysOverflow } from "./fixture";
+
 // PLAN.md M4 step 7: every page still renders on a phone. Desktop first (D-018), so the bar is
 // "nothing is cut off": no page is wider than a 360px screen. The pages come from the sitemap.
 test.use({ viewport: { width: 360, height: 780 } });
@@ -19,9 +21,7 @@ test("no page in the sitemap scrolls sideways on a 360px phone screen", async ({
   for (const path of paths) {
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
+    const overflow = await sidewaysOverflow(page);
     if (overflow > 0) tooWide.push(`${path} (+${String(overflow)}px)`);
   }
   expect(tooWide).toEqual([]);
