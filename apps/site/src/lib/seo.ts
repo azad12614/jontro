@@ -1,5 +1,5 @@
 /**
- * What search engines and link previews read (PLAN.md M4 step 6): the sitemap, robots.txt and the
+ * What search engines and link previews read (PLAN-v0.md M4 step 6): the sitemap, robots.txt and the
  * Open Graph images (D-115). Every URL is built from `site` in `astro.config.ts` (D-113).
  */
 import { CATEGORIES, categoryPath, TOOLS, type ToolCategory, toolPath } from "@/lib/tools";

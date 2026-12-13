@@ -1,5 +1,5 @@
 /**
- * The tool registry: the one list of v1.0 tools (PLAN.md, M1 step 2, ROADMAP.md).
+ * The tool registry: the one list of v1.0 tools (PLAN-v0.md, M1 step 2, ROADMAP.md).
  * The menu, search, home page, category pages and sitemap all read from it.
  * Names and descriptions follow `docs/mockups/` where the mockups show them. Slugs follow real
  * search terms (`docs/research/launch-tools.md`, "Slug check").

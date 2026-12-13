@@ -5,7 +5,7 @@ import { formatFileSize } from "@/lib/file-size";
  * that a file may be slow. A file above `maxBytes`, or one that takes the tray past `maxFiles` or
  * `maxBatchBytes`, is refused with a typed reason and never reaches a tool.
  *
- * [Estimate] The values are not measured yet: the 8 GB laptop test (PLAN.md M4 step 7) still has to
+ * [Estimate] The values are not measured yet: the 8 GB laptop test (PLAN-v0.md M4 step 7) still has to
  * confirm or replace them before launch (D-126).
  */
 

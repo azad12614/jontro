@@ -23,7 +23,7 @@ function parsePauseMs(options: unknown): number | undefined {
 
 /**
  * The M1 dummy tool: it reverses the bytes of each file. It proves the tool shell end to end
- * (PLAN.md, M1 "done when") and exists only in the test build (D-048).
+ * (PLAN-v0.md, M1 "done when") and exists only in the test build (D-048).
  */
 export const reverseBytesTool: WorkerTool = {
   name: "reverse-bytes",

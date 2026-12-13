@@ -1,4 +1,4 @@
-// Registers the service worker and makes the first visit work offline (PLAN.md M1 step 8).
+// Registers the service worker and makes the first visit work offline (PLAN-v0.md M1 step 8).
 // The page itself asks again for the files it already loaded, once the service worker controls
 // it. They come from the browser's HTTP cache, pass through the service worker, and are stored.
 // The network log sees these requests, because the page makes them (D-051). If a file arrives

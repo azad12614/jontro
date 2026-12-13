@@ -1,4 +1,4 @@
-// Offline use after the first visit (D-011, PLAN.md M1 step 8). The service worker stores every
+// Offline use after the first visit (D-011, PLAN-v0.md M1 step 8). The service worker stores every
 // same-origin GET response that passes through it. It never sends anything anywhere: it only
 // answers this site's own requests from its cache when the network is gone.
 // Kill switch: copy sw-kill-switch.js over this file and deploy (D-036).

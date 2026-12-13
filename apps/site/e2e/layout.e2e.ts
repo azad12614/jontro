@@ -5,11 +5,6 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { fixture } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
 
-test.beforeEach(async ({ page }) => {
-  // Tests never send page views to Cloudflare: the real beacon is blocked.
-  await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-});
-
 async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await waitForToolPrepared(page);
@@ -125,4 +120,23 @@ test("sliders, menu links and site links are at least 44px tall (DESIGN.md)", as
   await page.getByRole("button", { name: "All tools" }).click();
   const menu = page.getByRole("region", { name: "All tools" });
   expect(await height(menu.getByRole("link", { name: "Merge PDF" }))).toBeGreaterThanOrEqual(44);
+});
+
+test("the run key is on screen before any scroll on a 1280x800 screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "/images/crop-image/");
+  await page.getByLabel("Add an image").setInputFiles(fixture("large-photo.jpg"));
+  await expect(page.getByRole("group", { name: /^Crop box/ })).toBeVisible();
+  const key = page.getByRole("button", { name: "Crop image", exact: true });
+  await expect(key).toBeInViewport({ ratio: 1 });
+});
+
+test("the first Tab offers a skip link that moves to the content", async ({ page }) => {
+  await open(page, "/pdf/merge-pdf/");
+  // WebKit skips links on Tab unless the system says otherwise, so the link is focused directly.
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await skip.focus();
+  await expect(skip).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
 });

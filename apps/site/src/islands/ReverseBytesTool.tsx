@@ -23,7 +23,7 @@ const TEST_LIMITS: InputLimits = {
   maxBatchBytes: 3_000_000,
 };
 
-/** The M1 dummy tool (PLAN.md, M1 "done when"). It exists only in the test build (D-048). */
+/** The M1 dummy tool (PLAN-v0.md, M1 "done when"). It exists only in the test build (D-048). */
 export function ReverseBytesTool() {
   const [files, setFiles] = useState<readonly TrayFile[]>([]);
   const { state, run, reset } = useToolRunner(() => new ReverseBytesWorker());

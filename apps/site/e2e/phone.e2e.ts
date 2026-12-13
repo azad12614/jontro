@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { sidewaysOverflow } from "./fixture";
 
-// PLAN.md M4 step 7: every page still renders on a phone. Desktop first (D-018), so the bar is
+// PLAN-v0.md M4 step 7: every page still renders on a phone. Desktop first (D-018), so the bar is
 // "nothing is cut off": no page is wider than a 360px screen. The pages come from the sitemap.
 test.use({ viewport: { width: 360, height: 780 } });
 
