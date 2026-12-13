@@ -4,13 +4,13 @@
 
 Free PDF and image tools that run inside your browser. Your file never leaves your device: no sign-up, no upload, no server.
 
-> Status: **milestones M0 (foundation), M1 (tool shell), M2 (PDF set) and M3 (image set) done. M4 (launch) is done up to its last step, the domain. The file limits are estimates until the 8 GB laptop test (D-126).** A push to `main` deploys to https://jontro.azad-jishan2003.workers.dev after the checks pass: the home page, a page per category, the privacy and credits pages, and all 27 tools under `/pdf/` and `/images/`. v1.0.0 is tagged when the site moves to its own domain. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
+> Status: **milestones M0 (foundation), M1 (tool shell), M2 (PDF set) and M3 (image set) done. v1.0.0 is released (D-140). M4 (launch) stays open for the domain. The file limits are estimates until the 8 GB laptop test (D-126).** A push to `main` deploys to https://jontro.azad-jishan2003.workers.dev after the checks pass: the home page, a page per category, the privacy and credits pages, and all 27 tools under `/pdf/` and `/images/`. v1.0.0 is tagged when the site moves to its own domain. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
 
 ## Why Jontro
 
 Most free tool sites upload your file to their server. Jontro does all the work on your device, and it proves it:
 
-- **The browser blocks background uploads.** A strict Content Security Policy lets the page load from and send to only its own site and one cookieless analytics endpoint. You can watch the network tab in DevTools while a tool runs.
+- **The browser blocks background uploads.** A strict Content Security Policy lets the page load from and send to only its own site. There is no analytics. You can watch the network tab in DevTools while a tool runs.
 - **It works offline.** After the first visit, turn Wi-Fi off and the tools still work.
 
 ## v1.0 tools (27)
@@ -41,7 +41,7 @@ packages/engine/    plain TypeScript processing, Workers, fixtures, tests
 docs/plans/         PRD, technical design, build plan
 docs/research/      demand research and spike results
 docs/mockups/       visual system mockups (click-through prototype)
-docs/DECISIONS.md   every decision, one line each
+docs/DECISIONS.md   decisions since v1.0 (DECISIONS-v0.md: the build)
 docs/DESIGN.md      visual design system
 docs/PRODUCT.md     product context for design work
 ```
@@ -60,11 +60,11 @@ bun run dev
 
 - [`docs/plans/PRD.md`](docs/plans/PRD.md): what and why
 - [`docs/plans/TECH.md`](docs/plans/TECH.md): how it is built
-- [`docs/plans/PLAN.md`](docs/plans/PLAN.md): v1.0 milestones in order
+- [`docs/plans/PLAN.md`](docs/plans/PLAN.md): what comes next, release by release. The v1.0 build is in [`PLAN-v0.md`](docs/plans/PLAN-v0.md)
 - [`docs/plans/ROADMAP.md`](docs/plans/ROADMAP.md): versions after v1.0
-- [`docs/DECISIONS.md`](docs/DECISIONS.md): every decision, one line each
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): decisions since v1.0, one line each. The build's decisions are in [`DECISIONS-v0.md`](docs/DECISIONS-v0.md)
 - [`docs/research/launch-tools.md`](docs/research/launch-tools.md): demand research and spike results
 
 ## License
 
-MIT (see `LICENSE`). No GPL or AGPL code or dependencies. See D-008 in `docs/DECISIONS.md`.
+MIT (see `LICENSE`). No GPL or AGPL code or dependencies. See D-008 in `docs/DECISIONS-v0.md`.

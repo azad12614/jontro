@@ -33,6 +33,7 @@ These are pictures of the target, not code to copy. Build the real components fr
 - The crop box has 4 corner handles, not 8 (D-134).
 - Crop image has no "Save as" list. The format sits in the Output group (D-129).
 - A protected PDF shows the message only, with no "Unlock this PDF first" button.
+- The mockup logs and privacy wording show a page view count. The site has no analytics (D-144).
 
 - `tokens.css`: every colour token for light and dark, as CSS custom properties. The site uses a copy in `apps/site/src/styles/tokens.css`, mapped to Tailwind utilities in `global.css`. A token change updates `DESIGN.md`, this file and the site copy.
 - Sample files, sizes and the photo are made up.

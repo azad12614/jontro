@@ -8,7 +8,7 @@ Feature numbers in brackets refer to `Profile/ideas/N09_free_browser_tools.md`.
 
 ## v0.x: build (untagged)
 
-Milestones M0 to M4 in `PLAN.md`. Deployed only to the free `workers.dev` address, public since D-060. v1.0.0 is tagged on the own domain.
+Milestones M0 to M4 in `PLAN-v0.md`. Deployed only to the free `workers.dev` address, public since D-060. v1.0.0 is tagged on that address (D-140). The own domain comes later.
 
 ## v1.0: easy PDF and image tools (27)
 
@@ -61,11 +61,11 @@ Desktop first (D-018). No models, no own WASM, no new decoders. Every tool below
 
 ## v1.x: the rest of PDF and image
 
-Order to be set after launch. Each line is one minor release or part of one.
+One minor release per section, in this order (D-142).
 
-### Fix before v2 (D-035)
+### v1.1: fixes before v2, and page features
 
-These four gaps come from the devil's advocate review. All of them ship in v1.x, before any v2 work starts.
+The first four gaps come from the devil's advocate review. All of them ship before any v2 work starts (D-035).
 
 | Item | Why | Plan |
 |---|---|---|
@@ -74,26 +74,40 @@ These four gaps come from the devil's advocate review. All of them ship in v1.x,
 | Mobile pass on the v1.0 tools | Searches such as "compress image to 20kb" are often made on phones [Guess] | Test and tune on a mid-range phone: memory limits, touch targets, file pickers. Moved here from "Later" |
 | Service worker update path | A bad service worker can keep visitors on a broken old version | The kill switch ships in v1.0 (D-036). v1.x adds versioned caches and an "update ready" prompt |
 
-### Other v1.x work
-
+Page features:
 
 | Item | N09 | Why it waits |
 |---|---|---|
-| Own mozjpeg (C to WASM), upgrading both compress tools | | D-022. Own build pipeline |
-| Sign PDF (draw, type, place) | 103 | Signature pad and placement UI |
-| OCR, image and PDF | 614 | Tesseract.js download |
-| Remove background (with the 10-photo gate) | 78 | Models. Desktop allows ISNet or BiRefNet on WebGPU |
-| HEIC input | 583 | libheif, LGPL handling (D-023) |
-| AVIF input and output | 69, 70 | jSquash AVIF |
-| Fill PDF forms | 589 | Form field UI |
-| Edit PDF (add text and shapes) | 89, 102 | Editor UI |
-| ID and passport photo | 579 | Country presets |
-| Redact PDF (real removal) | 115 | Must remove the text, not cover it |
-| N-up and booklet | 144, 145 | Page imposition maths |
-| Other image tools: colour extractor, meme, mockups, image to SVG, sprite sheet, ... | 20, 58 to 62, 82, 86, 593 | Lower demand |
-| More image filters: hue, warmth, sharpen, presets | 26 to 46 | v1.0 ships six (D-092). Own pixel code, same result in every browser |
 | FAQ on each tool page | | D-116. Shared questions plus a few per tool; the slot returns in `ToolLayout.astro` |
 | "Related tools" row on each tool page | | D-122. The design is in `DESIGN.md` (Related Tools) |
+
+### v1.2: new PDF tools
+
+| Item | N09 | Why it waits |
+|---|---|---|
+| Sign PDF (draw, type, place) | 103 | Signature pad and placement UI |
+| Fill PDF forms | 589 | Form field UI |
+| Edit PDF (add text and shapes) | 89, 102 | Editor UI |
+| Redact PDF (real removal) | 115 | Must remove the text, not cover it |
+| N-up and booklet | 144, 145 | Page imposition maths |
+
+### v1.3: new image tools
+
+| Item | N09 | Why it waits |
+|---|---|---|
+| Remove background (with the 10-photo gate) | 78 | Models. Desktop allows ISNet or BiRefNet on WebGPU |
+| ID and passport photo | 579 | Country presets |
+| Other image tools: colour extractor, meme, mockups, image to SVG, sprite sheet, ... | 20, 58 to 62, 82, 86, 593 | Lower demand |
+| More image filters: hue, warmth, sharpen, presets | 26 to 46 | v1.0 ships six (D-092). Own pixel code, same result in every browser |
+
+### v1.4: formats and engines
+
+| Item | N09 | Why it waits |
+|---|---|---|
+| OCR, image and PDF | 614 | Tesseract.js download |
+| HEIC input | 583 | libheif, LGPL handling (D-023) |
+| AVIF input and output | 69, 70 | jSquash AVIF |
+| Own mozjpeg (C to WASM), upgrading both compress tools | | D-022. Own build pipeline |
 
 ## v2: developer tools
 

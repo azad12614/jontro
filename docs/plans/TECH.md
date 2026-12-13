@@ -1,6 +1,6 @@
 # Jontro: Technical Design
 
-Version 1, 10 December 2026. What and why: `PRD.md`. Decisions: `../DECISIONS.md`. Spike data: `../research/launch-tools.md`.
+Version 1, 10 December 2026. What and why: `PRD.md`. Decisions: `../DECISIONS-v0.md`, then `../DECISIONS.md`. Spike data: `../research/launch-tools.md`.
 
 Tags as in `PRD.md`: **[Fact]**, **[Claim]**, **[Estimate]**, **[Guess]**.
 
@@ -15,7 +15,7 @@ Tags as in `PRD.md`: **[Fact]**, **[Claim]**, **[Estimate]**, **[Guess]**.
 | Processing | Framework-free TypeScript engine in Web Workers | D-005, D-007 |
 | Hosting | Cloudflare Workers static assets | D-006 |
 | Large files (WASM, models over 25 MB) | jsDelivr or Cloudflare R2, from v1.x only. Not in the v1.0 CSP | D-006, D-031 |
-| Analytics | Cloudflare Web Analytics | D-011 |
+| Analytics | None | D-144 |
 | Tests | Bun test, Playwright, Lighthouse CI | D-013 |
 | License | MIT | D-008 |
 
@@ -69,7 +69,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `scripts/check-em-dash.ts` | Fails on any em dash in a tracked file |
 | `scripts/check-licenses.ts` | Checks every installed package against the two license lists (section 9) |
 | `apps/site/scripts/copy-pdfjs-assets.ts` | Copies PDF.js's fonts, cmaps and WASM decoders from `pdfjs-dist` to `public/pdfjs/` (git-ignored) before `dev` and `build`, without the GPL Liberation fonts and QuickJS (D-068) |
-| `scripts/check-js-size.ts` | Fails when a page loads over 100 KB gzipped JS (D-034). It counts only files from our own site, so the Cloudflare analytics beacon is not in the total |
+| `scripts/check-js-size.ts` | Fails when a page loads over 100 KB gzipped JS (D-034). It counts only files from our own site |
 
 **Tests:**
 
@@ -135,7 +135,7 @@ jontro/
                           radio or dropdown, D-129), OutputFormatPicker (the Output group), PhotoStage (D-128), RegionSelector,
                           TextField, and for PDFs useSinglePdf (one PDF in the tray, inspected on add), PageRangeField,
                           PageList (the page grid, D-133), MarkPreview and usePageCanvas (the watermark and page number preview, D-135), PasswordField, PositionGrid and CopyLossNote). PdfShellTool is the M2 test tool
-    src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), CategoryPage.astro and ToolIndex.astro (the category pages and their numbered tool grid, D-121), ui/ (shadcn parts, copied in only when a tool needs one, D-056; none yet)
+    src/components/       SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), CategoryPage.astro and ToolIndex.astro (the category pages and their numbered tool grid, D-121), ui/ (shadcn parts, copied in only when a tool needs one, D-056; none yet)
     src/lib/              small shared helpers: tools.ts (the tool registry in demand order, its paths and category leads; M1 step 2, D-120, D-121), schema.ts (Schema.org JSON-LD for tool pages, D-117), seo.ts (sitemap, robots.txt and share images, D-115), search.ts (header search), network-log.ts (log rows and summary text), pdf-text.ts (page range and "will be lost" sentences), download.ts, zip.ts
                           (loads the ZIP code on idle), limits.ts (the file and batch limits per input kind, D-126)
     src/scripts/          plain scripts with no React: site-header.ts (menu and search behaviour), network-log.ts (fills the log live),
@@ -183,7 +183,7 @@ jontro/
     test/
   scripts/                repo check scripts: em dash, licenses, JS size
   .github/workflows/      CI
-  docs/                   plans/, research/, mockups/, DECISIONS.md, DESIGN.md, PRODUCT.md
+  docs/                   plans/, research/, mockups/, DECISIONS.md, DECISIONS-v0.md, DESIGN.md, PRODUCT.md
 ```
 
 The engine's `package.json` lists no React or Astro, so importing them fails. That enforces the boundary.
@@ -330,7 +330,6 @@ Every library sits behind the engine's own functions (global rule 25), so a swap
 The CSP comes from **two places**, and the browser enforces both:
 
 1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, **[Fact, Astro 7.4.14, M0 step 3]**).
-   - Add the analytics script host through Astro's CSP config (done, M0 step 12).
    - No `'wasm-unsafe-eval'`: WASM runs only in our Workers, which the meta policy does not cover (D-063).
    - **Also set `default-src 'self'` in this meta policy** (D-033). Without any `default-src`, the directives nobody names (`font-src`, `media-src`, `frame-src`, `manifest-src`) allow every host, so an audio, iframe or font load could carry data out. In the meta policy it is safe: that policy has its own `script-src` with Astro's hashes.
    - **[Fact, M0 spike 10 December 2026]** Astro 7.4.14, Chromium and Firefox: the island hydrates, and fetch, image, audio, iframe and font loads to another origin are all blocked (`apps/site/e2e/csp.e2e.ts`). A control run with the CSP bypassed reaches the other origin, so the probes are real. WebKit passed the same test in M0 step 7 (D-042).
@@ -338,7 +337,7 @@ The CSP comes from **two places**, and the browser enforces both:
 
 ```
 /*
-  Content-Security-Policy: connect-src 'self' https://cloudflareinsights.com; img-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: connect-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Content-Type-Options: nosniff
@@ -356,7 +355,7 @@ The CSP comes from **two places**, and the browser enforces both:
 - **Limit of the proof** [Fact, CSP spec]: no CSP can block top-level navigation (`navigate-to` was removed from the spec), so a page could still leave with data in a URL. The CSP stops background requests, not our own code. The privacy page says exactly this and tells the reader to watch the network tab.
 - **[Fact, live site, M0 step 12]** Cloudflare Workers static assets read `_headers`: the live page returns the header CSP, `Referrer-Policy`, `Permissions-Policy` and `X-Content-Type-Options`, next to the meta CSP. The island works and fonts load in Chromium, Firefox and WebKit with 0 CSP violations.
 - **PDF.js under the CSP** [Fact, `pdfjs-dist` 6.5.438 source, M2 steps 1 and 5]: it has no `eval` path left (the `isEvalSupported` option is gone), so it needs no `unsafe-eval`. Its worker code is bundled into our tool Worker, not served as a separate file (D-062). Its own files are served from `/pdfjs/` under `'self'` (D-068): `standard_fonts` (text in fonts a PDF does not embed, without the GPL Liberation Sans), `cmaps` (CJK text) and `wasm/` (the JPX, JBIG2 and colour decoders and their JS fallbacks, D-063). `OwnAssetFactory` in `src/pdf/pdfjs.ts` fetches them, because PDF.js's default fetch reads `document.baseURI`, which a Worker lacks. Each file loads only when a PDF needs it, so it can show in the network log after a file is added.
-- **Cloudflare Web Analytics** [Claim, Cloudflare docs]: add the manual beacon snippet, not the dashboard's auto-inject. An injected script has no Astro hash, so the CSP blocks it. The script loads from `static.cloudflareinsights.com`, which goes in `script-src` through Astro's CSP config. The beacon posts to `cloudflareinsights.com` (`connect-src`).
+- **No analytics** (D-144). The site lists no host but its own, so no script or beacon from another site can load.
 - **COOP/COEP** (needed for multi-threaded WASM) are **not set at launch**. No launch tool needs them, and they block cross-origin files without CORP headers. Revisit for video tools.
 
 ## 6. Hosting
@@ -384,7 +383,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 |---|---|
 | `packages/engine/src/read-bytes.test.ts` | `readBytes` returns the bytes, and undefined (not a throw) for a file the browser can no longer read (D-085) |
 | `packages/engine/test/file-type.test.ts` | `detectFileType` on a real PDF fixture, PNG and JPEG signatures, and the typed error for unknown, short and empty input |
-| `apps/site/e2e/csp.e2e.ts` | The theme switch island works under the meta CSP. Fetch, image, audio, iframe and font loads to another origin are blocked. A control run without the CSP reaches that origin. The CSP allows exactly two outside hosts, both for Cloudflare Web Analytics. Tests block the real beacon, so they send no page views |
+| `apps/site/e2e/csp.e2e.ts` | The theme switch island works under the meta CSP. Fetch, image, audio, iframe and font loads to another origin are blocked. A control run without the CSP reaches that origin. The CSP allows no host but our own, and a page asks no other. |
 | `apps/site/e2e/design.e2e.ts` | The four page fonts load under the CSP (Hind Siliguri loads only in Watermark and Add text, D-130). Colours follow the system scheme, and `data-theme` overrides it. An unknown address returns 404 with the branded page and a link home. The theme switch cycles system, light and dark, and a saved choice survives a reload |
 | `scripts/check-licenses.test.ts` | License expressions: single IDs, OR, AND, the build-only licenses kept out of shipped code, GPL and AGPL rejected, unknown shapes rejected. Reading `license` and the old `licenses` forms |
 | `packages/engine/test/fixture.ts` | Not a test: the one `fixture(name)` helper the engine tests share |

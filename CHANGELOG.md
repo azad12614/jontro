@@ -3,10 +3,11 @@
 Every release gets a git tag and an entry here (D-025). Versions follow SemVer: a major version adds
 a tool group or a platform, a minor version adds tools to a group, and a patch fixes.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-13
 
 The first public release: 27 PDF and image tools that run in the browser. Files never leave the
-device. It is tagged when the site moves to its own domain (M4 step 9).
+device. Released on the `workers.dev` address (D-140). The domain comes later, and the file and
+batch limits are still estimates (D-126).
 
 ### PDF tools (14)
 
@@ -22,8 +23,8 @@ images.
 ### Privacy
 
 - All processing runs in Web Workers on the device. Nothing is uploaded.
-- A strict Content Security Policy lets each page talk only to its own site and one cookieless
-  analytics endpoint (D-011, D-033).
+- A strict Content Security Policy lets each page talk only to its own site (D-033). There is no
+  analytics (D-144).
 - Each tool page shows a network log of every request it makes.
 - The tools keep working offline after one visit (D-054).
 - The privacy page explains the CSP and how to check it in DevTools. The credits page lists every

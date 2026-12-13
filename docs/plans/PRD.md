@@ -1,6 +1,6 @@
 # Jontro: Product Requirements
 
-Version 1, 10 December 2026. Source idea: `../../../Profile/ideas/N09_free_browser_tools.md`. Decisions: `../DECISIONS.md`. How it is built: `TECH.md`. Build order: `PLAN.md`.
+Version 1, 10 December 2026. Source idea: `../../../Profile/ideas/N09_free_browser_tools.md`. Decisions: `../DECISIONS-v0.md`, then `../DECISIONS.md`. How it is built: `TECH.md`. Build order: `PLAN-v0.md` (v1.0), then `PLAN.md`.
 
 ## Tags
 
@@ -31,7 +31,7 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 |---|---|---|
 | iLovePDF, iLoveIMG, Smallpdf | Upload to a server [Claim, not checked] | Jontro never uploads |
 | TinyWow | Laravel site with ads (pub.network) and Stripe [Fact, page code]. Files are processed on its server [Claim] | Same |
-| PicConv | In the browser, but loads Google ads and analytics [Fact] | Jontro's CSP blocks all but one cookieless analytics endpoint |
+| PicConv | In the browser, but loads Google ads and analytics [Fact] | Jontro's CSP blocks every other host, and there is no analytics |
 | Jellykit | In the browser, Next.js, about 2,100 URLs [Fact] | Its background removal is colour-based, not AI [Fact]. Jontro aims for real background removal. |
 
 **[Guess]** Jontro will not beat these on the number of tools. It competes on **provable privacy, speed, and quality of the few tools it ships**.
@@ -113,8 +113,8 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 
 | Area | Requirement |
 |---|---|
-| Privacy | A strict CSP. `connect-src` allows only the site itself, the analytics endpoint, and the model/WASM file host. No cookies. [D-011] |
-| Analytics | Cloudflare Web Analytics, page views only. [D-011] |
+| Privacy | A strict CSP. `connect-src` allows only the site itself and, from v1.x, the model/WASM file host. No cookies. [D-011, D-144] |
+| Analytics | None. [D-144] |
 | Speed | Each tool page: JS under 100 KB gzipped before the engine loads. Lighthouse 90+ (desktop profile) in CI from M4. [D-013, D-034, D-119] |
 | Browsers | Last 2 versions of Chrome, Edge, Firefox and Safari, **on desktop** [D-018]. Mobile is a later version: pages must render on a phone, but tools are not tuned there. |
 | Large files | Large files show a warning instead of crashing. Limits are set on a mid-range laptop (8 GB RAM) [Guess]. |

@@ -10,10 +10,10 @@ Status: the current milestone and its "done when" line are in `docs/plans/PLAN.m
 
 - `docs/plans/PRD.md`: what a tool must do (the "done when" lines), scope, out of scope.
 - `docs/plans/TECH.md`: how it is built, what each package and config file is for (section 1), the libraries per tool, the CSP setup, the spike recipes.
-- `docs/plans/PLAN.md`: what to build next (v1.0 milestones).
+- `docs/plans/PLAN.md`: what to build next (the v1 releases). `docs/plans/PLAN-v0.md` is the history of the v1.0 build.
 - `docs/plans/ROADMAP.md`: what belongs in which version. Do not build a v1.x tool during v1.0.
 - `docs/DESIGN.md`: the visual system (tokens, components, rules). Mockups: `docs/mockups/`.
-- `docs/DECISIONS.md`: why something is the way it is. Log every new decision there, one line.
+- `docs/DECISIONS.md`: why something is the way it is. Log every new decision there, one line. D-001 to D-141 are in `docs/DECISIONS-v0.md`.
 - `docs/research/`: demand data and spike results.
 
 ## Layout

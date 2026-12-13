@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-All facts below come from decisions the user confirmed in `DECISIONS.md` (D-001 to D-028). Nothing here is a visual decision.
+All facts below come from decisions the user confirmed in `DECISIONS-v0.md` (D-001 to D-028). Nothing here is a visual decision.
 
 ## Platform
 

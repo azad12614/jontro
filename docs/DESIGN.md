@@ -300,7 +300,7 @@ Each tool category owns one ink. It colours that category's heading rule, numera
 
 ## Layout
 
-A single centred column, max 1240px, 24px side padding. Tool pages follow one order: title, lead, the tool, a limits line attached to it, the network log, then the how-to and the "Stays on your device" box. The lead says what the tool does; only that box says nothing is uploaded (D-132). On desktop the tool splits into a work area (flex basis 560 to 600px) and the side panel (basis 300px). Both stack below 960px, so nothing overlaps on a phone.
+A single centred column, max 1240px, 24px side padding. A "Skip to content" link comes first and shows only when the keyboard reaches it. Tool pages follow one order: title, lead, the tool, a limits line attached to it, the network log, then the how-to and the "Stays on your device" box. The lead says what the tool does; only that box says nothing is uploaded (D-132). On desktop the tool splits into a work area (flex basis 560 to 600px) and the side panel (basis 300px). Both stack below 960px, so nothing overlaps on a phone.
 
 Spacing uses an 8px rhythm with a 4px half step (s1 to s8). Groups inside a frame use 16 to 18px gaps. Sections use 40 to 48px. Every control is at least 44px tall.
 
@@ -341,7 +341,7 @@ A radio row at least 44px tall: the name (and its value, "Less · 200 DPI") in s
 
 ### Cards / Containers
 - **Tool frame:** Face Plate, 3px carbon frame, 20px padding, square.
-- **Side panel (D-129):** the tool's options and its key, in one Face Plate box with a 3px carbon frame and 20px padding, gaps of 18px. From 960px wide, on a screen at least 700px tall, it is sticky 16px from the top (D-139); on a shorter screen it scrolls with the page. A panel taller than the screen scrolls inside itself, and the key stays pinned at its bottom under a Soft Rule line. On narrow screens it sits under the work area.
+- **Side panel (D-129):** the tool's options and its key, in one Face Plate box with a 3px carbon frame and 20px padding, gaps of 18px. From 960px wide, on a screen at least 700px tall, it is sticky 16px from the top (D-139); on a shorter screen it scrolls with the page. A panel taller than the screen scrolls inside itself, and the key stays pinned at its bottom under a Soft Rule line. Before the page has scrolled, the key holds to the bottom of the screen (D-141). On narrow screens it sits under the work area.
 - **Output group (D-129):** the image tools' format, quality and background sit in one collapsed `details` under a Soft Rule line: the summary is "Output" in the Label style and a one-line data summary ("JPG, 90%"). Convert image keeps them open, as the format is its job.
 - **State panels:** Working, Done and Error share one slot at the bottom of the side panel. The side panel is their 3px frame, so they take none of their own (no nested 3px frames). Error is a Fault Wash band with 3px Fault Red rules above and below, across the panel's width, with an alert icon and the word "Error" in the title. Done ends with the proof line: "0 requests while it ran. Your file did not leave this device." in Pass Green, counted from the same Resource Timing list as the log; with any request it names the count in ink and points to the log.
 - **Input tray:** a 3px frame with a label row and the file rows; a PDF row shows "N pages · size" (D-131). Empty, it is one tall dashed drop area with the Add button inside, and the whole tray turns Signal Blue while a file is dragged over the page (D-132). On a phone, a row with move buttons puts them on a second line, and its size never wraps.
@@ -392,7 +392,7 @@ Photos sit on the Mat inside a 3px frame (D-128). The 6 one-image tools show it 
 ### Do:
 - **Do** keep amber for the one primary action per screen state (#F2A900 with the #A87500 edge).
 - **Do** use the Signal Blue focus ring (#0B5C8A) on light surfaces and amber on dark ones. Never one global ring colour.
-- **Do** put the network log in the same slot on every tool page, and keep its page-load list honest, analytics included.
+- **Do** put the network log in the same slot on every tool page, and keep its page-load list honest.
 - **Do** show a "Limits:" note attached under every tool, the word in the Label style, the text in ink. A tool says what it cannot do.
 - **Do** pair category colour with the category's written name.
 - **Do** add new tools through the menu, search and category pages, never as header links.
