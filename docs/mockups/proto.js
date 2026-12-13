@@ -5,8 +5,8 @@
   const isDark = page.endsWith("-dark");
   const base = page.replace(/-dark$/, "");
   const hasDark = new Set(["index", "compress", "crop"]);
-  // The menu and search boards are drawn over the Merge PDF page.
-  const underlay = "merge";
+  // The menu and search boards are drawn over a Merge PDF page that is not kept; closing them goes home.
+  const underlay = "index";
 
   const urlFor = (name, hash = "") => (isDark && hasDark.has(name) ? `${name}-dark` : name) + ".html" + hash;
   const go = (name, hash) => { location.href = urlFor(name, hash); };
@@ -27,9 +27,6 @@
   };
 
   const routes = {
-    "Merge PDF": ["merge"],
-    "Split PDF": ["pages"],
-    "Organize pages": ["organize"],
     "Compress PDF": ["compress"],
     "Crop image": ["crop"],
     "PDF tools": ["index", "#c-pdf"],

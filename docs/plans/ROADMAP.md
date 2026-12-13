@@ -6,9 +6,9 @@ Draft, 10 December 2026. Rough on purpose: only v1.0 is fixed. Decisions: D-025 
 
 Feature numbers in brackets refer to `Profile/ideas/N09_free_browser_tools.md`.
 
-## v0.x: build (not public)
+## v0.x: build (untagged)
 
-Milestones M0 to M4 in `PLAN.md`. Deployed only to the free `workers.dev` address.
+Milestones M0 to M4 in `PLAN.md`. Deployed only to the free `workers.dev` address, public since D-060. v1.0.0 is tagged on the own domain.
 
 ## v1.0: easy PDF and image tools (27)
 

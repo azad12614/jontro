@@ -113,6 +113,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `apps/site/lighthouserc.desktop.json`, `lighthouserc.mobile.json` | Lighthouse CI on every page in `dist/`: the desktop profile fails under 90 in any category, the phone profile only warns (D-119). The 404 page skips the SEO check, since it is `noindex` on purpose. Reports go to `.lighthouseci/`, never to a public upload |
 | `apps/site/public/_headers` | Cloudflare response headers, including the rest of the CSP, and `no-cache` for `sw.js` |
 | `apps/site/public/_redirects` | Cloudflare 301 redirects from the old `/tools/<slug>/` URLs to the category paths (D-121), checked against the registry by `src/lib/redirects.test.ts` |
+| `apps/site/public/favicon*`, `apple-touch-icon.png`, `android-chrome-*.png`, `site.webmanifest` | The browser tab and home screen icons: the logo symbol, amber on a transparent background, made once from the header logo with a Chromium screenshot; linked in `BaseLayout.astro` |
 | `apps/site/public/og/` | The three Open Graph images, 1200 x 630 PNG: the site, PDF tools, image tools (D-115). Made once from the design tokens and fonts, with a Chromium screenshot |
 | `apps/site/src/pages/sitemap.xml.ts`, `robots.txt.ts` | Build the sitemap and robots.txt from `src/lib/seo.ts`, on the `site` URL (D-113) |
 | `apps/site/public/sw.js` | The service worker: offline use after one visit (D-054) |
@@ -129,10 +130,11 @@ jontro/
                           test/ (tool shell test pages, and probe/ spike pages, built only with JONTRO_TEST_PAGES=1, D-048)
     src/layouts/          BaseLayout.astro: the page frame (SiteHeader, the footer, the theme script),
                           ToolLayout.astro: the shared tool page (M1 step 5) and its Schema.org data (D-117)
-    src/islands/          React islands: ThemeSwitch, one per tool (ReverseBytesTool is the test tool),
-                          shell/ (shared tool parts: InputTray, RunPanel, useToolRunner, RadioGroup, TextField, and for PDFs
-                          useSinglePdf (one PDF in the tray, inspected on add), PageRangeField, PageList, PasswordField,
-                          PositionGrid and CopyLossNote). PdfShellTool is the M2 test tool
+    src/islands/          React islands: ThemeSwitch, one per tool (ReverseBytesTool is the test tool), CombinePreview (the layout before the run, D-137),
+                          shell/ (shared tool parts: InputTray, SidePanel, RunPanel, useToolRunner, RadioGroup (chips, two-line
+                          radio or dropdown, D-129), OutputFormatPicker (the Output group), PhotoStage (D-128), RegionSelector,
+                          TextField, and for PDFs useSinglePdf (one PDF in the tray, inspected on add), PageRangeField,
+                          PageList (the page grid, D-133), MarkPreview and usePageCanvas (the watermark and page number preview, D-135), PasswordField, PositionGrid and CopyLossNote). PdfShellTool is the M2 test tool
     src/components/       CloudflareAnalytics.astro (the beacon), SiteHeader.astro (the rail header: All tools menu and search), NetworkLog.astro (the network log strip), CategoryPage.astro and ToolIndex.astro (the category pages and their numbered tool grid, D-121), ui/ (shadcn parts, copied in only when a tool needs one, D-056; none yet)
     src/lib/              small shared helpers: tools.ts (the tool registry in demand order, its paths and category leads; M1 step 2, D-120, D-121), schema.ts (Schema.org JSON-LD for tool pages, D-117), seo.ts (sitemap, robots.txt and share images, D-115), search.ts (header search), network-log.ts (log rows and summary text), pdf-text.ts (page range and "will be lost" sentences), download.ts, zip.ts
                           (loads the ZIP code on idle), limits.ts (the file and batch limits per input kind, D-126)
@@ -148,13 +150,35 @@ jontro/
   packages/codecs/        own C/C++ codecs built to WASM (mozjpeg, v1.x, D-022)
   packages/engine/        plain TypeScript, no React, no Astro
     src/pdf/              pdfjs.ts: the PDF.js wrapper (renderPage, readPageText, M2 step 1); open.ts: openPdf (refuses encrypted PDFs),
-                          openWithPassword (Unlock) and copyLosses; page-ranges.ts: parsePageRanges (M2 step 3); then merge, split, compress, protect, ...
+                          openWithPassword (Unlock) and copyLosses; page-ranges.ts: parsePageRanges (M2 step 3); mark-layout.ts (where a mark lands, shared with the preview, D-135); orientation.ts (draws an EXIF-turned JPG upright); then merge, split, compress, protect, ...
     src/image/            shared image parts: encode.ts (encodeImage fails if the browser returns another type), decode.ts (decodeImage), encode-output.ts (encodeOutput: JPEG background, WebP fallback), webp.ts, font.ts, canvas-limit.ts
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
                           zipFiles (its own export, @jontro/engine/zip, so pages load it outside the JS budget)
     src/read-bytes.ts     readBytes: a file the browser cannot read gives undefined, never a throw (D-085)
-    src/<tool>/           one folder per tool, with its own worker.ts entry (reverse-bytes: the M1 dummy tool; pdf-shell: the M2 step 4 test tool, D-048; merge: Merge PDF; split: Split PDF; organize: Organize pages; pdf-to-text: PDF to text; pdf-to-image: PDF to image; image-to-pdf: Image to PDF; unlock: Unlock PDF; protect: Protect PDF; crop: Crop PDF; watermark: Watermark PDF; page-numbers: Page numbers; inspector: PDF inspector and the hidden data reader; remove-metadata: Remove PDF metadata; compress: Compress PDF and the browser JPEG re-encoder; convert: Convert image; crop-image: Crop image, with the turn and flip maths the page shares; resize: Resize image; compress-image: Compress image, with the target-size search; remove-photo-metadata: Remove photo metadata; image-border: Border and rounded corners, with the frame drawing the page shares; combine: Combine and stitch, with the layout maths the page shares; filters: Filters, with its own pixel code and the Worker preview; blur: Blur and pixelate, with its own box blur, pixelate and black box; watermark-image: Watermark image, with the `drawMark` the page preview shares; add-text: Add text, with the `renderText` the page preview shares; favicon: Favicon and ICO, with our own ICO writer; base64: Image to Base64, our own encoder, run on the page)
+    src/<tool>/           one folder per tool, with its own worker.ts entry:
+                            reverse-bytes: the M1 dummy tool
+                            pdf-shell: the M2 step 4 test tool (D-048)
+                            merge: Merge PDF; split: Split PDF; organize: Organize pages
+                            pdf-to-text: PDF to text; pdf-to-image: PDF to image; image-to-pdf: Image to PDF
+                            unlock: Unlock PDF; protect: Protect PDF; crop: Crop PDF
+                            watermark: Watermark PDF; page-numbers: Page numbers
+                            inspector: PDF inspector and the hidden data reader
+                            remove-metadata: Remove PDF metadata
+                            compress: Compress PDF and the browser JPEG re-encoder
+                            convert: Convert image
+                            crop-image: Crop image, with the turn and flip maths the page shares
+                            resize: Resize image
+                            compress-image: Compress image, with the target-size search
+                            remove-photo-metadata: Remove photo metadata
+                            image-border: Border and rounded corners, with the frame drawing the page shares
+                            combine: Combine and stitch, with the layout maths the page shares
+                            filters: Filters, with its own pixel code and the Worker preview
+                            blur: Blur and pixelate, with its own box blur, pixelate and black box
+                            watermark-image: Watermark image, with the `drawMark` the page preview shares
+                            add-text: Add text, with the `renderText` the page preview shares
+                            favicon: Favicon and ICO, with our own ICO writer
+                            base64: Image to Base64, our own encoder, run on the page
     fixtures/             real sample files for tests; README.md says how each one was made, and its license
     test/
   scripts/                repo check scripts: em dash, licenses, JS size
@@ -183,6 +207,7 @@ export async function compressPdf(file: Uint8Array, options: CompressPdfOptions)
 
 - One Worker per tool page. It starts loading when the page is idle, before any file is added, so no request happens after a file arrives and the network log can show 0 (D-052).
 - Messages: `run` (job id, tool, options, transferable buffers), `progress` (job id, 0 to 1), `done` (job id, output buffers), `error` (job id, typed error). `inspect` (job id, tool, one file) reads a file before the run and is answered by `inspected` (job id, page count, copy losses) or `error`, in the same Worker and one-job slot (D-067). A PDF is then read twice, by inspect and by the run: about 74 ms each for the 1.4 MB `scanned.pdf` in Bun [Fact, M2 step 4]. Cache the opened PDF in the Worker only if large files make this slow. Both sides parse every message and reject what does not match (`src/worker/protocol.ts`). `render` (job id, tool, `{ page, width, rotation }`, the file or nothing) draws one PDF page as a thumbnail and is answered by `rendered` (job id, a transferred `ImageBitmap`), in the same slot. The Worker keeps the last PDF open in PDF.js, and the runner sends a file's bytes only when the current Worker does not hold that file yet (D-068).
+- `requests` (URL, type, time) goes from the Worker to the page ahead of an answer: the Worker's own requests, which the page's Resource Timing list does not have, so the network log and the Done panel can count them (D-138). A cancelled or crashed Worker never reports.
 - Buffers are **transferred**, not copied, to save memory on phones.
 - Cancel is not a message: the runner terminates the Worker, and the next run starts a new one (`src/worker/runner.ts`).
 - Each tool has its own worker file that serves only that tool (`src/<tool>/worker.ts`), so a page loads only its own code.
@@ -304,7 +329,11 @@ Every library sits behind the engine's own functions (global rule 25), so a swap
 
 The CSP comes from **two places**, and the browser enforces both:
 
-1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, **[Fact, Astro 7.4.14, M0 step 3]**). Add the analytics script host through Astro's CSP config (done, M0 step 12). No `'wasm-unsafe-eval'`: WASM runs only in our Workers, which the meta policy does not cover (D-063). **Also set `default-src 'self'` in this meta policy** (D-033). Without any `default-src`, the directives nobody names (`font-src`, `media-src`, `frame-src`, `manifest-src`) allow every host, so an audio, iframe or font load could carry data out. In the meta policy it is safe: that policy has its own `script-src` with Astro's hashes. **[Fact, M0 spike 10 December 2026]** Astro 7.4.14, Chromium and Firefox: the island hydrates, and fetch, image, audio, iframe and font loads to another origin are all blocked (`apps/site/e2e/csp.e2e.ts`). A control run with the CSP bypassed reaches the other origin, so the probes are real. WebKit passed the same test in M0 step 7 (D-042).
+1. **Astro writes a `<meta>` CSP** for `script-src` and `style-src`, with a hash for every inline script and style (`security: { csp: true }`, **[Fact, Astro 7.4.14, M0 step 3]**).
+   - Add the analytics script host through Astro's CSP config (done, M0 step 12).
+   - No `'wasm-unsafe-eval'`: WASM runs only in our Workers, which the meta policy does not cover (D-063).
+   - **Also set `default-src 'self'` in this meta policy** (D-033). Without any `default-src`, the directives nobody names (`font-src`, `media-src`, `frame-src`, `manifest-src`) allow every host, so an audio, iframe or font load could carry data out. In the meta policy it is safe: that policy has its own `script-src` with Astro's hashes.
+   - **[Fact, M0 spike 10 December 2026]** Astro 7.4.14, Chromium and Firefox: the island hydrates, and fetch, image, audio, iframe and font loads to another origin are all blocked (`apps/site/e2e/csp.e2e.ts`). A control run with the CSP bypassed reaches the other origin, so the probes are real. WebKit passed the same test in M0 step 7 (D-042).
 2. **Cloudflare `_headers` sends the rest.** A meta tag cannot set `frame-ancestors`, and the header has no access to Astro's hashes.
 
 ```
@@ -356,7 +385,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/src/read-bytes.test.ts` | `readBytes` returns the bytes, and undefined (not a throw) for a file the browser can no longer read (D-085) |
 | `packages/engine/test/file-type.test.ts` | `detectFileType` on a real PDF fixture, PNG and JPEG signatures, and the typed error for unknown, short and empty input |
 | `apps/site/e2e/csp.e2e.ts` | The theme switch island works under the meta CSP. Fetch, image, audio, iframe and font loads to another origin are blocked. A control run without the CSP reaches that origin. The CSP allows exactly two outside hosts, both for Cloudflare Web Analytics. Tests block the real beacon, so they send no page views |
-| `apps/site/e2e/design.e2e.ts` | All five self-hosted fonts load under the CSP. Colours follow the system scheme, and `data-theme` overrides it. An unknown address returns 404 with the branded page and a link home. The theme switch cycles system, light and dark, and a saved choice survives a reload |
+| `apps/site/e2e/design.e2e.ts` | The four page fonts load under the CSP (Hind Siliguri loads only in Watermark and Add text, D-130). Colours follow the system scheme, and `data-theme` overrides it. An unknown address returns 404 with the branded page and a link home. The theme switch cycles system, light and dark, and a saved choice survives a reload |
 | `scripts/check-licenses.test.ts` | License expressions: single IDs, OR, AND, the build-only licenses kept out of shipped code, GPL and AGPL rejected, unknown shapes rejected. Reading `license` and the old `licenses` forms |
 | `packages/engine/test/fixture.ts` | Not a test: the one `fixture(name)` helper the engine tests share |
 | `packages/engine/test/worker.test.ts` | Protocol parsing, the Worker side, the runner (one job at a time, cancel, crash, unreadable message), the PDF.js handshake skip (D-062), `inspect` and its answer parser (D-067), `render` (bad requests, the file sent once per Worker), the pdf-shell test tool, and reverse-bytes in a real module Worker; a render that loses the Worker to a run while it reads its file keeps the open file known |
@@ -397,16 +426,16 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `packages/engine/test/compress.test.ts` | Compress PDF with a stand-in re-encoder (our own `Reencode`): every JPEG of `scanned.pdf` re-encoded, capped by the page size at the level's DPI, with the new pixel size written; each level's DPI and quality; under a 5% cut the input comes back unchanged; a JPEG 2000 image left alone; protected PDF and bad options refused; a JPEG used as a soft mask never re-encoded |
 | `apps/site/src/lib/*.test.ts` | The tool registry, the file and batch limits and their refusals, the Schema.org data, the sitemap (it lists every public page in `src/pages`), robots.txt, search, network log text, file sizes, run error messages, the resize size fields, the compress result line and names, the border slider ranges, and the page range and "will be lost" sentences |
 | `apps/site/e2e/header.e2e.ts`, `network-log.e2e.ts` | The menu and search, and the network log (D-051, D-055) |
-| `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, the size warning and each limit refusal (D-126), and no request after a file is added |
+| `apps/site/e2e/input-tray.e2e.ts`, `run-panel.e2e.ts`, `download.e2e.ts`, `tool-page.e2e.ts` | The tool shell on the reverse-bytes test page: add, run, cancel, errors, download one file or a ZIP, the page template, the size warning and each limit refusal (D-126), and no request after a file is added, with the Done panel's proof line (D-129) |
 | `apps/site/e2e/offline.e2e.ts` | The tool works with the network off after one visit, and the kill switch clears every cache (D-054) |
 | `apps/site/e2e/canvas-claims.e2e.ts` | Browser facts: black JPEG fill under transparency, EXIF orientation in `createImageBitmap`, WebP encoding |
 | `apps/site/e2e/merge.e2e.ts` | The real Merge PDF page: reorder, the output name and a download of the summed pages, the warning naming each file, a protected PDF refused on add and named in the Error panel, one PDF not enough |
-| `apps/site/e2e/pdf-shell.e2e.ts` | The shared PDF parts on the pdf-shell test page: the "will be lost" warning, the page count, the page range field and its errors, and a protected PDF refused on add (D-066, D-067); the page preview (D-070): a real page drawn in our Worker in its own shape (A4 stays 1.414 tall), only pages near the view drawn (`long.pdf`, 40 pages), the "Page N of M" tag, zoom from 50% to 150%, and a run that waits for a drawing page instead of failing busy |
+| `apps/site/e2e/pdf-shell.e2e.ts` | The shared PDF parts on the pdf-shell test page: the "will be lost" warning, the page count, the page range field and its errors, and a protected PDF refused on add (D-066, D-067); the page grid (D-133): a real page drawn in our Worker in its own shape (A4 stays 1.414 tall), only pages near the view drawn (`long.pdf`, 40 pages), the "Page N of M" tag up to the last page, zoom from 100% to 400%, and a run that waits for a drawing page instead of failing busy |
 | `apps/site/e2e/split.e2e.ts` | The real Split PDF page: pages chosen by click and Space stay in step with the field, a download name, every N with its field error and a ZIP of 4, odd and even with the warning and a read-only preview, a protected PDF refused on add |
 | `apps/site/e2e/organize.e2e.ts` | The real Organize page: chosen pages turn (drawn turned, A4 on its side), duplicate and move, the save and its download name; delete keeps one page; reverse and start over; the warning |
 | `apps/site/e2e/pdf-to-text.e2e.ts` | The real PDF to text page: text by page in a scroll box and a TXT download, a watermarked scan named scanned with no download, a protected PDF refused on add |
 | `apps/site/e2e/convert.e2e.ts` | The real Convert image page: a transparent PNG to JPG with white behind it; `?webp-fallback` makes an upright WebP with no EXIF through our encoder (D-098); a batch as a ZIP with unique names; the first-frame note and a refused PDF; the format picker shows only what the format uses; before and after show sizes |
-| `apps/site/e2e/crop-image.e2e.ts` | The real Crop image page: the fields crop the upright photo exactly; turn right and flip across move the pixels as the preview shows; a circle locks 1:1 with transparent corners; a ratio sets the box; the box moves by drag and arrow keys, and a corner by drag and arrow keys (D-094); `?webp-fallback` and a refused PDF |
+| `apps/site/e2e/crop-image.e2e.ts` | The real Crop image page: the fields crop the upright photo exactly; turn right and flip across move the pixels as the preview shows; a circle locks 1:1 with transparent corners; a ratio sets the box; the box moves by drag and arrow keys, and a corner by drag and arrow keys (D-094); `?webp-fallback`, and a refused PDF added after Remove, as the Photo Stage holds the tray's place (D-128) |
 | `apps/site/e2e/resize.e2e.ts` | The real Resize image page: a width alone, a box with an upright photo, a percent on a batch into one ZIP, a preset with transparency kept; a bad number blocks Run, and a size past the canvas limit gives `image-too-large` |
 | `apps/site/e2e/compress-image.e2e.ts` | The real Compress image page: a quality cut at the same pixel size; a 20 KB target met by a smaller pixel size; a PNG target met by pixels alone; an image that cannot get smaller stays unchanged, by name and bytes, alone and in a ZIP; a bad target blocks Run |
 | `apps/site/e2e/remove-photo-metadata.e2e.ts` | The real Remove photo metadata page: the phone photo shows its GPS, then comes out without it, with the same decoded pixels, its profile and the right way up (the M3 done-when line); a PNG and a WebP clean in one ZIP; GIF and PDF refused |
@@ -433,6 +462,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
 | `apps/site/e2e/category.e2e.ts`, `home.e2e.ts`, `privacy-credits.e2e.ts` | The M4 pages: each category page lists its tools in registry order, the tool page breadcrumb links to its category, and each tool page carries its Schema.org data (D-117); the home page bands; the privacy page shows the sent CSP and the credits list every license (D-125) |
 | `apps/site/e2e/phone.e2e.ts` | Every page in the sitemap at 360px wide: an `h1` shows and nothing scrolls sideways (M4 step 7) |
+| `apps/site/e2e/layout.e2e.ts` | The M4 step 8b layout: the Photo Stage takes the tray's place on the 6 one-image tools and Remove brings it back (D-128); the side panel keeps its key in view on a 1366 x 768 screen (D-129); pages show 4 or more across, and on a phone the list has no inner scroll and its sticky row leads to the options (D-133) |
 | `apps/site/e2e/seo.e2e.ts` | A tool page's canonical link and Open Graph tags with its category image; the share images, the sitemap and robots.txt are served (D-115) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
 | `scripts/check-js-size.test.ts` | Script URLs, inline scripts and static imports are found. A dynamic `import()` (the engine) is not counted |

@@ -133,7 +133,7 @@ The promise is **"your file never leaves your device"**, and the site proves it:
 | The pdf-lib fork for encryption stops being maintained | **[Fact, spike]** Works today. Backup: qpdf as WASM (Apache-2.0). |
 | Background removal quality | Moved to v1.x. Gated by the 10-photo test there. |
 | A crowded market, a new domain | **[Guess]** Search traffic will be slow. Accepted under D-002 and D-015. |
-| Memory limits with large PDFs or photos | Open. To test on a mid-range laptop in milestone M4 (step 7) of `PLAN.md`; soft and hard limits per category (D-118). |
+| Memory limits with large PDFs or photos | Open. Soft and hard limits per category ship with estimated values (D-118, D-126). The mid-range laptop test in milestone M4 (step 7) of `PLAN.md` confirms or replaces them. |
 
 ## 10. Open questions
 
