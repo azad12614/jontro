@@ -1,25 +1,11 @@
 ---
-// Credits (D-119): every third-party package the site and engine ship, with its license text, read
-// at build time from the license check's own package list. Then the code that ships inside a
-// package under its own license.
+// Credits (D-119, D-145): what the site is made of, in plain words. The list comes from the license
+// check's own package list at build time, and the full license texts are in /licenses.txt.
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { type Credit, loadCredits } from "@/lib/credits";
+import { creditParts, loadCredits } from "@/lib/credits";
 
 const { packages, bundled } = await loadCredits();
-const sections: { id: string; title: string; lead: string; credits: Credit[] }[] = [
-  {
-    id: "packages",
-    title: "Packages",
-    lead: "Every package the site and its tools depend on, followed through their own dependencies. The list can include a few that only run outside the browser.",
-    credits: packages,
-  },
-  {
-    id: "bundled",
-    title: "Code inside packages",
-    lead: "Code that ships inside one of the packages above under its own license.",
-    credits: bundled,
-  },
-];
+const parts = creditParts([...packages, ...bundled]);
 ---
 
 <BaseLayout
@@ -28,43 +14,23 @@ const sections: { id: string; title: string; lead: string; credits: Credit[] }[]
 >
   <h1 class="display-title">Credits</h1>
   <p class="mt-4 max-w-[60ch] text-lg text-pretty text-muted">
-    Jontro is built on open source code. Thank you to the people who wrote it. This list and the
-    license texts are made from the installed packages each time the site is built.
+    Jontro is built on open source code. Thank you to the people who wrote it.
   </p>
 
-  {sections.map(({ id, title, lead, credits }) => (
-    <section aria-labelledby={`credits-${id}`} class="mt-12">
-      <h2
-        id={`credits-${id}`}
-        class="font-display text-[1.75rem] leading-tight font-bold text-ink uppercase"
-      >
-        {title}
-      </h2>
-      <p class="mt-2 max-w-[65ch] text-muted">{lead}</p>
-      <ul class="mt-4 max-w-[880px] border-3 border-line bg-panel">
-        {credits.map(({ name, version, license, text }) => (
-          <li class="border-b border-line-soft px-4 py-3 last:border-b-0">
-            <p class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-ink">
-              <span class="font-semibold">{name}</span>
-              <span class="font-data text-[0.8125rem] text-muted">{version}</span>
-              <span class="ml-auto font-data text-[0.8125rem]">{license}</span>
-            </p>
-            {text === "" ? (
-              <p class="mt-1 text-sm text-muted">No license file of its own.</p>
-            ) : (
-              <details class="mt-1">
-                <summary class="cursor-pointer py-3 text-sm text-link underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                  License text<span class="sr-only"> for {name}</span>
-                </summary>
-                <pre
-                  class="mt-2 max-h-80 overflow-auto border border-line-soft bg-sunk p-3 font-data text-xs whitespace-pre-wrap text-ink"
-                  set:text={text}
-                />
-              </details>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
+  <ul aria-label="Open source code" class="mt-8 max-w-[720px] border-3 border-line bg-panel">
+    {parts.map(({ name, does, licenses }) => (
+      <li class="border-b border-line-soft px-4 py-3 last:border-b-0">
+        <strong class="block font-semibold text-ink">{name}</strong>
+        <span class="block text-muted">{does}</span>
+        <span class="block font-data text-[0.8125rem] text-muted">{licenses.join(", ")}</span>
+      </li>
+    ))}
+  </ul>
+
+  <a
+    href="/licenses.txt"
+    class="mt-4 inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+  >
+    Full license texts
+  </a>
 </BaseLayout>

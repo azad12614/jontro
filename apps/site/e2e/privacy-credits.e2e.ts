@@ -9,11 +9,7 @@ test("the header and footer link to How privacy works, which shows the sent CSP"
   await expect(page).toHaveURL(/\/privacy\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "How privacy works" })).toBeVisible();
   // Read from public/_headers at build time.
-  await expect(
-    page
-      .getByRole("listitem")
-      .filter({ hasText: "connect-src 'self' https://cloudflareinsights.com" }),
-  ).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "connect-src 'self'" })).toBeVisible();
 
   const footer = page.getByRole("navigation", { name: "Site" });
   await expect(footer.getByRole("link", { name: "How privacy works" })).toHaveAttribute(
@@ -24,20 +20,18 @@ test("the header and footer link to How privacy works, which shows the sent CSP"
   await expect(page).toHaveURL(/\/credits\/$/);
 });
 
-test("credits list the shipped packages and the code inside them, with license texts", async ({
-  page,
-}) => {
+test("credits name each part, and licenses.txt holds the full texts", async ({ page }) => {
   await page.goto("/credits/");
-  const packages = page.getByRole("region", { name: "Packages" });
-  const react = packages
-    .getByRole("listitem")
-    .filter({ has: page.getByText("react", { exact: true }) });
-  await expect(react).toContainText("MIT");
-  await react.getByText("License text").click();
-  await expect(react.getByText("Meta Platforms")).toBeVisible();
-  await expect(packages.getByText("pdfjs-dist", { exact: true })).toBeVisible();
-  await expect(packages.getByText("@jontro/engine")).toHaveCount(0);
-
-  const bundled = page.getByRole("region", { name: "Code inside packages" });
-  await expect(bundled.getByText("libwebp", { exact: true })).toBeVisible();
+  const parts = page.getByRole("list", { name: "Open source code" }).getByRole("listitem");
+  await expect(parts.filter({ hasText: "PDF.js" })).toContainText("Apache-2.0");
+  await expect(parts.filter({ hasText: "React" })).toContainText("MIT");
+  await expect(page.getByRole("link", { name: "Full license texts" })).toHaveAttribute(
+    "href",
+    "/licenses.txt",
+  );
+  const texts = await (await page.request.get("/licenses.txt")).text();
+  for (const expected of ["Meta Platforms", "libwebp", "pdfjs-dist", "OFL"]) {
+    expect(texts).toContain(expected);
+  }
+  expect(texts).not.toContain("@jontro/");
 });

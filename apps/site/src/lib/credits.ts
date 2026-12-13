@@ -5,7 +5,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { readManifest, shippedPackageDirs } from "../../../../scripts/check-licenses";
 
-export interface Credit {
+interface Credit {
   name: string;
   version: string;
   license: string;
@@ -72,7 +72,7 @@ async function readTexts(dir: string, files: readonly string[]): Promise<string>
   return texts.map((text) => text.trim()).join("\n\n");
 }
 
-export interface Credits {
+interface Credits {
   packages: Credit[];
   bundled: Credit[];
 }
@@ -108,4 +108,68 @@ export async function loadCredits(): Promise<Credits> {
     });
   }
   return { packages, bundled };
+}
+
+/** One row of the credits page: a part of the site in plain words, and the code it is made of. */
+interface Part {
+  name: string;
+  does: string;
+  licenses: string[];
+}
+
+const PARTS: readonly { name: string; does: string; code: readonly string[] }[] = [
+  {
+    name: "PDF.js",
+    does: "Reads and draws PDF pages.",
+    code: [
+      "pdfjs-dist",
+      "@napi-rs/canvas",
+      "Foxit fonts (PDFium)",
+      "Adobe CMaps",
+      "JBIG2 decoder (PDFium)",
+      "OpenJPEG",
+      "qcms",
+    ],
+  },
+  {
+    name: "pdf-lib",
+    does: "Writes and edits PDF files.",
+    code: ["@cantoo/pdf-lib", "node-html-better-parser", "html-entities", "culori", "tslib"],
+  },
+  { name: "fflate", does: "Makes ZIP files.", code: ["fflate"] },
+  {
+    name: "jSquash and libwebp",
+    does: "Saves WebP images in browsers that cannot.",
+    code: ["@jsquash/webp", "wasm-feature-detect", "libwebp"],
+  },
+  { name: "React", does: "Draws the tool pages.", code: ["react", "react-dom", "scheduler"] },
+  {
+    name: "Barlow, Barlow Condensed, Chivo Mono and Hind Siliguri",
+    does: "The fonts.",
+    code: [
+      "@fontsource/barlow",
+      "@fontsource/barlow-condensed",
+      "@fontsource/chivo-mono",
+      "@fontsource/hind-siliguri",
+    ],
+  },
+];
+
+/** A native build of a package, for one system, is credited with its package. */
+const NATIVE_BUILD = /-(linux|darwin|win32|android|freebsd)-.*$/;
+
+/** Every shipped piece of code must be in one part, or the build fails: nothing goes uncredited. */
+export function creditParts(credits: readonly { name: string; license: string }[]): Part[] {
+  const licenses = new Map<string, Set<string>>();
+  for (const { name, license } of credits) {
+    const base = name.replace(NATIVE_BUILD, "");
+    const part = PARTS.find((known) => known.code.includes(base));
+    if (part === undefined) throw new Error(`Credits: ${name} is in no part of the credits page.`);
+    const set = licenses.get(part.name) ?? new Set<string>();
+    licenses.set(part.name, set.add(license));
+  }
+  return PARTS.flatMap(({ name, does }) => {
+    const found = licenses.get(name);
+    return found === undefined ? [] : [{ name, does, licenses: [...found].sort() }];
+  });
 }
