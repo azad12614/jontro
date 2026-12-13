@@ -1,6 +1,5 @@
 ---
 // The page frame from DESIGN.md: the black rail header, the face, and the rail footer.
-import CloudflareAnalytics from "@/components/CloudflareAnalytics.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import { SHARE_IMAGES, type ShareImage } from "@/lib/seo";
 import "@/styles/global.css";
@@ -58,11 +57,17 @@ const FOOTER_LINKS = [
         if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
       } catch {}
     </script>
-    <CloudflareAnalytics />
   </head>
   <body class="flex min-h-screen flex-col font-body">
+    <!-- Hidden until a keyboard reaches it (WCAG 2.4.1). -->
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:border-2 focus:border-line focus:bg-panel focus:px-4 focus:font-semibold focus:text-ink focus:outline-3 focus:outline-offset-2 focus:outline-focus"
+    >
+      Skip to content
+    </a>
     <SiteHeader />
-    <main class="mx-auto w-full max-w-[1240px] flex-1 px-6 py-12">
+    <main id="main" tabindex="-1" class="mx-auto w-full max-w-[1240px] flex-1 px-6 py-12">
       <slot />
     </main>
     <footer class="bg-header-bg text-header-muted">

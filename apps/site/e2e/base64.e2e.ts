@@ -7,7 +7,6 @@ import { expect, test } from "@playwright/test";
 import { fixture } from "./fixture";
 
 test.beforeEach(async ({ page }) => {
-  await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
   await page.goto("/images/image-to-base64/");
   // No Worker here: wait for the island itself to be live.
   await page.locator("astro-island:not([ssr])").first().waitFor({ state: "attached" });

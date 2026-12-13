@@ -8,7 +8,6 @@ import { fixture, openOutput } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
 
 async function open(page: Page, image: string, search = ""): Promise<void> {
-  await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
   await page.goto(`/images/crop-image/${search}`);
   await waitForToolPrepared(page);
   await page.getByLabel("Add an image").setInputFiles(fixture(image));

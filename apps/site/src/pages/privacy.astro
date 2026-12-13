@@ -53,8 +53,7 @@ const link =
     ))}
   </ul>
   <p class={prose}>
-    <code class={mono}>connect-src</code> lists two hosts: this site, and{" "}
-    <code class={mono}>cloudflareinsights.com</code> for page view counts. The page also sets{" "}
+    <code class={mono}>connect-src</code> lists one place: this site. The page also sets{" "}
     <code class={mono}>default-src 'self'</code>, so a font, audio, video or frame load to any other
     host is blocked too. A test runs in three browsers on every change. It tries to send data to
     another host by fetch, image, audio, frame and font, and checks that the browser blocks each
@@ -78,9 +77,8 @@ const link =
     <li>Select the Network tab.</li>
     <li>Add your file and run the tool.</li>
     <li>
-      Read the list. Each request goes to this site (the tool's own code and files) or to{" "}
-      <code class={mono}>cloudflareinsights.com</code> (one page view count). No request carries
-      your file.
+      Read the list. Each request goes to this site, for the tool's own code and files. No request
+      carries your file.
     </li>
   </ol>
   <p class={prose}>
@@ -88,11 +86,8 @@ const link =
     off Wi-Fi after the page loads. The tools keep working, because they need no server.
   </p>
 
-  <h2 class={h2}>Page view counts</h2>
-  <p class={prose}>
-    We count page views with Cloudflare Web Analytics. It sets no cookies and does not follow you to
-    other sites. It sees the page address, not your files.
-  </p>
+  <h2 class={h2}>No tracking</h2>
+  <p class={prose}>The site has no analytics, no ads and no cookies. We do not count page views.</p>
 
   <h2 class={h2}>Read the code</h2>
   <p class={prose}>

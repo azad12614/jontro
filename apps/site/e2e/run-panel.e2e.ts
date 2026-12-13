@@ -3,11 +3,6 @@ import { expect, type Page, test } from "@playwright/test";
 import { makeUnreadable } from "./fixture";
 import { waitForToolPrepared } from "./tool-ready";
 
-test.beforeEach(async ({ page }) => {
-  // Tests never send page views to Cloudflare: the real beacon is blocked.
-  await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
-});
-
 async function open(page: Page, path = "/test/reverse-bytes/"): Promise<void> {
   await page.goto(path);
   await waitForToolPrepared(page);

@@ -30,12 +30,6 @@ export interface LogRow {
   readonly what: string;
 }
 
-const ANALYTICS_HOST = "cloudflareinsights.com";
-
-function isAnalyticsHost(host: string): boolean {
-  return host === ANALYTICS_HOST || host.endsWith(`.${ANALYTICS_HOST}`);
-}
-
 function kindFromPath(pathname: string, initiatorType: string): string {
   if (/\.m?js$/.test(pathname)) return "script";
   if (pathname.endsWith(".css")) return "style";
@@ -47,19 +41,11 @@ function kindFromPath(pathname: string, initiatorType: string): string {
 export function describeRequest(entry: RequestEntry, pageOrigin: string): LogRow {
   const url = new URL(entry.name);
   const sameSite = url.origin === pageOrigin;
-  const owner = sameSite
-    ? "this site"
-    : isAnalyticsHost(url.hostname)
-      ? "Cloudflare"
-      : url.hostname;
+  const owner = sameSite ? "this site" : url.hostname;
   const address = sameSite ? url.pathname : url.hostname;
 
   if (entry.entryType === "navigation") {
     return { method: "GET", address: `${url.pathname} (this page)`, owner, what: "document" };
-  }
-  // Cloudflare Web Analytics reports the page view with a POST to /cdn-cgi/rum.
-  if (isAnalyticsHost(url.hostname) && url.pathname.startsWith("/cdn-cgi/rum")) {
-    return { method: "POST", address, owner, what: "page view count, no file data" };
   }
   const what = kindFromPath(url.pathname, entry.initiatorType);
   // Resource Timing does not report the method. Only these loads are always GET.

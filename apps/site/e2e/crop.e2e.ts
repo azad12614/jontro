@@ -6,7 +6,6 @@ import { waitForToolPrepared } from "./tool-ready";
 import { fixture, sidewaysOverflow } from "./fixture";
 
 test.beforeEach(async ({ page }) => {
-  await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
   await page.goto("/pdf/crop-pdf/");
   await waitForToolPrepared(page);
 });

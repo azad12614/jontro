@@ -7,7 +7,6 @@ import { waitForToolPrepared } from "./tool-ready";
 import { fixture } from "./fixture";
 
 test.beforeEach(async ({ page }) => {
-  await page.route("https://static.cloudflareinsights.com/**", (route) => route.abort());
   await page.goto("/pdf/pdf-to-image/");
   await waitForToolPrepared(page);
 });

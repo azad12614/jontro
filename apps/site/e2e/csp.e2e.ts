@@ -3,10 +3,6 @@ import { expect, test, type Page } from "@playwright/test";
 const OTHER_HOST = "http://127.0.0.1:4399";
 const VIOLATION_PREFIX = "csp-violation:";
 const PROBED_DIRECTIVES = ["connect-src", "img-src", "media-src", "frame-src", "font-src"];
-// The only hosts besides the site itself that the CSP allows (D-011).
-const ANALYTICS_SCRIPT_HOST = "https://static.cloudflareinsights.com";
-const ANALYTICS_REPORT_HOST = "https://cloudflareinsights.com";
-
 /** The sources of one CSP directive, e.g. sourcesOf(policy, "connect-src"). */
 function sourcesOf(policy: string, directive: string): string[] {
   const entry = policy
@@ -42,16 +38,12 @@ async function probeOtherHost(page: Page): Promise<void> {
 
 test.beforeEach(async ({ page }) => {
   await page.request.post(`${OTHER_HOST}/reset`);
-  // Tests never send page views to Cloudflare: the real beacon is blocked.
-  await page.route(`${ANALYTICS_SCRIPT_HOST}/**`, (route) => route.abort());
 });
 
-test("the CSP allows only the Cloudflare analytics hosts besides the site itself", async ({
-  page,
-}) => {
-  const beaconRequests: string[] = [];
+test("the CSP allows no host but the site itself, and the page asks no other", async ({ page }) => {
+  const elsewhere: string[] = [];
   page.on("request", (request) => {
-    if (request.url().startsWith(ANALYTICS_SCRIPT_HOST)) beaconRequests.push(request.url());
+    if (!request.url().startsWith("http://localhost:4329/")) elsewhere.push(request.url());
   });
   await page.goto("/");
   const policy = await page
@@ -60,12 +52,13 @@ test("the CSP allows only the Cloudflare analytics hosts besides the site itself
   if (policy === null) throw new Error("No meta CSP on the page");
 
   expect(sourcesOf(policy, "default-src")).toEqual(["'self'"]);
-  expect(sourcesOf(policy, "connect-src")).toEqual(["'self'", ANALYTICS_REPORT_HOST]);
+  expect(sourcesOf(policy, "connect-src")).toEqual(["'self'"]);
   const scriptHosts = sourcesOf(policy, "script-src").filter(
     (source) => !source.startsWith("'sha"),
   );
-  expect(scriptHosts).toEqual(["'self'", ANALYTICS_SCRIPT_HOST]);
-  expect(beaconRequests).toEqual([`${ANALYTICS_SCRIPT_HOST}/beacon.min.js`]);
+  expect(scriptHosts).toEqual(["'self'"]);
+  await page.waitForLoadState("networkidle");
+  expect(elsewhere).toEqual([]);
 });
 
 test("the island hydrates under the meta CSP", async ({ page }) => {

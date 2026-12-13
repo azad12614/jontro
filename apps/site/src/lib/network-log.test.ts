@@ -42,28 +42,6 @@ describe("describeRequest", () => {
     );
   });
 
-  test("the analytics beacon and its page view report, host only", () => {
-    expect(
-      describeRequest(
-        resource("https://static.cloudflareinsights.com/beacon.min.js/v1?token=x", "script"),
-        ORIGIN,
-      ),
-    ).toEqual({
-      method: "GET",
-      address: "static.cloudflareinsights.com",
-      owner: "Cloudflare",
-      what: "script",
-    });
-    expect(
-      describeRequest(resource("https://cloudflareinsights.com/cdn-cgi/rum?x=1", "fetch"), ORIGIN),
-    ).toEqual({
-      method: "POST",
-      address: "cloudflareinsights.com",
-      owner: "Cloudflare",
-      what: "page view count, no file data",
-    });
-  });
-
   test("a fetch has an unknown method, and an unknown host is named, not hidden", () => {
     expect(describeRequest(resource("https://evil.example/upload", "fetch"), ORIGIN)).toEqual({
       method: "unknown",
