@@ -35,5 +35,8 @@
     "prettier-plugin-tailwindcss": "0.8.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0"
+  },
+  "patchedDependencies": {
+    "@cantoo/fontkit@2.0.12": "patches/@cantoo%2Ffontkit@2.0.12.patch"
   }
 }

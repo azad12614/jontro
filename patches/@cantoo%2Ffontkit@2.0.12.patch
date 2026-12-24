@@ -1,0 +1,28 @@
+diff --git a/dist/module.mjs b/dist/module.mjs
+index aac79d8da747c63d4ad2a03efa12555c1f287e1f..b7f25a85dd734d4476f7ab57d12c69fe2c384cb0 100644
+--- a/dist/module.mjs
++++ b/dist/module.mjs
+@@ -10623,7 +10623,7 @@ var IndicShaper = class extends DefaultShaper {
+         /** @type {Record<number, number[]>} */
+         INDIC_DECOMPOSITIONS[codepoint] || decompositions[String(codepoint)]
+       );
+-      if (d) {
++      if (d && codepoint !== 0x09cb && codepoint !== 0x09cc) {
+         let decomposed = [];
+         for (let c of d) {
+           let g = plan.font.glyphForCodePoint(c);
+diff --git a/src/opentype/shapers/IndicShaper.js b/src/opentype/shapers/IndicShaper.js
+index 4b510fdf147ff02dadc5b908b490bcad137d9e02..32555c0c4e5e14e0fc00ca16ee4a16f70657b33f 100644
+--- a/src/opentype/shapers/IndicShaper.js
++++ b/src/opentype/shapers/IndicShaper.js
+@@ -98,7 +98,9 @@ export default class IndicShaper extends DefaultShaper {
+       let codepoint = glyphs[i].codePoints[0];
+       let d = /** @type {Record<number, number[]>} */ (INDIC_DECOMPOSITIONS)[codepoint]
+         || decompositions[String(codepoint)];
+-      if (d) {
++      // U+09CB and U+09CC are two-part matras. The font has a composed glyph, and decomposing
++      // them separates the parts before the font's GSUB can recombine them.
++      if (d && codepoint !== 0x09cb && codepoint !== 0x09cc) {
+         /** @type {GlyphInfo[]} */
+         let decomposed = [];
+         for (let c of d) {
