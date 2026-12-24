@@ -97,4 +97,68 @@ const INK = {
       </section>
     ))}
   </div>
+
+  <section aria-labelledby="faq-title" class="mt-8 border border-line bg-panel p-5">
+    <h2 id="faq-title" class="font-display text-[1.875rem] font-bold text-ink uppercase">
+      Frequently asked questions
+    </h2>
+    <details class="mt-4 border-b border-line-soft last:border-b-0">
+      <summary class="list-none cursor-pointer flex items-center justify-between py-4">
+        <span class="text-ink">Does Jontro upload my files?</span>
+        <span class="text-muted">+</span>
+      </summary>
+      <p class="mt-3 text-muted">
+        No. Every tool runs inside your browser on your own device. Nothing is uploaded, and there
+        is no server.
+      </p>
+    </details>
+    <details class="mt-0 border-b border-line-soft last:border-b-0">
+      <summary class="list-none cursor-pointer flex items-center justify-between py-4">
+        <span class="text-ink">Is Jontro free?</span>
+        <span class="text-muted">+</span>
+      </summary>
+      <p class="mt-3 text-muted">
+        Yes. All 27 PDF and image tools are free, with no sign-up and no ads.
+      </p>
+    </details>
+    <details class="mt-0 border-b border-line-soft last:border-b-0">
+      <summary class="list-none cursor-pointer flex items-center justify-between py-4">
+        <span class="text-ink">Does it work offline?</span>
+        <span class="text-muted">+</span>
+      </summary>
+      <p class="mt-3 text-muted">
+        Yes, after the first visit. The service worker caches the site so it keeps working with
+        Wi-Fi off.
+      </p>
+    </details>
+    <details class="mt-0 border-b border-line-soft last:border-b-0">
+      <summary class="list-none cursor-pointer flex items-center justify-between py-4">
+        <span class="text-ink">Which browsers are supported?</span>
+        <span class="text-muted">+</span>
+      </summary>
+      <p class="mt-3 text-muted">
+        Desktop Chrome, Edge, Firefox and Safari. Pages render on phones, but tools are tuned for
+        desktop.
+      </p>
+    </details>
+    <details class="mt-0 last:border-b-0">
+      <summary class="list-none cursor-pointer flex items-center justify-between py-4">
+        <span class="text-ink">Are there file size limits?</span>
+        <span class="text-muted">+</span>
+      </summary>
+      <p class="mt-3 text-muted">
+        Yes. Each tool warns above a soft limit and refuses files past a hard limit, shown on the
+        page before you run it.
+      </p>
+    </details>
+  </section>
+
+  <script>
+    document.querySelectorAll("details").forEach((el) => {
+      el.addEventListener("toggle", () => {
+        const sign = el.querySelector("summary .text-muted");
+        if (sign) sign.textContent = el.open ? "−" : "+";
+      });
+    });
+  </script>
 </BaseLayout>

@@ -1,0 +1,47 @@
+# Jontro
+
+Free PDF and image tools that run entirely in your browser. Your file never leaves your device: no sign-up, no upload, no server.
+
+Live at https://jontro.azad-jishan2003.workers.dev/
+
+## PDF tools
+
+- [Merge PDF](https://jontro.azad-jishan2003.workers.dev/pdf/merge-pdf/)
+- [Split PDF](https://jontro.azad-jishan2003.workers.dev/pdf/split-pdf/)
+- [Compress PDF](https://jontro.azad-jishan2003.workers.dev/pdf/compress-pdf/)
+- [PDF to image](https://jontro.azad-jishan2003.workers.dev/pdf/pdf-to-image/)
+- [Image to PDF](https://jontro.azad-jishan2003.workers.dev/pdf/image-to-pdf/)
+- [Protect PDF](https://jontro.azad-jishan2003.workers.dev/pdf/protect-pdf/)
+- [Unlock PDF](https://jontro.azad-jishan2003.workers.dev/pdf/unlock-pdf/)
+- [Organize pages](https://jontro.azad-jishan2003.workers.dev/pdf/organize-pdf/)
+- [Watermark PDF](https://jontro.azad-jishan2003.workers.dev/pdf/watermark-pdf/)
+- [Page numbers](https://jontro.azad-jishan2003.workers.dev/pdf/pdf-page-numbers/)
+- [Remove PDF metadata](https://jontro.azad-jishan2003.workers.dev/pdf/remove-pdf-metadata/)
+- [Crop PDF](https://jontro.azad-jishan2003.workers.dev/pdf/crop-pdf/)
+- [PDF to text](https://jontro.azad-jishan2003.workers.dev/pdf/pdf-to-text/)
+- [PDF inspector](https://jontro.azad-jishan2003.workers.dev/pdf/pdf-inspector/)
+
+## Image tools
+
+- [Compress image](https://jontro.azad-jishan2003.workers.dev/images/compress-image/)
+- [Resize image](https://jontro.azad-jishan2003.workers.dev/images/resize-image/)
+- [Convert image](https://jontro.azad-jishan2003.workers.dev/images/convert-image/)
+- [Crop image](https://jontro.azad-jishan2003.workers.dev/images/crop-image/)
+- [Blur and pixelate](https://jontro.azad-jishan2003.workers.dev/images/blur-image/)
+- [Remove photo metadata](https://jontro.azad-jishan2003.workers.dev/images/remove-photo-metadata/)
+- [Watermark image](https://jontro.azad-jishan2003.workers.dev/images/watermark-image/)
+- [Filters](https://jontro.azad-jishan2003.workers.dev/images/image-filters/)
+- [Add text](https://jontro.azad-jishan2003.workers.dev/images/add-text-to-image/)
+- [Border and corners](https://jontro.azad-jishan2003.workers.dev/images/image-border/)
+- [Favicon maker](https://jontro.azad-jishan2003.workers.dev/images/favicon-maker/)
+- [Image to Base64](https://jontro.azad-jishan2003.workers.dev/images/image-to-base64/)
+- [Combine images](https://jontro.azad-jishan2003.workers.dev/images/combine-images/)
+
+## Pages
+
+- [Home](https://jontro.azad-jishan2003.workers.dev/)
+- [PDF tools category](https://jontro.azad-jishan2003.workers.dev/pdf/)
+- [Image tools category](https://jontro.azad-jishan2003.workers.dev/images/)
+- [Privacy](https://jontro.azad-jishan2003.workers.dev/privacy/)
+- [Credits](https://jontro.azad-jishan2003.workers.dev/credits/)
+- [Sitemap](https://jontro.azad-jishan2003.workers.dev/sitemap.xml)
