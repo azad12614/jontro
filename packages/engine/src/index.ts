@@ -14,9 +14,11 @@ export {
 } from "./worker/protocol";
 export { parsePageRanges, type PageRangeResult } from "./pdf/page-ranges";
 export { firstNonLatin } from "./pdf/win-ansi";
+export { firstUnwritableStamp, needsStampFont } from "./pdf/stamp-text";
 export {
   fitMark,
   HELVETICA_ASCENDER,
+  HIND_SILIGURI_ASCENDER,
   STAMP_SIZES,
   WATERMARK_COLORS,
   WATERMARK_SIZES,

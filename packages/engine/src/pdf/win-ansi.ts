@@ -1,5 +1,6 @@
-// The characters pdf-lib's built-in fonts can write (WinAnsi). Text outside it is refused before
-// the run, never written as broken glyphs (D-036). Unicode text comes in v1.x (D-035).
+// The characters pdf-lib's built-in fonts can write (WinAnsi). PDF stamps keep these in Helvetica;
+// text outside it uses our self-hosted font. A char neither can write is refused before the
+// run, never written as a broken glyph.
 
 /** WinAnsi's 0x80 to 0x9F row, as code points: smart quotes, dashes, the euro sign and others. */
 const EXTRAS = [

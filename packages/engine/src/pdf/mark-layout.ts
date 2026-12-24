@@ -11,6 +11,8 @@ export const WATERMARK_COLORS = {
 export const STAMP_SIZES = { small: 9, medium: 11, large: 14 } as const;
 /** Helvetica and Helvetica Bold: the height above the baseline, as a share of the size. */
 export const HELVETICA_ASCENDER = 0.718;
+/** Hind Siliguri 600: its ascent above the baseline, as a share of the size. */
+export const HIND_SILIGURI_ASCENDER = 1.116;
 
 /** A mark keeps half an inch from the page edge and fits inside the rest. */
 const EDGE = 36;

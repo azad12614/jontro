@@ -1,7 +1,5 @@
 import { expect, test } from "bun:test";
-
 import { degrees, PDFDocument, StandardFonts } from "@cantoo/pdf-lib";
-
 import { openPdfjs, readPageText } from "../src/pdf/pdfjs";
 import { firstNonLatin } from "../src/pdf/win-ansi";
 import { place } from "../src/pdf/place";
@@ -87,7 +85,16 @@ test("place: centred on the page as shown, shrunk to fit, turned with the page",
 
 test("Bangla text, a bad option or a missing image is refused", async () => {
   const hello = await fixture("hello.pdf");
-  expect(await run([hello], { ...mark, text: "খসড়া" })).toBe("non-latin-text");
+  const font = new Uint8Array(
+    await Bun.file(new URL("../assets/hind-siliguri-600.ttf", import.meta.url)).arrayBuffer(),
+  );
+  // Bangla is written, not refused: Hind Siliguri 600 is embedded and subset (D-152).
+  const output = await run([hello, font], { ...mark, text: "খসড়া" });
+  if (typeof output === "string") throw new Error(output);
+  const opened = await openPdfjs(new Uint8Array(output));
+  if (!opened.ok) throw new Error("open");
+  expect(await readPageText(opened.document.pdf, 1)).toContain("খসড়া");
+  await opened.document.close();
   expect(await run([hello], { ...mark, opacity: 0 })).toBe("invalid-options");
   expect(await run([hello], { ...mark, angle: 30 })).toBe("invalid-options");
   expect(await run([hello], { ...mark, text: " " })).toBe("invalid-options");

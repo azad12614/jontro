@@ -6,6 +6,7 @@ import { STAMP_SIZES } from "../pdf/mark-layout";
 import { pagesInRanges, parsePageRanges } from "../pdf/page-ranges";
 import { createThumbnailRenderer } from "../pdf/pdfjs";
 import { place, shownSize } from "../pdf/place";
+import { embedStampFont } from "../pdf/stamp-font";
 import { firstNonLatin } from "../pdf/win-ansi";
 import { STAMP_FORMATS, stampLine, type StampText } from "./stamp-line";
 import type { WorkerTool } from "../worker/serve-tool";
@@ -15,6 +16,8 @@ const PLACES = [0, 1, 2, 6, 7, 8] as const;
 const MAX_TEXT = 60;
 const MAX_PREFIX = 20;
 const MAX_START = 999_999;
+/** Every fixed character a stamp line can add: labels, digits, date hyphens, separators. */
+const STAMP_FIXED = "Pageof /·-0123456789";
 
 interface Stamp extends StampText {
   readonly pages: string;
@@ -24,10 +27,11 @@ interface Stamp extends StampText {
 }
 
 /**
- * Page numbers and stamps (PRD tool 7, D-081). One input. Options: `{ pages, format, prefix, text,
- * date, start, place, size }`. The chosen pages are counted from `start`, in page order. `date` is
- * the day the page gives (YYYY-MM-DD) or null. One line per page, black Helvetica, upright on the
- * page as shown. Text outside WinAnsi is refused (D-036).
+ * Page numbers and stamps (PRD tool 7, D-081). Inputs: the PDF, and for text outside WinAnsi the
+ * Hind Siliguri font bytes second (D-152). Options: `{ pages, format, prefix, text, date, start,
+ * place, size }`. The chosen pages are counted from `start`, in page order. `date` is the day the
+ * page gives (YYYY-MM-DD) or null. One line per page, upright on the page as shown. WinAnsi text
+ * stays in black Helvetica; any other text is refused if the font cannot write it.
  */
 export const pageNumbersTool: WorkerTool = {
   name: "pdf-page-numbers",
@@ -41,12 +45,12 @@ export const pageNumbersTool: WorkerTool = {
     return { ok: true, info: { pageCount: pageSizes.length, losses, pageSizes } };
   },
   async run(inputs, options, reportProgress) {
-    const [input] = inputs;
+    const [input, fontBytes] = inputs;
     const stamp = parseOptions(options);
-    if (input === undefined || inputs.length !== 1 || stamp === undefined) return invalidOptions;
-    if (firstNonLatin(stamp.text + stamp.prefix) !== undefined) {
-      return { ok: false, error: { kind: "non-latin-text" } };
-    }
+    if (input === undefined || stamp === undefined) return invalidOptions;
+    const userText = stamp.text + stamp.prefix;
+    const needsFont = firstNonLatin(userText) !== undefined;
+    if (inputs.length !== (needsFont ? 2 : 1)) return invalidOptions;
     const opened = await openPdf(input);
     if (!opened.ok) return opened;
     const { pdf } = opened;
@@ -54,7 +58,14 @@ export const pageNumbersTool: WorkerTool = {
     const ranges = parsePageRanges(stamp.pages, pages.length);
     if (!ranges.ok) return invalidOptions;
     const chosen = pagesInRanges(ranges.ranges);
-    const font = await pdf.embedFont(StandardFonts.Helvetica);
+    const embedded = await embedStampFont(
+      pdf,
+      StandardFonts.Helvetica,
+      userText + (needsFont ? STAMP_FIXED : ""),
+      needsFont ? fontBytes : undefined,
+    );
+    if (!embedded.ok) return embedded;
+    const { font } = embedded;
     const size = STAMP_SIZES[stamp.size];
     const height = font.heightAtSize(size, { descender: false });
     const last = stamp.start + chosen.length - 1;

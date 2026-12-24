@@ -20,6 +20,7 @@ import { orientationMatrix } from "../pdf/orientation";
 import { pagesInRanges, parsePageRanges } from "../pdf/page-ranges";
 import { place, shownSize } from "../pdf/place";
 import { createThumbnailRenderer } from "../pdf/pdfjs";
+import { embedStampFont } from "../pdf/stamp-font";
 import { firstNonLatin } from "../pdf/win-ansi";
 import type { WorkerTool } from "../worker/serve-tool";
 
@@ -51,10 +52,12 @@ type Mark =
   | (Common & { readonly kind: "image"; readonly scale: (typeof SCALES)[number] });
 
 /**
- * Watermark (PRD tool 6, D-080). Inputs: the PDF, and for an image mark a PNG or JPG second.
- * Options: `{ kind, pages, opacity (0.1 to 1), angle (0, 45, 90), place (0 to 8) }`, plus `text`,
- * `size` and `color` for text, or `scale` (share of the page width) for an image. The mark is
- * placed on the page as shown, shrunk to fit inside the edge. Text outside WinAnsi is refused.
+ * Watermark (PRD tool 6, D-080). Inputs: the PDF, and for an image mark a PNG or JPG second, or for
+ * text outside WinAnsi the Hind Siliguri font bytes second (D-152). Options: `{ kind, pages, opacity
+ * (0.1 to 1), angle (0, 45, 90), place (0 to 8) }`, plus `text`, `size` and `color` for text, or
+ * `scale` (share of the page width) for an image. The mark is placed on the page as shown, shrunk to
+ * fit inside the edge. Text in WinAnsi stays in Helvetica; any other text is refused if the font
+ * cannot write it.
  */
 export const watermarkTool: WorkerTool = {
   name: "watermark-pdf",
@@ -70,11 +73,9 @@ export const watermarkTool: WorkerTool = {
   async run(inputs, options, reportProgress) {
     const parsed = parseOptions(options);
     if (parsed === undefined) return invalidOptions;
-    if (parsed.kind === "text" && firstNonLatin(parsed.text) !== undefined) {
-      return { ok: false, error: { kind: "non-latin-text" } };
-    }
-    const [input, image] = inputs;
-    if (input === undefined || inputs.length !== (parsed.kind === "image" ? 2 : 1)) {
+    const needsFont = parsed.kind === "text" && firstNonLatin(parsed.text) !== undefined;
+    const [input, extra] = inputs;
+    if (input === undefined || inputs.length !== (parsed.kind === "image" || needsFont ? 2 : 1)) {
       return invalidOptions;
     }
     const opened = await openPdf(input);
@@ -86,7 +87,14 @@ export const watermarkTool: WorkerTool = {
 
     let draw: (page: PDFPage) => void;
     if (parsed.kind === "text") {
-      const font = await pdf.embedFont(StandardFonts.HelveticaBold);
+      const embedded = await embedStampFont(
+        pdf,
+        StandardFonts.HelveticaBold,
+        parsed.text,
+        needsFont ? extra : undefined,
+      );
+      if (!embedded.ok) return embedded;
+      const { font } = embedded;
       const size = WATERMARK_SIZES[parsed.size];
       const width = font.widthOfTextAtSize(parsed.text, size);
       const height = font.heightAtSize(size, { descender: false });
@@ -101,6 +109,7 @@ export const watermarkTool: WorkerTool = {
         });
       };
     } else {
+      const image = extra;
       if (image === undefined) return invalidOptions;
       const type = detectFileType(image);
       if (!type.ok || (type.type !== "png" && type.type !== "jpeg")) {

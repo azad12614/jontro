@@ -1,10 +1,10 @@
 // PDF.js runs in this thread: the engine is already inside a Worker, and a Worker has no
 // `document`, so canvases come from OffscreenCanvas and fonts are drawn as paths (M2 step 1).
 import "pdfjs-dist/build/pdf.worker.mjs";
-
 import { getDocument, OPS, type PDFDocumentProxy } from "pdfjs-dist";
-
 import type { EngineError } from "../worker/protocol";
+
+export type { PDFDocumentProxy } from "pdfjs-dist";
 
 class OffscreenCanvasFactory {
   create(width: number, height: number) {

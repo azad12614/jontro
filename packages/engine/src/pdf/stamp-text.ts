@@ -1,0 +1,102 @@
+// Character checks for PDF stamp text (Watermark PDF, Page numbers; D-152). Kept free of fontkit so
+// the tool pages can check text as it is typed inside their JS budget. The engine checks every
+// character against the real font again when it embeds it.
+import { firstNonLatin } from "./win-ansi";
+
+/**
+ * Code points Hind Siliguri 600 maps to a glyph, read from the font with fontkit's
+ * `hasGlyphForCodePoint`: Latin, Latin Extended, Bangla, punctuation and a few symbols. A test keeps
+ * this list equal to the font file.
+ */
+const HIND_SILIGURI: readonly (readonly [number, number])[] = [
+  [0x20, 0x7e],
+  [0xa1, 0x107],
+  [0x10c, 0x113],
+  [0x116, 0x11b],
+  [0x11e, 0x11f],
+  [0x122, 0x123],
+  [0x12a, 0x12b],
+  [0x12e, 0x131],
+  [0x136, 0x137],
+  [0x139, 0x13e],
+  [0x141, 0x148],
+  [0x14c, 0x14d],
+  [0x150, 0x15b],
+  [0x15e, 0x165],
+  [0x16a, 0x16b],
+  [0x16e, 0x173],
+  [0x178, 0x17e],
+  [0x192, 0x192],
+  [0x218, 0x21b],
+  [0x2c6, 0x2c7],
+  [0x2c9, 0x2c9],
+  [0x2d8, 0x2dd],
+  [0x3c0, 0x3c0],
+  [0x964, 0x965],
+  [0x980, 0x983],
+  [0x985, 0x98c],
+  [0x98f, 0x990],
+  [0x993, 0x9a8],
+  [0x9aa, 0x9b0],
+  [0x9b2, 0x9b2],
+  [0x9b6, 0x9b9],
+  [0x9bc, 0x9c4],
+  [0x9c7, 0x9c8],
+  [0x9cb, 0x9ce],
+  [0x9d7, 0x9d7],
+  [0x9dc, 0x9dd],
+  [0x9df, 0x9e3],
+  [0x9e6, 0x9f1],
+  [0x9f3, 0x9fb],
+  [0x200c, 0x200d],
+  [0x2013, 0x2014],
+  [0x2018, 0x201a],
+  [0x201c, 0x201e],
+  [0x2020, 0x2022],
+  [0x2026, 0x2026],
+  [0x2030, 0x2030],
+  [0x2039, 0x203a],
+  [0x2044, 0x2044],
+  [0x20ac, 0x20ac],
+  [0x20b9, 0x20ba],
+  [0x20bd, 0x20bd],
+  [0x2113, 0x2113],
+  [0x2122, 0x2122],
+  [0x2126, 0x2126],
+  [0x2202, 0x2202],
+  [0x2206, 0x2206],
+  [0x220f, 0x220f],
+  [0x2211, 0x2212],
+  [0x2215, 0x2215],
+  [0x2219, 0x221a],
+  [0x221e, 0x221e],
+  [0x222b, 0x222b],
+  [0x2248, 0x2248],
+  [0x2260, 0x2260],
+  [0x2264, 0x2265],
+  [0x25ca, 0x25ca],
+  [0x25cc, 0x25cc],
+  [0xfb01, 0xfb02],
+];
+
+function hindHas(codePoint: number): boolean {
+  return HIND_SILIGURI.some(([low, high]) => codePoint >= low && codePoint <= high);
+}
+
+/**
+ * The first character a PDF stamp cannot write, or undefined when it can. All WinAnsi text uses
+ * Helvetica; once any character is outside WinAnsi, the whole text uses Hind Siliguri, which must
+ * cover every character of it (D-152).
+ */
+export function firstUnwritableStamp(text: string): string | undefined {
+  if (firstNonLatin(text) === undefined) return undefined;
+  for (const character of text) {
+    if (!hindHas(character.codePointAt(0) ?? 0)) return character;
+  }
+  return undefined;
+}
+
+/** True when `text` has a character outside WinAnsi, so its stamp uses Hind Siliguri (D-152). */
+export function needsStampFont(text: string): boolean {
+  return firstNonLatin(text) !== undefined;
+}
