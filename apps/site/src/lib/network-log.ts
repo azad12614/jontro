@@ -34,6 +34,7 @@ function kindFromPath(pathname: string, initiatorType: string): string {
   if (/\.m?js$/.test(pathname)) return "script";
   if (pathname.endsWith(".css")) return "style";
   if (/\.woff2?$/.test(pathname)) return "font";
+  if (/\.(ttf|otf)$/.test(pathname)) return "font";
   if (/\.(png|jpe?g|webp|gif|svg|ico|avif)$/.test(pathname)) return "image";
   return initiatorType === "xmlhttprequest" ? "fetch" : initiatorType;
 }

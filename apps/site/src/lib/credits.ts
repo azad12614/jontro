@@ -56,6 +56,20 @@ const BUNDLED: readonly BundledCode[] = [
   },
 ];
 
+/** Code files that are not inside any shipped npm package, listed by hand so their licenses appear
+ * in /licenses.txt (D-145). Paths are relative to the repo root. */
+const STANDALONE: readonly {
+  readonly name: string;
+  readonly license: string;
+  readonly files: readonly string[];
+}[] = [
+  {
+    name: "Hind Siliguri 600 font",
+    license: "OFL-1.1",
+    files: ["packages/engine/assets/hind-siliguri-OFL.txt"],
+  },
+];
+
 const LICENSE_FILE = /^(licen[cs]e|copying|notice)/i;
 
 // The build runs in apps/site (bun run --filter), so the repo root is two folders up.
@@ -107,6 +121,14 @@ export async function loadCredits(): Promise<Credits> {
       text: await readTexts(parent.dir, code.files),
     });
   }
+  for (const code of STANDALONE) {
+    bundled.push({
+      name: code.name,
+      version: "bundled file",
+      license: code.license,
+      text: await readTexts(repoRoot(), code.files),
+    });
+  }
   return { packages, bundled };
 }
 
@@ -134,7 +156,19 @@ const PARTS: readonly { name: string; does: string; code: readonly string[] }[] 
   {
     name: "pdf-lib",
     does: "Writes and edits PDF files.",
-    code: ["@cantoo/pdf-lib", "node-html-better-parser", "html-entities", "culori", "tslib"],
+    code: [
+      "@cantoo/pdf-lib",
+      "@cantoo/fontkit",
+      "restructure",
+      "dfa",
+      "brotli",
+      "base64-js",
+      "node-html-better-parser",
+      "html-entities",
+      "culori",
+      "tslib",
+      "Hind Siliguri 600 font",
+    ],
   },
   { name: "fflate", does: "Makes ZIP files.", code: ["fflate"] },
   {

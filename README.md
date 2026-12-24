@@ -4,7 +4,7 @@
 
 Free PDF and image tools that run inside your browser. Your file never leaves your device: no sign-up, no upload, no server.
 
-> Status: **milestones M0 (foundation), M1 (tool shell), M2 (PDF set) and M3 (image set) done. v1.0.0 is released (D-140). M4 (launch) stays open for the domain. The file limits are estimates until the 8 GB laptop test (D-126).** A push to `main` deploys to https://jontro.azad-jishan2003.workers.dev after the checks pass: the home page, a page per category, the privacy and credits pages, and all 27 tools under `/pdf/` and `/images/`. v1.0.0 is tagged when the site moves to its own domain. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
+> Status: **v1.0.0 is released. v1.1 is in progress and not tagged yet: FAQ, Related tools and `llms.txt` are live; Non-Latin PDF stamps and Compress PDF v2 steps 3 to 6 remain.** M4 (launch) stays open for the domain. The file limits are estimates until the 8 GB laptop test after v1.4 (D-126, D-151). A push to `main` deploys to https://jontro.azad-jishan2003.workers.dev after the checks pass: the home page, a page per category, the privacy and credits pages, and all 27 tools under `/pdf/` and `/images/`. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
 
 ## Why Jontro
 
@@ -13,7 +13,7 @@ Most free tool sites upload your file to their server. Jontro does all the work 
 - **The browser blocks background uploads.** A strict Content Security Policy lets the page load from and send to only its own site. There is no analytics. You can watch the network tab in DevTools while a tool runs.
 - **It works offline.** After the first visit, turn Wi-Fi off and the tools still work.
 
-## v1.0 tools (27)
+## Tools (27)
 
 | PDF (14) | Image (13) |
 |---|---|
@@ -32,7 +32,7 @@ Next versions: [`docs/plans/ROADMAP.md`](docs/plans/ROADMAP.md) (v1.x more PDF a
 | Hosting | Cloudflare (Workers static assets) |
 | Tests | Bun test, Playwright (Chromium, Firefox, WebKit), Lighthouse CI |
 
-## Repo layout (planned)
+## Repo layout
 
 ```
 apps/site/          Astro site, React islands, shadcn/ui parts (when a tool needs one)
@@ -58,13 +58,17 @@ bun run dev
 
 ## Docs
 
+- [`AGENTS.md`](AGENTS.md): rules for AI agents and contributors
 - [`docs/plans/PRD.md`](docs/plans/PRD.md): what and why
 - [`docs/plans/TECH.md`](docs/plans/TECH.md): how it is built
 - [`docs/plans/PLAN.md`](docs/plans/PLAN.md): what comes next, release by release. The v1.0 build is in [`PLAN-v0.md`](docs/plans/PLAN-v0.md)
 - [`docs/plans/ROADMAP.md`](docs/plans/ROADMAP.md): versions after v1.0
+- [`docs/DESIGN.md`](docs/DESIGN.md): visual system and components
+- [`docs/PRODUCT.md`](docs/PRODUCT.md): product context
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): decisions since v1.0, one line each. The build's decisions are in [`DECISIONS-v0.md`](docs/DECISIONS-v0.md)
+- [`CHANGELOG.md`](CHANGELOG.md): release notes
 - [`docs/research/launch-tools.md`](docs/research/launch-tools.md): demand research and spike results
 
 ## License
 
-MIT (see `LICENSE`). No GPL or AGPL code or dependencies. See D-008 in `docs/DECISIONS-v0.md`.
+MIT (see `LICENSE`). No GPL or AGPL code or dependencies.

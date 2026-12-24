@@ -17,7 +17,7 @@ const MESSAGES: Record<RunError["kind"], string> = {
   "broken-pdf": "This PDF is damaged, so the tool cannot read it.",
   "broken-image": "This image is damaged, so the tool cannot read it.",
   "not-protected": "This PDF has no password, so there is nothing to unlock.",
-  "non-latin-text": "Latin text only for now. Letters such as Bangla cannot be written yet.",
+  "non-latin-text": "Latin and Bangla text only for now. This text cannot be written yet.",
   "image-too-large": "That size is too big for this browser. Choose a smaller size.",
   "invalid-options": `The tool got a setting it does not know. ${RELOAD}`,
   "malformed-message": `Something went wrong inside the tool. ${RELOAD}`,

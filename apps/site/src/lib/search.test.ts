@@ -25,8 +25,20 @@ describe("searchTools", () => {
 
   test("puts name matches before description matches", () => {
     const tools = [
-      { slug: "a", name: "Alpha", category: "pdf", description: "Works on a scan." },
-      { slug: "b", name: "Scan tool", category: "pdf", description: "Reads pages." },
+      {
+        slug: "a",
+        name: "Alpha",
+        category: "pdf",
+        description: "Works on a scan.",
+        relatedTools: [],
+      },
+      {
+        slug: "b",
+        name: "Scan tool",
+        category: "pdf",
+        description: "Reads pages.",
+        relatedTools: [],
+      },
     ] as const;
     const [group] = searchTools("scan", tools);
     expect(group?.tools.map((tool) => tool.name)).toEqual(["Scan tool", "Alpha"]);

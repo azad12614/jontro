@@ -6,6 +6,7 @@ import {
   PDFName,
   PDFNumber,
   PDFRawStream,
+  PDFRef,
   PDFStream,
   PDFString,
 } from "@cantoo/pdf-lib";
@@ -196,6 +197,88 @@ export function kilobytes(bytes: number): string {
   return bytes < 1024 * 1024
     ? `${String(Math.max(1, Math.round(bytes / 1024)))} KB`
     : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+/** Bytes taken by each category of stream content in the PDF. */
+interface SizeBreakdown {
+  readonly images: number;
+  readonly fonts: number;
+  readonly content: number;
+  readonly metadata: number;
+  readonly rest: number;
+  readonly total: number;
+}
+
+/** Tally stream bytes by category so the inspector can show what can shrink. */
+function sizeBreakdown(pdf: PDFDocument): SizeBreakdown {
+  let images = 0;
+  let fonts = 0;
+  let content = 0;
+  let metadata = 0;
+  let rest = 0;
+
+  const fontFiles = new Set<string>();
+  for (const [, object] of pdf.context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFDict)) continue;
+    if (object.lookupMaybe(PDFName.of("Type"), PDFName)?.decodeText() !== "Font") continue;
+    const descriptor = object.lookupMaybe(PDFName.of("FontDescriptor"), PDFDict);
+    if (descriptor === undefined) continue;
+    for (const key of ["FontFile", "FontFile2", "FontFile3"]) {
+      const ref = descriptor.lookupMaybe(PDFName.of(key), PDFRef);
+      if (ref !== undefined) fontFiles.add(ref.tag);
+    }
+  }
+
+  let metadataRef: PDFRef | undefined;
+  try {
+    const metadataObj = pdf.catalog.lookup(PDFName.of("Metadata"));
+    metadataRef = metadataObj instanceof PDFRef ? metadataObj : undefined;
+  } catch {
+    metadataRef = undefined;
+  }
+
+  for (const [ref, object] of pdf.context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFRawStream)) continue;
+    const size = object.contents.length;
+    const dict = object.dict;
+
+    const subtypeObj = dict.lookup(PDFName.of("Subtype"));
+    const subtype = subtypeObj instanceof PDFName ? subtypeObj.decodeText() : undefined;
+
+    if (subtype === "Image") {
+      images += size;
+    } else if (fontFiles.has(ref.tag)) {
+      fonts += size;
+    } else if (ref.tag === metadataRef?.tag) {
+      metadata += size;
+    } else if (subtype === "Type3") {
+      // Type3 fonts draw with content streams; count them as content.
+      content += size;
+    } else {
+      rest += size;
+    }
+  }
+
+  const total = images + fonts + content + metadata + rest;
+  return { images, fonts, content, metadata, rest, total };
+}
+
+/** The inspector's size breakdown rows. */
+export function sizeBreakdownRows(pdf: PDFDocument): [string, string][] {
+  const breakdown = sizeBreakdown(pdf);
+  const total = breakdown.total;
+  const share = (label: string, bytes: number): [string, string] => [
+    label,
+    bytes === 0 ? "None" : `${kilobytes(bytes)} (${String(Math.round((bytes / total) * 100))}%)`,
+  ];
+  return [
+    share("Images", breakdown.images),
+    share("Fonts", breakdown.fonts),
+    share("Page content", breakdown.content),
+    share("Metadata", breakdown.metadata),
+    share("Other", breakdown.rest),
+    ["Total", kilobytes(total)],
+  ];
 }
 
 /** The inspector's Hidden data rows, also shown by Remove metadata before and after its run. */

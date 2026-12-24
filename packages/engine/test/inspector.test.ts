@@ -37,6 +37,15 @@ test("hidden data: Info fields, XMP, document ID, embedded files, comment author
   expect((await report("incremental-update.pdf"))["Hidden data"]?.["Old saved versions"]).toBe("1");
 });
 
+test("size breakdown: images, fonts, content, metadata, rest, total", async () => {
+  const sections = await report("scanned.pdf");
+  const breakdown = sections["Size breakdown"];
+  expect(breakdown).toBeDefined();
+  const total = breakdown?.Total ?? "";
+  expect(total).toMatch(/\d+( KB| MB)/);
+  expect(breakdown?.Images).not.toBe("None");
+});
+
 test("a protected PDF shows File and Security only, and whether it needs a password", async () => {
   const restricted = await report("restricted.pdf");
   expect(Object.keys(restricted)).toEqual(["File", "Security"]);

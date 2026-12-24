@@ -1,7 +1,13 @@
 import { PDFArray, PDFDict, PDFDocument, PDFName, type PDFPage } from "@cantoo/pdf-lib";
 
 import type { WorkerTool } from "../worker/serve-tool";
-import { hiddenDataRows, kilobytes, pdfVersion, readEncryption } from "./read-pdf";
+import {
+  hiddenDataRows,
+  kilobytes,
+  pdfVersion,
+  readEncryption,
+  sizeBreakdownRows,
+} from "./read-pdf";
 
 /** One report section: a title and its rows of label and value, all plain text. */
 export interface ReportSection {
@@ -117,6 +123,10 @@ export async function inspectReport(
           : fonts.map(({ name, embedded }) => [name, embedded ? "Embedded" : "Not embedded"]),
     },
     security,
+    {
+      title: "Size breakdown",
+      rows: sizeBreakdownRows(pdf),
+    },
     {
       title: "Hidden data",
       rows: hiddenDataRows(pdf, bytes),
