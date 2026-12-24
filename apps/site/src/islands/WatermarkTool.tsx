@@ -1,13 +1,14 @@
 import {
   detectFileType,
-  firstNonLatin,
+  firstUnwritableStamp,
+  needsStampFont,
   outputName,
   readBytes,
   WATERMARK_COLORS,
   WATERMARK_SIZES,
 } from "@jontro/engine";
 import WatermarkWorker from "@jontro/engine/watermark/worker?worker";
-import { useCallback, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
@@ -35,6 +36,7 @@ import {
   SIZES,
 } from "@/lib/watermark";
 import { fieldLabel } from "@/islands/shell/styles";
+import { FONT_ERROR, loadStampFont } from "@/lib/pdf-fonts";
 
 const SCALES = [
   { value: 0.25, label: "25%" },
@@ -64,6 +66,8 @@ export function WatermarkTool() {
   const [place, setPlace] = useState(4);
   const opacityId = useId();
   const imageId = useId();
+  const [font, setFont] = useState<File | undefined>(undefined);
+  const [fontError, setFontError] = useState<string | undefined>(undefined);
   const { state, run, inspect, render, reset, dismiss } = useToolRunner(
     () => new WatermarkWorker(),
   );
@@ -81,6 +85,25 @@ export function WatermarkTool() {
     (pdf, page, width, rotation) => render("watermark-pdf", pdf, page, width, rotation),
     [render],
   );
+
+  // Load the Hind font when the text needs it, before any run. The cached promise means no second
+  // fetch, so the run makes 0 requests (runProof). A failed load shows an alert and blocks the run.
+  const needsFont = needsStampFont(text);
+  useEffect(() => {
+    if (!needsFont) {
+      setFont(undefined);
+      setFontError(undefined);
+      return;
+    }
+    void loadStampFont().then(
+      (loaded) => {
+        setFont(loaded);
+      },
+      () => {
+        setFontError(FONT_ERROR);
+      },
+    );
+  }, [needsFont]);
 
   /** Any change to the settings makes an old result stale. */
   const change =
@@ -107,10 +130,10 @@ export function WatermarkTool() {
 
   const count = pageCount ?? 0;
   const chosen = pagesInField(pages, count);
-  const stranger = firstNonLatin(text);
+  const stranger = firstUnwritableStamp(text);
   const textError =
     stranger !== undefined
-      ? `Latin text only for now. "${stranger}" cannot be written yet.`
+      ? `Latin and Bangla text only for now. "${stranger}" cannot be written yet.`
       : text.trim() === ""
         ? "Type the text of the mark."
         : undefined;
@@ -118,7 +141,10 @@ export function WatermarkTool() {
     file !== undefined &&
     pageCount !== undefined &&
     isValidPageRange(pages, count) &&
-    (kind === "text" ? textError === undefined : image !== undefined);
+    fontError === undefined &&
+    (kind === "text"
+      ? textError === undefined && (!needsFont || font !== undefined)
+      : image !== undefined);
   const common = { kind, pages, opacity: opacity / 100, angle, place };
   const previewPage = [...chosen].sort((a, b) => a - b)[0];
   const previewSize = previewPage === undefined ? undefined : info?.pageSizes?.[previewPage - 1];
@@ -154,6 +180,7 @@ export function WatermarkTool() {
             pageSize={previewSize}
             render={renderPage}
             mark={mark}
+            fontReady={!needsFont || font !== undefined}
           />
         )}
         {file !== undefined && pageCount !== undefined && (
@@ -179,8 +206,15 @@ export function WatermarkTool() {
             canRun={ready}
             onRun={() => {
               if (file === undefined) return;
-              const inputs =
-                kind === "image" && image !== undefined ? [file.file, image] : [file.file];
+              let inputs: [File] | [File, File];
+              if (kind === "image" && image !== undefined) {
+                inputs = [file.file, image];
+              } else if (needsFont) {
+                if (font === undefined) return;
+                inputs = [file.file, font];
+              } else {
+                inputs = [file.file];
+              }
               void run("watermark-pdf", options, inputs);
             }}
             onCancel={reset}

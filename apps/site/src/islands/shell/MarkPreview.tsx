@@ -1,4 +1,10 @@
-import { fitMark, HELVETICA_ASCENDER, type PageSize } from "@jontro/engine";
+import {
+  fitMark,
+  HELVETICA_ASCENDER,
+  HIND_SILIGURI_ASCENDER,
+  needsStampFont,
+  type PageSize,
+} from "@jontro/engine";
 import { useEffect, useState } from "react";
 
 import type { RenderPage } from "@/islands/shell/PageList";
@@ -24,11 +30,13 @@ export type PreviewMark = {
   | { readonly kind: "image"; readonly file: File; readonly scale: number }
 );
 
-/** The text's width in points, in the closest font the browser has to PDF's Helvetica. */
-function textWidth(text: string, size: number, bold: boolean): number {
+/** The text's width in points, measured with Helvetica unless `hind` names the loaded PDF font. */
+function textWidth(text: string, size: number, bold: boolean, hind: boolean): number {
   const context = document.createElement("canvas").getContext("2d");
   if (context === null) return text.length * size * 0.55;
-  context.font = `${bold ? "bold " : ""}100px Helvetica, Arial, sans-serif`;
+  context.font = `${hind ? "600" : bold ? "bold" : "normal"} 100px ${
+    hind ? "'Jontro Hind PDF'" : "Helvetica, Arial, sans-serif"
+  }`;
   return (context.measureText(text).width * size) / 100;
 }
 
@@ -58,7 +66,9 @@ function useImageMark(file: File | undefined) {
 
 /**
  * One page with the mark drawn over it (D-135): where it lands, how big, how strong and which way.
- * The engine's own layout places it. The browser's font stands in for Helvetica, so it is close, not exact.
+ * The engine's own layout places it. The browser's font stands in for Helvetica, so it is close, not
+ * exact. When the text needs Hind Siliguri, the preview waits for `fontReady` before drawing (the
+ * page loads the font first, so the run makes no request).
  */
 export function MarkPreview({
   file,
@@ -66,6 +76,7 @@ export function MarkPreview({
   pageSize,
   render,
   mark,
+  fontReady = true,
 }: {
   readonly file: File;
   readonly page: number;
@@ -73,30 +84,32 @@ export function MarkPreview({
   readonly render: RenderPage;
   /** Undefined while there is nothing to draw (no text, or no image yet). */
   readonly mark: PreviewMark | undefined;
+  /** True when the font for non-WinAnsi text has loaded. Only relevant when the text needs it. */
+  readonly fontReady?: boolean;
 }) {
   const { canvas, drawn } = usePageCanvas(file, page, render, WIDTH);
   const image = useImageMark(mark?.kind === "image" ? mark.file : undefined);
 
   let overlay = null;
-  if (mark !== undefined) {
-    const width =
-      mark.kind === "text"
-        ? textWidth(mark.text, mark.size, mark.bold)
-        : pageSize.width * mark.scale;
-    const height =
-      mark.kind === "text" ? mark.size * HELVETICA_ASCENDER : width * (image?.ratio ?? 0);
-    const { centreX, centreY, fit } = fitMark(pageSize, width, height, mark);
-    const [w, h] = [width * fit, height * fit];
-    // PDF turns anticlockwise from the lower left; SVG turns clockwise from the upper left.
-    const turn = `translate(${String(centreX)} ${String(pageSize.height - centreY)}) rotate(${String(-mark.angle)})`;
-    overlay =
-      mark.kind === "text" ? (
+  if (mark?.kind === "text") {
+    const needsFont = needsStampFont(mark.text);
+    if (needsFont && !fontReady) {
+      // Wait for the font: drawing with a fallback would cache the wrong glyphs (D-090).
+      overlay = null;
+    } else {
+      const width = textWidth(mark.text, mark.size, mark.bold, needsFont);
+      const height = mark.size * (needsFont ? HIND_SILIGURI_ASCENDER : HELVETICA_ASCENDER);
+      const { centreX, centreY, fit } = fitMark(pageSize, width, height, mark);
+      const [w, h] = [width * fit, height * fit];
+      // PDF turns anticlockwise from the lower left; SVG turns clockwise from the upper left.
+      const turn = `translate(${String(centreX)} ${String(pageSize.height - centreY)}) rotate(${String(-mark.angle)})`;
+      overlay = (
         <text
           transform={turn}
           y={h / 2}
           textAnchor="middle"
-          fontFamily="Helvetica, Arial, sans-serif"
-          fontWeight={mark.bold ? 700 : 400}
+          fontFamily={needsFont ? "'Jontro Hind PDF'" : "Helvetica, Arial, sans-serif"}
+          fontWeight={needsFont ? 600 : mark.bold ? 700 : 400}
           fontSize={mark.size * fit}
           textLength={w}
           lengthAdjust="spacingAndGlyphs"
@@ -106,20 +119,26 @@ export function MarkPreview({
         >
           {mark.text}
         </text>
-      ) : (
-        image && (
-          <image
-            href={image.url}
-            transform={turn}
-            x={-w / 2}
-            y={-h / 2}
-            width={w}
-            height={h}
-            opacity={mark.opacity}
-            data-mark=""
-          />
-        )
       );
+    }
+  } else if (mark !== undefined) {
+    const width = pageSize.width * mark.scale;
+    const height = width * (image?.ratio ?? 0);
+    const { centreX, centreY, fit } = fitMark(pageSize, width, height, mark);
+    const [w, h] = [width * fit, height * fit];
+    const turn = `translate(${String(centreX)} ${String(pageSize.height - centreY)}) rotate(${String(-mark.angle)})`;
+    overlay = image && (
+      <image
+        href={image.url}
+        transform={turn}
+        x={-w / 2}
+        y={-h / 2}
+        width={w}
+        height={h}
+        opacity={mark.opacity}
+        data-mark=""
+      />
+    );
   }
 
   return (

@@ -31,11 +31,16 @@ test("a text mark on chosen pages downloads", async ({ page }) => {
   expect((await download).suggestedFilename()).toBe("bookmarks-watermarked.pdf");
 });
 
-test("Bangla text is caught as it is typed, before the run", async ({ page }) => {
+test("Bangla text is accepted", async ({ page }) => {
   await addPdf(page, "hello.pdf");
   await page.getByRole("textbox", { name: "Text" }).fill("খসড়া");
-  await expect(page.getByText('Latin text only for now. "খ" cannot be written yet.')).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add watermark" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Add watermark" })).toBeEnabled();
+  await page.getByLabel("Red").check();
+  await page.getByRole("button", { name: "Top right" }).click();
+  await page.getByRole("button", { name: "Add watermark" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  expect((await download).suggestedFilename()).toBe("hello-watermarked.pdf");
 });
 
 test("an image mark takes a PNG, and refuses another file type on pick", async ({ page }) => {
@@ -61,7 +66,7 @@ test("the preview draws the mark where the settings put it", async ({ page }) =>
   await page.getByRole("button", { name: "Top left" }).click();
   await expect.poll(async () => (await mark.boundingBox())?.y).toBeLessThan(centre?.y ?? 0);
   await page.getByRole("textbox", { name: "Text" }).fill("গোপন");
-  await expect(mark).toHaveCount(0);
+  await expect(mark).toHaveText("গোপন");
 });
 
 test("a new file replaces the preview, and old previews do not pile up", async ({ page }) => {

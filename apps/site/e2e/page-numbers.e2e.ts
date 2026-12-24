@@ -33,13 +33,19 @@ test("the example follows the settings, and the numbered PDF downloads", async (
   expect((await download).suggestedFilename()).toBe("long-numbered.pdf");
 });
 
-test("non-Latin text and a bad start number are caught before the run", async ({ page }) => {
+test("Bangla text is accepted and a bad start number is caught before the run", async ({
+  page,
+}) => {
   await addPdf(page, "hello.pdf");
   const run = page.getByRole("button", { name: "Add page numbers" });
   await page.getByRole("textbox", { name: "Text before the number (optional)" }).fill("গোপন");
-  await expect(page.getByText('Latin text only for now. "গ" cannot be written yet.')).toBeVisible();
-  await expect(run).toBeDisabled();
-  await page.getByRole("textbox", { name: "Text before the number (optional)" }).fill("");
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect(page.getByRole("button", { name: "Download PDF" })).toBeEnabled();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  expect((await download).suggestedFilename()).toBe("hello-numbered.pdf");
+
   await page.getByRole("textbox", { name: "Start at" }).fill("x");
   await expect(page.getByText("A whole number from 0 to 999999.")).toBeVisible();
   await expect(run).toBeDisabled();

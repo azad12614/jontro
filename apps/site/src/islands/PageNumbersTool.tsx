@@ -1,12 +1,13 @@
 import {
-  firstNonLatin,
+  firstUnwritableStamp,
+  needsStampFont,
   outputName,
   STAMP_SIZES,
   type StampFormat,
   stampLine,
 } from "@jontro/engine";
 import PageNumbersWorker from "@jontro/engine/page-numbers/worker?worker";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
@@ -23,6 +24,7 @@ import { useToolRunner } from "@/islands/shell/useToolRunner";
 import { downloadPdf } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
 import { fieldText, pagesInField } from "@/lib/split";
+import { FONT_ERROR, loadStampFont } from "@/lib/pdf-fonts";
 
 type Size = "small" | "medium" | "large";
 
@@ -56,12 +58,12 @@ function today(): string {
   return `${String(now.getFullYear())}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-/** The Latin guard's message for a field, or undefined when its text can be written (D-036). */
+/** The guard's message for a field, or undefined when its text can be written (D-152). */
 function latinError(text: string): string | undefined {
-  const stranger = firstNonLatin(text);
+  const stranger = firstUnwritableStamp(text);
   return stranger === undefined
     ? undefined
-    : `Latin text only for now. "${stranger}" cannot be written yet.`;
+    : `Latin and Bangla text only for now. "${stranger}" cannot be written yet.`;
 }
 
 /**
@@ -78,6 +80,8 @@ export function PageNumbersTool() {
   const [start, setStart] = useState("1");
   const [place, setPlace] = useState(7);
   const [size, setSize] = useState<Size>("medium");
+  const [font, setFont] = useState<File | undefined>(undefined);
+  const [fontError, setFontError] = useState<string | undefined>(undefined);
   const { state, run, inspect, render, reset, dismiss } = useToolRunner(
     () => new PageNumbersWorker(),
   );
@@ -95,6 +99,27 @@ export function PageNumbersTool() {
     (pdf, page, width, rotation) => render("pdf-page-numbers", pdf, page, width, rotation),
     [render],
   );
+
+  // Load the Hind font when the stamp line needs it, before any run. The cached promise means no
+  // second fetch, so the run makes 0 requests (runProof). A failed load shows an alert and blocks
+  // the run. The prefix belongs to the same line as the text, so check them together.
+  const userText = text + (format === "bates" ? prefix : "");
+  const needsFont = needsStampFont(userText);
+  useEffect(() => {
+    if (!needsFont) {
+      setFont(undefined);
+      setFontError(undefined);
+      return;
+    }
+    void loadStampFont().then(
+      (loaded) => {
+        setFont(loaded);
+      },
+      () => {
+        setFontError(FONT_ERROR);
+      },
+    );
+  }, [needsFont]);
 
   /** Any change to the settings makes an old result stale. */
   const change =
@@ -128,9 +153,11 @@ export function PageNumbersTool() {
     file !== undefined &&
     pageCount !== undefined &&
     isValidPageRange(pages, count) &&
+    fontError === undefined &&
     startError === undefined &&
     textError === undefined &&
-    prefixError === undefined;
+    prefixError === undefined &&
+    (!needsFont || font !== undefined);
 
   return (
     <div className="flex flex-wrap items-start gap-6">
@@ -159,6 +186,7 @@ export function PageNumbersTool() {
                   }
                 : undefined
             }
+            fontReady={!needsFont || font !== undefined}
           />
         )}
         {file !== undefined && pageCount !== undefined && (
@@ -184,8 +212,15 @@ export function PageNumbersTool() {
             canRun={ready}
             onRun={() => {
               if (file === undefined) return;
+              let inputs: [File] | [File, File];
+              if (needsFont) {
+                if (font === undefined) return;
+                inputs = [file.file, font];
+              } else {
+                inputs = [file.file];
+              }
               const options = { ...stamp, pages, start: startNumber, place, size };
-              void run("pdf-page-numbers", options, [file.file]);
+              void run("pdf-page-numbers", options, inputs);
             }}
             onCancel={reset}
             downloadLabel="Download PDF"
