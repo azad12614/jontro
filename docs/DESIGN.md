@@ -306,7 +306,7 @@ Spacing uses an 8px rhythm with a 4px half step (s1 to s8). Groups inside a fram
 
 The home page must hold about 190 tools by v4, so it never lists every tool at once. Order: title and lead, the log strip (search is the header field only, D-124), a "Most used" band of 8 tools (same heading, 3px frame and ruled cells as a category band, with the category name in its ink under each tool instead of a numeral), then one full-width band per category, stacked in roadmap order. A band shows its first 8 tools as two rows of four numbered cells and a "See all N tools" link to the category page. In v1.x only PDF and Image are bands. Categories that are not built yet (Developer v2, Math v3, Office v4) follow as slim dashed rows with "Coming in vN" and no links. Adding a category adds one band and one menu column; nothing else moves, and bands never sit side by side.
 
-Tool pages carry a breadcrumb (category / tool) above the title and, from v1.x (D-122), a "Related tools" row at the end, so every page links sideways as the catalogue grows.
+Tool pages carry a breadcrumb (category / tool) above the title and a "Related tools" row at the end (D-122, shipped in v1.1), so every page links sideways as the catalogue grows.
 
 ### Named Rules
 **The Room To Grow Rule.** No surface may list categories or tools as fixed top-level links. The header holds exactly: brand, the All tools menu, search, How privacy works, and the theme switch. Growth happens inside the menu, the search and the category pages.
@@ -382,7 +382,7 @@ A collapsible `details` strip in the same slot on every page, under the tool fra
 A full-width section. Its head is one line: the name in condensed caps (30px), the count in mono, and "See all N tools" at the right, over a 3px rule in the category ink. Below it, the tool index: a 3px carbon frame of 1px ruled cells, each with a big numeral in the category ink, the tool name and one line of description. Not built yet: a slim row with a 1px dashed soft frame, the name, a few planned tools in the category ink, and "Coming in vN".
 
 ### Related Tools
-A row after the how-to: a label, then 4 outlined 44px links to nearby tools, then a dashed "All PDF tools" link. Not built in v1.0; it comes in v1.x (D-122).
+A row after the how-to: a label, then 4 outlined 44px links to nearby tools, then a dashed "All PDF tools" link. Built in v1.1 (D-122).
 
 ### Photo Stage
 Photos sit on the Mat inside a 3px frame (D-128). The 6 one-image tools show it in the input tray's place once an image is chosen: a header with the file name, the size in pixels and bytes in the data font, and the remove button, then the photo, at most 70% of the screen tall. Focus rings on it are amber. On narrow screens it stays at the top while the options scroll under it, the photo at most 35% of the screen tall. The crop box is a 2px white line with a 1px carbon outer line, square corner handles, thirds guides, and a 60% dim outside the selection. Blur and pixelate draws plain boxes (the line and handles, no dim, no thirds), each showing its effect live. Removing a file from the keyboard moves focus to the Add button.

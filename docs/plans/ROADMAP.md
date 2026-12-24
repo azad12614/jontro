@@ -1,10 +1,10 @@
 # Jontro: Version Roadmap
 
-Draft, 10 December 2026. Rough on purpose: only v1.0 is fixed. Decisions: D-025 (SemVer), D-026 (version map), D-027 (v1.0 list).
+Living roadmap. v1.0 is released; v1.1 is in progress; v1.2 to v1.4 are outlines. Set the steps and "done when" lines when each release starts. Decisions: D-025 (SemVer), D-026 (version map), D-027 (v1.0 list), D-151 (limits and mobile after v1.4).
 
 **Version rules (D-025):** major = a new tool group or platform. Minor = new tools in a group. Patch = fixes. Every release gets a git tag and a `CHANGELOG.md` entry.
 
-Feature numbers in brackets refer to `Profile/ideas/N09_free_browser_tools.md`.
+Feature numbers in brackets refer to N09, a private idea list. Ask the owner about N09 when you plan.
 
 ## v0.x: build (untagged)
 
@@ -65,21 +65,21 @@ One minor release per section, in this order (D-142).
 
 ### v1.1: fixes before v2, and page features
 
-The first four gaps come from the devil's advocate review. All of them ship before any v2 work starts (D-035).
+The gaps come from the devil's advocate review (D-035). One release, `v1.1.0`; the service worker update path stays deferred (D-150). Order inside v1.1: Non-Latin PDF stamps, then Compress PDF v2 steps 3 to 6. The 8 GB laptop limits test and the mobile pass moved to after v1.4 (D-151).
 
 | Item | Why | Plan |
 |---|---|---|
-| Compress PDF v2: works on text, mixed and screenshot PDFs, not only scans | The most-searched PDF tool. v1.0 re-encodes JPEG images only, so most text PDFs barely shrink [Guess] | `TECH.md`, "Compress PDF v2" |
-| Unicode text in PDF watermark, page numbers and stamps | pdf-lib's standard fonts are WinAnsi only, so Bangla and other non-Latin text fails [Claim] | v1.0 shows a clear "Latin text only for now" error (D-036). v1.x embeds a font with `@pdf-lib/fontkit`, subset. Self-hosted Noto or Hind Siliguri (OFL) |
-| Mobile pass on the v1.0 tools | Searches such as "compress image to 20kb" are often made on phones [Guess] | Test and tune on a mid-range phone: memory limits, touch targets, file pickers. Moved here from "Later" |
-| Service worker update path | A bad service worker can keep visitors on a broken old version | The kill switch ships in v1.0 (D-036). v1.x adds versioned caches and an "update ready" prompt |
+| Compress PDF v2: works on text, mixed and screenshot PDFs, not only scans | The most-searched PDF tool. v1.0 re-encodes JPEG images only, so most text PDFs barely shrink [Guess] | `TECH.md`, "Compress PDF v2". Steps 1 and 2 shipped 2026-12-24. Steps 3 to 6 remain: more image types, font subsetting (spike first), strong mode, presets and target size |
+| Unicode text in PDF watermark, page numbers and stamps | pdf-lib's standard fonts are WinAnsi only, so Bangla and other non-Latin text fails [Claim] | Active in v1.1. v1.0 shows a clear "Latin text only for now" error (D-036). Embed a self-hosted OFL TTF or OTF with `@pdf-lib/fontkit`, subset. Hind Siliguri 600, the same family as the image tools |
+| Service worker update path | A bad service worker can keep visitors on a broken old version | Deferred (D-150). The kill switch ships in v1.0 (D-036). Revisit on an actual stale-version report or a broken worker |
 
-Page features:
+Page features (shipped 2026-12-24):
 
-| Item | N09 | Why it waits |
+| Item | N09 | Status |
 |---|---|---|
-| FAQ on each tool page | | D-116. Shared questions plus a few per tool; the slot returns in `ToolLayout.astro` |
-| "Related tools" row on each tool page | | D-122. The design is in `DESIGN.md` (Related Tools) |
+| FAQ on homepage | | Shipped. D-116. Shared questions live on the home page; tool pages keep their how-to. |
+| "Related tools" row on each tool page | | Shipped. D-122. The design is in `DESIGN.md` (Related Tools). |
+| `llms.txt` | | Shipped. Static file at the site root. Verification of `sitemap.xml` and OG tags on the live domain still waits for the domain move (PLAN.md M4 step 9). |
 
 ### v1.2: new PDF tools
 
@@ -109,6 +109,15 @@ Page features:
 | AVIF input and output | 69, 70 | jSquash AVIF |
 | Own mozjpeg (C to WASM), upgrading both compress tools | | D-022. Own build pipeline |
 
+### After v1.4: limits and mobile
+
+Moved from v1.1 (D-151). Set the version and tag when this work starts.
+
+| Item | Why | Plan |
+|---|---|---|
+| 8 GB laptop limits test | Limits in `limits.ts` are estimates (D-126); a file known to crash the tab must be refused (D-118, D-123) | Test every tool on a mid-range laptop with 8 GB RAM and replace the estimates. Moved from v1.0 M4 step 7 |
+| Mobile pass on the v1.0 tools | Searches such as "compress image to 20kb" are often made on phones [Guess] | Test and tune on a mid-range phone: memory limits, touch targets, file pickers. Turn on the phone Lighthouse gate if it passes (D-119) |
+
 ## v2: developer tools
 
 About 90 N09 features (JSON, regex, JWT, hashes, encoders, SQL, ...). IT-Tools (GPL) is the strongest competitor, used for ideas only (D-008).
@@ -116,6 +125,7 @@ About 90 N09 features (JSON, regex, JWT, hashes, encoders, SQL, ...). IT-Tools (
 ## v3: math and utilities
 
 Calculators, unit converters, QR and barcodes, timers, generators.
+- `unaware-solver`: reconsider moving into jontro as a math/utilities tool when v3 planning starts (housekeeping stays out of v1.1; no archiving).
 
 ## v4: Office conversion
 

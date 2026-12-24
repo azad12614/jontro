@@ -36,14 +36,14 @@ Free PDF and image tools that run entirely in the browser. v1.0 has 27 tools (14
 - v1.0 tools and their "done when" lines: `plans/PRD.md` section 6. Later versions: `plans/ROADMAP.md`.
 - Desktop first. Pages must render on a phone, but tools are not tuned there (D-018).
 - Tool page JS under 100 KB gzipped before the engine loads, Lighthouse 90+ (D-013).
-- Accessible: keyboard and screen reader support on every control (Radix).
-- Open: domain (chosen at the last M4 step, D-113), the final logo. Max file sizes and batch limits: M4 step 7 (D-118, D-123). Visual style: settled (D-029).
+- Accessible: keyboard and screen reader support on every control.
+- Open: domain (chosen at the last M4 step, D-113), the final logo. Max file sizes and batch limits: 8 GB laptop test after v1.4 (D-118, D-123, D-151). Visual style: settled (D-029).
 
 ## Brand Commitments
 
 - Name: **Jontro** (যন্ত্র, Bangla for "machine" or "instrument"). D-001.
 - Honest limits: a tool says what it cannot do.
-- No logo, colours or type exist yet.
+- Visual system: `docs/DESIGN.md` (D-029): colours, type, and the crosshair mark with the JONTRO wordmark (D-087). A final logo is still open.
 
 ## Evidence on Hand
 

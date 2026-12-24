@@ -230,4 +230,4 @@ Google autocomplete (English, US) for the seed words behind the 27 tool slugs in
 - npm registry: `@cantoo/pdf-lib`, `qpdf-wasm-esm-embedded`, `@jsquash/*`, `@mediapipe/tasks-vision`, `onnxruntime-web`, `@huggingface/transformers`, `mupdf` (AGPL, out)
 - qpdf, DIS and U-2-Net LICENSE files on GitHub
 - Hugging Face model API: `Xenova/slimsam-77-uniform`, `onnx-community/BiRefNet_lite-ONNX`, `Xenova/modnet`, `onnx-community/ISNet-ONNX`, `briaai/RMBG-1.4`, `briaai/RMBG-2.0`
-- `Profile/ideas/N09_free_browser_tools.md` (feature numbers, MediaPipe sizes)
+- N09, a private idea list (feature numbers, MediaPipe sizes). Ask the owner about N09 when you plan.

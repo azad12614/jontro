@@ -108,6 +108,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | `lefthook.yml` | The pre-push hook |
 | `apps/site/astro.config.ts` | Astro, React, Tailwind, the meta CSP, and no Markdown highlighting (Shiki adds inline styles the CSP blocks) |
 | `apps/site/wrangler.jsonc` | The Cloudflare Worker: name `jontro`, static files from `dist/` only, `workers.dev` on, preview URLs off |
+| `patches/` | `bun patch` set for `@cantoo/fontkit` 2.0.12 (skip Bengali ো/ৌ decomposition), recorded in root package.json and bun.lock (D-154) |
 | `apps/site/components.json` | Where shadcn/ui parts go when a tool needs one (none in use since D-056) |
 | `apps/site/playwright.config.ts` | Browsers, the test port 4329, the test servers. On CI: one retry with a trace, and the HTML report (D-086). Firefox gets an empty `browser.download.viewableInternally.enabledTypes`: it saves a WebP and then opens it in a tab, and Playwright reports no download (M3 step 4a) |
 | `apps/site/lighthouserc.desktop.json`, `lighthouserc.mobile.json` | Lighthouse CI on every page in `dist/`: the desktop profile fails under 90 in any category, the phone profile only warns (D-119). The 404 page skips the SEO check, since it is `noindex` on purpose. Reports go to `.lighthouseci/`, never to a public upload |
@@ -151,6 +152,7 @@ jontro/
   packages/engine/        plain TypeScript, no React, no Astro
     src/pdf/              pdfjs.ts: the PDF.js wrapper (renderPage, readPageText, M2 step 1); open.ts: openPdf (refuses encrypted PDFs),
                           openWithPassword (Unlock) and copyLosses; page-ranges.ts: parsePageRanges (M2 step 3); mark-layout.ts (where a mark lands, shared with the preview, D-135); orientation.ts (draws an EXIF-turned JPG upright); then merge, split, compress, protect, ...
+                          stamp-font.ts and stamp-text.ts: Bangla/WinAnsi stamping for PDF Watermark and Page numbers (D-154); image-placements.ts: image mark layout; watermark.ts: mark layout shared with preview (D-135)
     src/image/            shared image parts: encode.ts (encodeImage fails if the browser returns another type), decode.ts (decodeImage), encode-output.ts (encodeOutput: JPEG background, WebP fallback), webp.ts, font.ts, canvas-limit.ts
     src/worker/           message protocol, runner (page side), serveTool (Worker side)
     src/output/           shared output rules: file names (suffix, unique, safe in a ZIP), preferSmaller (D-037),
@@ -165,7 +167,7 @@ jontro/
                             watermark: Watermark PDF; page-numbers: Page numbers
                             inspector: PDF inspector and the hidden data reader
                             remove-metadata: Remove PDF metadata
-                            compress: Compress PDF and the browser JPEG re-encoder
+                            compress: Compress PDF and the browser JPEG re-encoder, plus strong mode and the target-size search (`strong.ts`, `reencode.ts`)
                             convert: Convert image
                             crop-image: Crop image, with the turn and flip maths the page shares
                             resize: Resize image
@@ -235,6 +237,7 @@ Versions read from npm on 10 December 2026 **[Fact]**. Pin exact versions at set
 | Remove metadata | Own segment walker: delete EXIF, XMP, IPTC, comments and unknown chunks from JPEG, PNG and WebP, keep the profile and the orientation. Lossless, no re-encode | | Built in M3 step 6 (`src/image/*-metadata.ts`). D-020, D-104 |
 | OCR (v1.x) | Tesseract.js 7.0.0 | Apache-2.0 | Engine about 3.5 MB + 3 MB English data [Fact, N09] |
 | Remove background (v1.x, gated) | `@huggingface/transformers` 4.3.2 or `onnxruntime-web` 1.31.1, u2netp (4.6 MB) + SlimSAM (13.8 MB) | Apache-2.0, MIT | Quality test first |
+| Non-Latin PDF stamps (v1.1) | `@cantoo/pdf-lib` 2.11.1 with `@pdf-lib/fontkit` 2.0.12 | MIT | Subsets Hind Siliguri (OFL-1.1); patched to skip Bengali ো/ৌ decomposition (D-154). Hind Siliguri TTF bytes fetched from our own origin and handed to the Worker (D-090). |
 | ZIP output | `fflate` 0.8.3 | MIT | 0.8.4 was under 7 days old in M1 (global rule 22) |
 | High-quality resize | Canvas, halving step by step (`@jsquash/resize` not used, D-097) | Browser | One direct `drawImage` makes moiré in Firefox and WebKit; halving matches a box filter in all 3 [Fact, M3 step 1b] |
 | Read EXIF (to show it before removing) | Own reader, `src/image/exif.ts` | | Reads the fields we show (GPS, camera, lens, dates, software, author, copyright) and the orientation. `exif-reader` 2.0.3 was planned, but it needs Node's `Buffer` (D-104). `exifr` dropped (no release since 2021). D-020 |
@@ -283,7 +286,7 @@ Each one is a [Claim] until a spike or a test confirms it. Confirm it in the mil
 
 **Problem.** **[Fact, spike]** v1.0 re-encodes only `DCTDecode` (JPEG) images: 94% cut on a synthetic scan. Text PDFs, slide exports and screenshot PDFs gain little or nothing. Ghostscript, the usual tool, is AGPL and banned (D-008).
 
-**Steps, in order of value per hour.** Each step ships alone, and each one passes the gate below.
+**Steps, in order of value per hour.** Each step ships alone, and each one passes the gate below. Steps 1 to 3 shipped 2026-12-24 (size breakdown, lossless pass, Flate to JPEG by placed size, JPEG 2000 to JPEG and the grayscale option). Step 4 was skipped after its spike failed (D-153). Steps 5 (strong mode) and 6 (presets and target size) shipped 2026-12-24 (D-150).
 
 1. **Size breakdown first.** Reuse the PDF inspector: bytes taken by images, fonts, page content, metadata and the rest. Show it before compressing, with what can shrink. If nothing can, say "already small" instead of producing a 0% file. Low effort.
 2. **Lossless pass, for every PDF.**
@@ -308,6 +311,16 @@ Each one is a [Claim] until a spike or a test confirms it. Confirm it in the mil
 
 **Effort.** Steps 1 to 3: about 15 to 20 h. Step 4: about 10 to 15 h, after its spike. Steps 5 and 6: about 5 to 8 h [Estimate]. Own mozjpeg (D-022) makes every JPEG step smaller again.
 
+### Non-Latin text in PDF stamps (v1.1, D-035)
+
+**Problem.** **[Fact]** pdf-lib's standard fonts cover WinAnsi only. PDF Watermark and Page numbers reject text outside WinAnsi with the `non-latin-text` error (D-036). Image tools already write Bangla with Hind Siliguri (D-090).
+
+**Plan.** Embed a self-hosted OFL TTF or OTF with `@pdf-lib/fontkit` (MIT) and subset it (`embedFont` with `subset: true`). Use Hind Siliguri 600, the same family as the image tools. `@fontsource/hind-siliguri` ships woff2, which fontkit does not read, so add a TTF or OTF source under our own assets. The page fetches the font from our own origin and hands its bytes to the Worker, as image tools do (D-090), so the engine makes no request. Check the font against the license allowlist (OFL-1.1). Keep the `non-latin-text` guard for any PDF text tool without the font.
+
+**Tests.** A Bangla fixture through PDF Watermark and Page numbers (header, footer, date, Bates). Reopen the output in pdf-lib, PDF.js and poppler with the same page count and text. Playwright tests on both pages.
+
+**Effort.** About 4 to 6 h [Estimate].
+
 ### Library plan B
 
 Every library sits behind the engine's own functions (global rule 25), so a swap touches one folder.
@@ -320,7 +333,7 @@ Every library sits behind the engine's own functions (global rule 25), so a swap
 
 ## 4. Site design
 
-- One static page per tool at `/pdf/<slug>/` or `/images/<slug>/`, by its category (D-121), with a title, a description, a how-to and Schema.org `WebApplication` and `BreadcrumbList` data (D-117). The FAQ waits for v1.x (D-116). **[Guess]** for the exact content (PRD open question 4).
+- One static page per tool at `/pdf/<slug>/` or `/images/<slug>/`, by its category (D-121), with a title, a description, a how-to and Schema.org `WebApplication` and `BreadcrumbList` data (D-117). The FAQ lives on the home page in v1.1 (D-116). **[Guess]** for the exact content (PRD open question 4).
 - The page HTML holds the text for search. The React island holds the tool.
 - The engine Worker and its WASM files load when the page is idle, after first paint and before any file is added (D-052). The JS budget counts only what loads before the engine.
 - The service worker caches the shell, the islands and the engine after the first visit. Large models are cached only once used. Built in M1 (D-054): `apps/site/public/sw.js`, the kill switch `sw-kill-switch.js`, registration in `src/scripts/offline.ts`, tests in `e2e/offline.e2e.ts`.
@@ -460,7 +473,7 @@ Fixtures: real files (a scanned PDF, an encrypted PDF, a form PDF, a phone HEIC 
 | `apps/site/e2e/webp.e2e.ts` | Through `encodeOutput`, in our Worker in all 3 browsers: the forced `@jsquash/webp` fallback keeps colour and transparency and loads one `.wasm` file from our own origin (M3 step 1, D-089, D-096); a JPEG gets white behind transparent areas (M3 step 3, D-037) |
 | `apps/site/e2e/pdfjs.e2e.ts` | PDF.js draws and reads a page inside our Worker in all 3 browsers, and that Worker may compile WASM (D-062, D-063); Helvetica without Liberation makes no request; JPEG 2000 decodes with `openjpeg.wasm` from `/pdfjs/`; a restricted PDF is refused (D-066, D-068) |
 | `apps/site/e2e/category.e2e.ts`, `home.e2e.ts`, `privacy-credits.e2e.ts` | The M4 pages: each category page lists its tools in registry order, the tool page breadcrumb links to its category, and each tool page carries its Schema.org data (D-117); the home page bands; the privacy page shows the sent CSP and the credits list every license (D-125) |
-| `apps/site/e2e/phone.e2e.ts` | Every page in the sitemap at 360px wide: an `h1` shows and nothing scrolls sideways (M4 step 7) |
+| `apps/site/e2e/phone.e2e.ts` | Every page in the sitemap at 360px wide: an `h1` shows and nothing scrolls sideways (M4 step 7; mobile pass after v1.4, D-151) |
 | `apps/site/e2e/layout.e2e.ts` | The M4 step 8b layout: the Photo Stage takes the tray's place on the 6 one-image tools and Remove brings it back (D-128); the side panel keeps its key in view on a 1366 x 768 screen (D-129); pages show 4 or more across, and on a phone the list has no inner scroll and its sticky row leads to the options (D-133) |
 | `apps/site/e2e/seo.e2e.ts` | A tool page's canonical link and Open Graph tags with its category image; the share images, the sitemap and robots.txt are served (D-115) |
 | `scripts/check-em-dash.test.ts` | Em dash lines are found and numbered, en dash and hyphen pass, binary files are skipped |
