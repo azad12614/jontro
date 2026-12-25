@@ -49,8 +49,9 @@ export async function openWithPassword(
     return readable(await PDFDocument.load(bytes, { password, updateMetadata: false }));
   } catch (error) {
     // shortcut: pdf-lib reports a wrong password only as a plain Error message, so it is matched by
-    // text. The fixture tests fail if an update renames it.
-    if (error instanceof Error && error.message === "Password incorrect") {
+    // text. Match loosely so a reworded message still surfaces as wrong-password instead of
+    // silently becoming broken-pdf.
+    if (error instanceof Error && /password/i.test(error.message)) {
       return { ok: false, error: { kind: "wrong-password" } };
     }
     return { ok: false, error: { kind: "broken-pdf" } };
