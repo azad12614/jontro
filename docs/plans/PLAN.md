@@ -25,7 +25,7 @@ v1.0.0 is released on the `workers.dev` address (D-140). One step of milestone M
 
 The PDF gaps come from the devil's advocate review (D-035). All work stays under one `v1.1.0` release (D-150). Do the steps in this order.
 
-**Progress:** v1.1 in progress. Steps shipped: Non-Latin text, Compress PDF v2 (steps 1, 2, 3, 5, 6; step 4 skipped), FAQ on homepage, Related tools row, llms.txt. Service worker update path deferred (D-150). Next: edits and fixes after testing.
+**Progress:** v1.1 done. Steps shipped: Non-Latin text, Compress PDF v2 (steps 1, 2, 3, 5, 6; step 4 skipped), FAQ on homepage, Related tools row, llms.txt, edits and fixes (wrong-password match in open.ts). Service worker update path deferred (D-150). Ready to tag `v1.1.0`.
 
 **[Estimate]** Each step is one commit and under about 400 changed lines; split a step that grows past that.
 

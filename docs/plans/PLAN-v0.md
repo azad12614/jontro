@@ -154,7 +154,7 @@ Compress (with target size), resize, convert, crop/rotate/flip, remove metadata 
 
 **Plan agreed (12 December 2026):** D-113 to D-124. Revised during the build: D-125 to D-133.
 
-**Progress:** steps 1 to 6 and 8 are done (13 December 2026). Step 7 is built and waits for the laptop test. v1.0.0 is released on `workers.dev` (D-140). Step 9 waits for the domain. M4 stays open, and the site stays live on `workers.dev`.
+**Progress:** steps 1 to 6 and 8 are done (13 December 2026). Step 7 (laptop limits test) moved to after v1.4 (D-151). v1.0.0 is released on `workers.dev` (D-140). Step 9 waits for the domain. M4 stays open, and the site stays live on `workers.dev`.
 
 **[Estimate]** With the feasibility factor (1.3 to 1.5), about 26 to 30 h. Steps are in order, shared parts first. Each step is one commit and under about 400 changed lines; split a step that grows past that.
 

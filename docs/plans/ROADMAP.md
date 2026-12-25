@@ -1,6 +1,6 @@
 # Jontro: Version Roadmap
 
-Living roadmap. v1.0 is released; v1.1 is in progress; v1.2 to v1.4 are outlines. Set the steps and "done when" lines when each release starts. Decisions: D-025 (SemVer), D-026 (version map), D-027 (v1.0 list), D-151 (limits and mobile after v1.4).
+Living roadmap. v1.0 is released; v1.1 is released (`v1.1.0`, 2026-12-24); v1.2 to v1.4 are outlines. Set the steps and "done when" lines when each release starts. Decisions: D-025 (SemVer), D-026 (version map), D-027 (v1.0 list), D-151 (limits and mobile after v1.4).
 
 **Version rules (D-025):** major = a new tool group or platform. Minor = new tools in a group. Patch = fixes. Every release gets a git tag and a `CHANGELOG.md` entry.
 
@@ -69,8 +69,8 @@ The gaps come from the devil's advocate review (D-035). One release, `v1.1.0`; t
 
 | Item | Why | Plan |
 |---|---|---|
-| Compress PDF v2: works on text, mixed and screenshot PDFs, not only scans | The most-searched PDF tool. v1.0 re-encodes JPEG images only, so most text PDFs barely shrink [Guess] | `TECH.md`, "Compress PDF v2". Steps 1 and 2 shipped 2026-12-24. Steps 3 to 6 remain: more image types, font subsetting (spike first), strong mode, presets and target size |
-| Unicode text in PDF watermark, page numbers and stamps | pdf-lib's standard fonts are WinAnsi only, so Bangla and other non-Latin text fails [Claim] | Active in v1.1. v1.0 shows a clear "Latin text only for now" error (D-036). Embed a self-hosted OFL TTF or OTF with `@pdf-lib/fontkit`, subset. Hind Siliguri 600, the same family as the image tools |
+| Compress PDF v2: works on text, mixed and screenshot PDFs, not only scans | The most-searched PDF tool. v1.0 re-encodes JPEG images only, so most text PDFs barely shrink [Guess] | `TECH.md`, "Compress PDF v2". Steps 1 to 3, 5, 6 shipped 2026-12-24 (size breakdown, lossless pass, Flate-to-JPEG, downsampling by placed size, JPEG 2000 to JPEG, grayscale, strong mode, presets and target size). Step 4 skipped after HarfBuzz spike failed (D-153). |
+| Unicode text in PDF watermark, page numbers and stamps | pdf-lib's standard fonts are WinAnsi only, so Bangla and other non-Latin text fails [Claim] | Shipped in v1.1.0. Embed a self-hosted OFL TTF or OTF with `@pdf-lib/fontkit`, subset. Hind Siliguri 600, the same family as the image tools. Fontkit patch for Bengali ো/ৌ (D-154). |
 | Service worker update path | A bad service worker can keep visitors on a broken old version | Deferred (D-150). The kill switch ships in v1.0 (D-036). Revisit on an actual stale-version report or a broken worker |
 
 Page features (shipped 2026-12-24):
