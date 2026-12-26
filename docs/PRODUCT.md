@@ -18,7 +18,7 @@ Global, English-speaking desktop users (D-003, D-018) who have a sensitive file,
 
 ## Product Purpose
 
-Free PDF and image tools that run entirely in the browser. v1.0 has 27 tools (14 PDF, 13 image, D-027). The goal for the first 6 months is a portfolio project, with no ads at launch (D-002). No success metrics are set (D-015).
+Free PDF and image tools that run entirely in the browser. v1.0 has 27 tools (14 PDF, 13 image, D-027); v1.1.0 added fixes and page features on top, no new tools. The goal for the first 6 months is a portfolio project, with no ads at launch (D-002). No success metrics are set (D-015).
 
 ## Positioning
 
@@ -43,7 +43,7 @@ Free PDF and image tools that run entirely in the browser. v1.0 has 27 tools (14
 
 - Name: **Jontro** (যন্ত্র, Bangla for "machine" or "instrument"). D-001.
 - Honest limits: a tool says what it cannot do.
-- Visual system: `docs/DESIGN.md` (D-029): colours, type, and the crosshair mark with the JONTRO wordmark (D-087). A final logo is still open.
+- Visual system: `docs/DESIGN.md` (D-029): colours, type, and the crosshair mark with the JONTRO wordmark (D-087). The final logo is confirmed.
 
 ## Evidence on Hand
 

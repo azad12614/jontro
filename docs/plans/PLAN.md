@@ -25,7 +25,7 @@ v1.0.0 is released on the `workers.dev` address (D-140). One step of milestone M
 
 The PDF gaps come from the devil's advocate review (D-035). All work stays under one `v1.1.0` release (D-150). Do the steps in this order.
 
-**Progress:** v1.1 done. Steps shipped: Non-Latin text, Compress PDF v2 (steps 1, 2, 3, 5, 6; step 4 skipped), FAQ on homepage, Related tools row, llms.txt, edits and fixes (wrong-password match in open.ts). Service worker update path deferred (D-150). Ready to tag `v1.1.0`.
+**Progress:** v1.1 done. Steps shipped: Non-Latin text, Compress PDF v2 (steps 1, 2, 3, 5, 6; step 4 skipped), FAQ on homepage, Related tools row, llms.txt, edits and fixes (wrong-password match in open.ts). Service worker update path deferred (D-150). `v1.1.0` is tagged and pushed to origin; `CHANGELOG.md` is dated 2026-12-24.
 
 **[Estimate]** Each step is one commit and under about 400 changed lines; split a step that grows past that.
 
@@ -35,17 +35,30 @@ The PDF gaps come from the devil's advocate review (D-035). All work stays under
 4. **FAQ on homepage.** Shipped 2026-12-24. Every tool page keeps its how-to; the shared FAQ lives on the home page only.
 5. **"Related tools" row (D-122).** Shipped 2026-12-24. Every tool page shows the row from `DESIGN.md`.
 6. **`llms.txt`.** Shipped 2026-12-24. `llms.txt` exists at the site root, and the three share images have alt text checked.
-7. **Service worker update path.** Deferred in v1.1 (D-150). The kill switch is already deployed (`sw.js`, D-036). Revisit on an actual stale-version report or a broken worker.
 
-**Done when:** every active step above passes the full gate, and `v1.1.0` is tagged with the date in `CHANGELOG.md`.
+**Done when:** every step above is shipped, `v1.1.0` is tagged with the date in `CHANGELOG.md`. The service worker update path stays deferred (D-150) and is revisited on an actual stale-version report or a broken worker.
 
 ## v1.2: new PDF tools
 
-Sign, Fill forms, Edit, Redact, N-up and booklet.
+Six new PDF tools (D-142): Sign, Fill forms, Edit, Redact, N-up and Booklet. Steps 1 to 4 share one PDF preview with a transparent overlay (render page with PDF.js, interact on the overlay, convert coords to PDF points, bake into the PDF with pdf-lib). Steps 5 and 6 are pure imposition (embed source pages as Form XObjects, draw into grid or printer spreads); text stays selectable because nothing is rasterised.
 
 **Progress:** not started.
 
-**Done when:** set when the release starts.
+1. **Shared PDF preview with overlay.** `OverlayPreview` (one shared component): render a page with PDF.js on canvas, draw a mark on a transparent SVG overlay above it (PDF points, lower-left origin, Y flipped), then bake into the real PDF with pdf-lib. Built for Sign in step 2; extracted as shared when Fill or Edit needs it (Rule of Three — no shared overlay without a caller).
+
+2. **Sign PDF.** One PDF plus one PNG signature. Signature source: type text (rendered to a canvas PNG client-side), draw on a canvas (to PNG), or upload a PNG — all produce a PNG the engine embeds. Placement: drag the signature on the preview overlay, with X/Y/width/height inputs that stay in sync both ways (drag updates the numbers; typing moves the mark). Engine test on a real fixture; Playwright test.
+
+3. **Fill PDF forms.** All pdf-lib field types (text, checkbox, button, radio group, dropdown, option list); fill on the page preview; flatten option; bake into the PDF. Engine test on a real fixture; Playwright test.
+
+4. **Edit PDF.** Add text, shapes (rectangle, ellipse, line, arrow) and images (PNG/JPG/WebP) to any page; bake into the PDF. Engine test on a real fixture; Playwright test.
+
+5. **Redact PDF.** Draw redaction boxes on the page preview; draw opaque boxes into the real PDF with pdf-lib; compliance report listing what was redacted per page. Cover-up, not real removal (pdf-lib cannot delete existing text operators). Engine test on a real fixture; Playwright test.
+
+6. **N-up.** Place 2, 4, 6, 9 or 16 source pages per sheet in reading order; scale each page to fit its cell without distortion; margins and gutter options; embed pages as Form XObjects with pdf-lib so text stays selectable. Engine test on a real fixture; Playwright test.
+
+7. **Booklet.** Reorder pages into printer spreads for saddle-stitch folding; 2-up on landscape sheets; blank-page padding to a multiple of 4; duplex orientation. Engine test on a real fixture; Playwright test.
+
+**Done when:** all seven steps pass the full gate (engine test on a real fixture + Playwright test in 3 browsers), each tool page stays under 100 KB of JavaScript before the engine loads (D-034), `v1.2.0` is tagged with the date in `CHANGELOG.md`.
 
 ## v1.3: new image tools
 
@@ -57,11 +70,17 @@ Remove background (with the 10-photo gate), ID and passport photo, more filters,
 
 ## v1.4: formats and engines
 
-OCR, HEIC input, AVIF input and output, own mozjpeg.
+OCR (image and PDF), HEIC input, AVIF input and output, own mozjpeg (upgrading both compress tools). Every tool page gets a "How to use" box with details — what it does, what inputs it accepts, and what the output looks like — so a first-time visitor can run the tool without reading anything else.
 
 **Progress:** not started.
 
-**Done when:** set when the release starts.
+1. **OCR.** OCR for image and PDF inputs (Tesseract.js). Engine test on a real fixture; Playwright test.
+2. **HEIC input.** Read HEIC images via libheif WASM (loaded separately, never bundled, D-023). Engine test on a real fixture; Playwright test.
+3. **AVIF input and output.** Decode and encode AVIF via jSquash AVIF. Engine test on a real fixture; Playwright test.
+4. **Own mozjpeg.** Build mozjpeg to WASM with Emscripten in Docker; upgrade both compress tools (PDF and image) to use it. D-022. Own build pipeline.
+5. **How to use box on every page.** Each tool page gets a collapsible "How to use" box: what the tool does, accepted input types, output format, and any limits (file size, page count). Shares the same markup across all tool pages. Engine test not needed (UI only); Playwright test checks the box renders with correct text.
+
+**Done when:** all four format/engine steps pass the full gate (engine test on a real fixture + Playwright test in 3 browsers), every tool page has a working "How to use" box, `v1.4.0` is tagged with the date in `CHANGELOG.md`.
 
 ## After v1.4: limits and mobile
 

@@ -19,7 +19,7 @@ Tags as in `PRD.md`: **[Fact]**, **[Claim]**, **[Estimate]**, **[Guess]**.
 | Tests | Bun test, Playwright, Lighthouse CI | D-013 |
 | License | MIT | D-008 |
 
-**[Fact, spike 10 December 2026]** Astro 7.4.14 with `@astrojs/react` 7.1.9 and React 19.3.1 builds on Bun 1.3.14 (`bun --bun run build`, about 1.3 s for one page). Astro 7.5.0 came out the same day, so it waits for the 7-day rule.
+**[Fact, spike 10 December 2026]** Astro 7.4.14 with `@astrojs/react` 7.1.9 and React 19.3.1 builds on Bun 1.3.14 (`bun --bun run build`, about 1.3 s for one page). Astro 7.5.0 came out the same day; its 7-day wait has passed but the site is still on 7.4.14.
 
 **[Fact, spike]** JS on a page with one tiny React island: **about 69 KB gzipped** (React runtime 65.6 KB, Astro glue 3 KB, island 0.4 KB). The same page with Preact in compat mode: **about 12 KB gzipped**. See section 10 and D-017.
 

@@ -142,8 +142,8 @@ Settle these while building, and log each answer in `DECISIONS.md`.
 1. Domain: `jontro.app`, `jontro.dev` or `jontro.tools` resolved at M4 step 9 (D-113). The domain move is pending; `workers.dev` stays live in the meantime.
 2. Max file size per tool settled: soft (warn) and hard (refuse) limit per category, measured in the 8 GB laptop test after v1.4 (D-118, D-151). Shipped with estimated values until the laptop test (D-126).
 3. Batch limits settled: a measured file count and total size per category, from the 8 GB laptop test after v1.4 (D-123, D-151). Shipped with estimated values until the laptop test (D-126).
-4. Text on each tool page settled: the how-to and the box ship in v1.0, the FAQ on the home page in v1.1 (D-116).
-5. Visual style: settled (D-029, `../DESIGN.md`). Logo: a crosshair mark and the JONTRO wordmark, with no Bangla word in the header (D-087); a final logo is still open.
+4. Text on each tool page settled: the how-to and the box ship in v1.0, the FAQ on the home page shipped in v1.1 (D-116).
+5. Visual style: settled (D-029, `../DESIGN.md`). Logo: a crosshair mark and the JONTRO wordmark, with no Bangla word in the header (D-087); the final logo is confirmed.
 6. Team and hours (left open on purpose).
 7. The language for further custom WASM beyond mozjpeg. mozjpeg itself is C, built with Emscripten (D-022). Others stay open (D-007).
 8. When the mobile version comes, and what it changes (D-018). Planned for after v1.4 (D-151).

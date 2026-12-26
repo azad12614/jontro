@@ -4,7 +4,7 @@
 
 Free PDF and image tools that run inside your browser. Your file never leaves your device: no sign-up, no upload, no server.
 
-> Status: **v1.0.0 is released. v1.1 is in progress and not tagged yet: FAQ, Related tools and `llms.txt` are live; Non-Latin PDF stamps and Compress PDF v2 steps 3 to 6 remain.** M4 (launch) stays open for the domain. The file limits are estimates until the 8 GB laptop test after v1.4 (D-126, D-151). A push to `main` deploys to https://jontro.azad-jishan2003.workers.dev after the checks pass: the home page, a page per category, the privacy and credits pages, and all 27 tools under `/pdf/` and `/images/`. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
+> Status: **v1.0.0 and v1.1.0 are released and tagged. v1.1 added FAQ, Related tools and `llms.txt`, Non-Latin PDF stamps, and Compress PDF v2 steps 3 to 6.** M4 (launch) stays open for the domain. The file limits are estimates until the 8 GB laptop test after v1.4 (D-126, D-151). A push to `main` deploys to https://jontro.azad-jishan2003.workers.dev after the checks pass: the home page, a page per category, the privacy and credits pages, and all 27 tools under `/pdf/` and `/images/`. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
 
 ## Why Jontro
 
