@@ -183,6 +183,13 @@ export const TOOLS: readonly Tool[] = [
     description: "See the version, pages, sizes, fonts and encryption.",
     relatedTools: ["remove-pdf-metadata", "pdf-to-text"],
   },
+  {
+    slug: "sign-pdf",
+    name: "Sign PDF",
+    category: "pdf",
+    description: "Place a PNG signature on the pages of a PDF.",
+    relatedTools: ["protect-pdf", "pdf-inspector"],
+  },
   // Image (13)
   {
     slug: "compress-image",

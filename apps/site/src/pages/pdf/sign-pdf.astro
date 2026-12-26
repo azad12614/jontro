@@ -1,0 +1,19 @@
+---
+// Sign PDF (PLAN.md v1.2 step 2). Engine done; site side built here.
+import { SignTool } from "@/islands/SignTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Sign PDF"
+  description="Place a PNG signature on the pages of a PDF, at a position you choose. Free, and it runs in your browser: your files are never uploaded."
+  lead="Sign a PDF by placing your signature image on the pages you choose."
+  limits="one PDF at a time, plus one PNG signature. Protected PDFs must be unlocked first. Position is set in points from the lower-left corner of each page."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Choose a PNG signature, then set X, Y, width and height in points.",
+    "Press Sign PDF, then download the signed PDF.",
+  ]}
+>
+  <SignTool client:load />
+</ToolLayout>

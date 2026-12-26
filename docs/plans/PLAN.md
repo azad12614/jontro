@@ -42,11 +42,11 @@ The PDF gaps come from the devil's advocate review (D-035). All work stays under
 
 Six new PDF tools (D-142): Sign, Fill forms, Edit, Redact, N-up and Booklet. Steps 1 to 4 share one PDF preview with a transparent overlay (render page with PDF.js, interact on the overlay, convert coords to PDF points, bake into the PDF with pdf-lib). Steps 5 and 6 are pure imposition (embed source pages as Form XObjects, draw into grid or printer spreads); text stays selectable because nothing is rasterised.
 
-**Progress:** not started.
+**Progress:** step 1 done; step 2 done (engine done; site done).
 
-1. **Shared PDF preview with overlay.** `OverlayPreview` (one shared component): render a page with PDF.js on canvas, draw a mark on a transparent SVG overlay above it (PDF points, lower-left origin, Y flipped), then bake into the real PDF with pdf-lib. Built for Sign in step 2; extracted as shared when Fill or Edit needs it (Rule of Three — no shared overlay without a caller).
+1. **Shared PDF preview with overlay.** `OverlayPreview` (one shared component): render a page with PDF.js on canvas, draw a mark on a transparent SVG overlay above it (PDF points, lower-left origin, Y flipped), then bake into the real PDF with pdf-lib. Built for Sign in step 2; extracted as shared when Fill or Edit needs it (Rule of Three — no shared overlay without a caller). Done.
 
-2. **Sign PDF.** One PDF plus one PNG signature. Signature source: type text (rendered to a canvas PNG client-side), draw on a canvas (to PNG), or upload a PNG — all produce a PNG the engine embeds. Placement: drag the signature on the preview overlay, with X/Y/width/height inputs that stay in sync both ways (drag updates the numbers; typing moves the mark). Engine test on a real fixture; Playwright test.
+2. **Sign PDF.** One PDF plus one PNG signature. Signature source: type text (rendered to a canvas PNG client-side), draw on a canvas (to PNG), or upload a PNG — all produce a PNG the engine embeds. Placement: drag the signature on the preview overlay, with X/Y/width/height inputs that stay in sync both ways (drag updates the numbers; typing moves the mark). Engine test on a real fixture; Playwright test. Done.
 
 3. **Fill PDF forms.** All pdf-lib field types (text, checkbox, button, radio group, dropdown, option list); fill on the page preview; flatten option; bake into the PDF. Engine test on a real fixture; Playwright test.
 
