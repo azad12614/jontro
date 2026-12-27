@@ -50,6 +50,8 @@ export interface FileInfo {
   readonly hiddenData?: readonly (readonly [string, string])[];
   /** Watermark and page numbers only: each page's size as shown, in points, for the preview. */
   readonly pageSizes?: readonly PageSize[];
+  /** Fill forms only: each form field's name and type, for the site's field UI. */
+  readonly formFields?: readonly { readonly name: string; readonly type: string }[];
 }
 
 export interface PageSize {
@@ -144,25 +146,38 @@ function parseFileInfo(value: unknown): Parsed<FileInfo> {
     if (loss === undefined) return { ok: false };
     losses.push(loss);
   }
-  if ("pageSizes" in value) {
+  const info: { pageCount: number; losses: CopyLoss[]; pageSizes?: readonly PageSize[]; hiddenData?: readonly (readonly [string, string])[]; formFields?: readonly { readonly name: string; readonly type: string }[] } = {
+    pageCount,
+    losses,
+  };
+  if ("pageSizes" in value && value.pageSizes !== undefined) {
     const pageSizes = parsePageSizes(value.pageSizes);
-    return pageSizes.ok
-      ? { ok: true, value: { pageCount, losses, pageSizes: pageSizes.value } }
-      : { ok: false };
+    if (!pageSizes.ok) return { ok: false };
+    info.pageSizes = pageSizes.value;
   }
-  if (!("hiddenData" in value) || value.hiddenData === undefined) {
-    return { ok: true, value: { pageCount, losses } };
+  if ("hiddenData" in value && value.hiddenData !== undefined) {
+    if (!Array.isArray(value.hiddenData)) return { ok: false };
+    const hiddenData: [string, string][] = [];
+    for (const row of value.hiddenData) {
+      if (!Array.isArray(row) || row.length !== 2) return { ok: false };
+      const [label, text] = row;
+      if (typeof label !== "string" || typeof text !== "string") return { ok: false };
+      hiddenData.push([label, text]);
+    }
+    info.hiddenData = hiddenData;
   }
-  if (!Array.isArray(value.hiddenData)) return { ok: false };
-  const hiddenData: [string, string][] = [];
-  for (const row of value.hiddenData) {
-    if (!Array.isArray(row) || row.length !== 2) return { ok: false };
-    const label: unknown = row[0];
-    const text: unknown = row[1];
-    if (typeof label !== "string" || typeof text !== "string") return { ok: false };
-    hiddenData.push([label, text]);
+  if ("formFields" in value && value.formFields !== undefined) {
+    if (!Array.isArray(value.formFields)) return { ok: false };
+    const formFields: { readonly name: string; readonly type: string }[] = [];
+    for (const item of value.formFields) {
+      if (typeof item !== "object" || item === null) return { ok: false };
+      if (!("name" in item) || !("type" in item)) return { ok: false };
+      if (typeof item.name !== "string" || typeof item.type !== "string") return { ok: false };
+      formFields.push({ name: item.name, type: item.type });
+    }
+    info.formFields = formFields;
   }
-  return { ok: true, value: { pageCount, losses, hiddenData } };
+  return { ok: true, value: info as FileInfo };
 }
 
 const REQUEST_TYPES = ["run", "inspect", "render"] as const;

@@ -59,4 +59,5 @@ export { firstUnwritable, fontFamilies, TEXT_FONTS, type TextFont } from "./imag
 export { renderText, type TextSettings } from "./add-text/text-layout";
 export { ICO_SIZES, PNG_SIZES } from "./favicon/favicon";
 export { dataUrl, toBase64 } from "./base64/base64";
+export { fillFormTool } from "./fill-form/fill-form";
 export { signTool } from "./sign/sign";
