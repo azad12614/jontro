@@ -61,4 +61,5 @@ export { ICO_SIZES, PNG_SIZES } from "./favicon/favicon";
 export { dataUrl, toBase64 } from "./base64/base64";
 export { fillFormTool } from "./fill-form/fill-form";
 export { editTool, type EditColor, type EditSpec, type EditOptions } from "./edit/edit";
+export { redactTool, type RedactBox, type RedactOptions } from "./redact/redact";
 export { signTool } from "./sign/sign";
