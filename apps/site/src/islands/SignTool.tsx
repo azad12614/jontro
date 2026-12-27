@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CopyLossNote } from "@/islands/shell/CopyLossNote";
 import { InputTray } from "@/islands/shell/InputTray";
-import { OverlayPreview, type OverlayMark } from "@/islands/shell/OverlayPreview";
+import { OverlayPreview } from "@/islands/shell/OverlayPreview";
 import { filePages, PageList, type RenderPage } from "@/islands/shell/PageList";
 import { PageRangeField, isValidPageRange } from "@/islands/shell/PageRangeField";
 import { RadioGroup } from "@/islands/shell/RadioGroup";
@@ -160,10 +160,10 @@ export function SignTool() {
     signatureError === undefined &&
     positionError === undefined &&
     isValidPageRange(pages, count);
-  const mark: OverlayMark =
+  const mark =
     signatureFile === undefined
       ? undefined
-      : { kind: "image", file: signatureFile, x, y, width, height };
+      : ({ kind: "image", file: signatureFile, x, y, width, height } as const);
   const options = { pages, x, y, width, height };
 
   /** Drag on the overlay moves the mark and updates the numeric inputs. */
@@ -236,7 +236,7 @@ export function SignTool() {
               page={firstChosen}
               pageSize={firstChosenSize}
               render={renderPage}
-              mark={mark}
+              marks={mark === undefined ? [] : [mark]}
               onPositionChange={onPositionChange}
             />
             <PageList

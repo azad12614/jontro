@@ -1,0 +1,19 @@
+---
+// Fill PDF forms (PLAN.md v1.2 step 3).
+import { FillFormTool } from "@/islands/FillFormTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Fill PDF forms"
+  description="Fill in the form fields of a PDF, with an option to flatten them into the page. Free, and it runs in your browser: your files are never uploaded."
+  lead="Fill in the text fields, checkboxes, dropdowns and radio groups of a PDF form."
+  limits="one PDF at a time. Protected PDFs must be unlocked first. Fields that are buttons cannot be filled. Flattening bakes the filled values into the page so they can no longer be edited."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Fill in each form field in the side panel.",
+    "Press Fill form, then download the filled PDF.",
+  ]}
+>
+  <FillFormTool client:load />
+</ToolLayout>

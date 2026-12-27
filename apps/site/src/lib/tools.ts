@@ -190,6 +190,13 @@ export const TOOLS: readonly Tool[] = [
     description: "Place a PNG signature on the pages of a PDF.",
     relatedTools: ["protect-pdf", "pdf-inspector"],
   },
+  {
+    slug: "fill-pdf-forms",
+    name: "Fill PDF forms",
+    category: "pdf",
+    description: "Fill in the form fields of a PDF, with an option to flatten them.",
+    relatedTools: ["sign-pdf", "pdf-inspector"],
+  },
   // Image (13)
   {
     slug: "compress-image",

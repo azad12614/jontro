@@ -18,27 +18,36 @@ export type OverlayMark =
       readonly width: number;
       readonly height: number;
     }
-  | undefined;
+  | {
+      readonly kind: "field";
+      readonly name: string;
+      readonly type: string;
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+    };
 
 /**
- * One page preview with a transparent overlay: the PDF page drawn to canvas, the mark drawn on
- * SVG above it. PDF points use a lower-left origin; the SVG flips Y so the mark lands at the same
- * spot. The mark can be dragged; `onPositionChange` reports the new X/Y in PDF points.
+ * One page preview with a transparent overlay: the PDF page drawn to canvas, the marks drawn on
+ * SVG above it. PDF points use a lower-left origin; the SVG flips Y so marks land at the same
+ * spot. An image mark can be dragged; `onPositionChange` reports the new X/Y in PDF points.
  */
 export function OverlayPreview({
   file,
   page,
   pageSize,
   render,
-  mark,
+  marks,
   onPositionChange,
 }: {
   readonly file: File;
   readonly page: number;
   readonly pageSize: PageSize;
   readonly render: RenderPage;
-  readonly mark: OverlayMark;
-  /** Called when the mark is dragged to a new position (PDF points, lower-left origin). */
+  /** The marks to draw on the overlay. Only an image mark is draggable. */
+  readonly marks: readonly OverlayMark[];
+  /** Called when the image mark is dragged to a new position (PDF points, lower-left origin). */
   readonly onPositionChange?: (x: number, y: number) => void;
 }) {
   const { canvas, drawn } = usePageCanvas(file, page, render, WIDTH);
@@ -47,15 +56,17 @@ export function OverlayPreview({
   const [isDragging, setIsDragging] = useState(false);
   const dragStart = useRef({ x: 0, y: 0, clientX: 0, clientY: 0 });
 
+  const imageMark = marks.find((mark) => mark.kind === "image");
+
   useEffect(() => {
     setImage(undefined);
-    if (mark?.kind !== "image") return;
-    const url = URL.createObjectURL(mark.file);
+    if (imageMark === undefined) return;
+    const url = URL.createObjectURL(imageMark.file);
     setImage({ url });
     return () => {
       URL.revokeObjectURL(url);
     };
-  }, [mark?.file]);
+  }, [imageMark?.file]);
 
   const pointsPerCssPx = useCallback((): number => {
     const container = containerRef.current;
@@ -65,20 +76,20 @@ export function OverlayPreview({
 
   const onMarkPointerDown = useCallback(
     (e: React.PointerEvent<SVGGElement>) => {
-      if (!mark) return;
+      if (imageMark === undefined) return;
       setIsDragging(true);
       dragStart.current = {
-        x: mark.x,
-        y: mark.y,
+        x: imageMark.x,
+        y: imageMark.y,
         clientX: e.clientX,
         clientY: e.clientY,
       };
     },
-    [mark]
+    [imageMark]
   );
 
   useEffect(() => {
-    if (!isDragging || !onPositionChange || !mark) return;
+    if (!isDragging || !onPositionChange || imageMark === undefined) return;
     const onMove = (e: PointerEvent) => {
       const scale = pointsPerCssPx();
       const dx = ((e.clientX - dragStart.current.clientX) * scale);
@@ -96,14 +107,13 @@ export function OverlayPreview({
       window.removeEventListener("pointerup", onUp);
       setIsDragging(false);
     };
-  }, [isDragging, mark, onPositionChange, pointsPerCssPx]);
+  }, [isDragging, imageMark, onPositionChange, pointsPerCssPx]);
 
-  if (mark?.kind === "image" && image === undefined) return null;
-  const imageMark = mark?.kind === "image" ? mark : undefined;
   if (imageMark !== undefined && image === undefined) return null;
 
   // PDF (lower-left, Y up) -> SVG (upper-left, Y down): top edge of the mark.
-  const svgY = imageMark === undefined ? 0 : pageSize.height - imageMark.height - imageMark.y;
+  const imageSvgY =
+    imageMark === undefined ? 0 : pageSize.height - imageMark.height - imageMark.y;
 
   return (
     <section aria-label="Preview" className="flex flex-col gap-2">
@@ -134,7 +144,7 @@ export function OverlayPreview({
               <image
                 href={image.url}
                 x={String(imageMark.x)}
-                y={String(svgY)}
+                y={String(imageSvgY)}
                 width={String(imageMark.width)}
                 height={String(imageMark.height)}
                 data-mark=""
@@ -143,7 +153,7 @@ export function OverlayPreview({
               {/* Transparent drag handle sized to the mark. */}
               <rect
                 x={String(imageMark.x)}
-                y={String(svgY)}
+                y={String(imageSvgY)}
                 width={String(imageMark.width)}
                 height={String(imageMark.height)}
                 fill="transparent"
@@ -151,6 +161,34 @@ export function OverlayPreview({
               />
             </g>
           )}
+          {marks
+            .filter((mark) => mark.kind === "field")
+            .map((mark, index) => (
+              <g key={index}>
+                <rect
+                  x={String(mark.x)}
+                  y={String(pageSize.height - mark.height - mark.y)}
+                  width={String(mark.width)}
+                  height={String(mark.height)}
+                  fill="none"
+                  stroke="pdf"
+                  strokeWidth="2"
+                  strokeDasharray="4 4"
+                  pointerEvents="none"
+                  data-mark=""
+                />
+                <text
+                  x={String(mark.x + 4)}
+                  y={String(pageSize.height - mark.y - 6)}
+                  fontSize="10"
+                  fontFamily="sans-serif"
+                  fill="pdf"
+                  pointerEvents="none"
+                >
+                  {mark.name}
+                </text>
+              </g>
+            ))}
         </svg>
       </div>
     </section>
