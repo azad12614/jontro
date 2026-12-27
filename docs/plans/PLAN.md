@@ -42,15 +42,15 @@ The PDF gaps come from the devil's advocate review (D-035). All work stays under
 
 Six new PDF tools (D-142): Sign, Fill forms, Edit, Redact, N-up and Booklet. Steps 1 to 4 share one PDF preview with a transparent overlay (render page with PDF.js, interact on the overlay, convert coords to PDF points, bake into the PDF with pdf-lib). Steps 5 and 6 are pure imposition (embed source pages as Form XObjects, draw into grid or printer spreads); text stays selectable because nothing is rasterised.
 
-**Progress:** step 1 done; step 2 done; step 3 done (engine done; site done).
+**Progress:** step 1 done; step 2 done; step 3 done (engine done; site done); step 4 done (engine done; site done).
 
-1. **Shared PDF preview with overlay.** `OverlayPreview` (one shared component): render a page with PDF.js on canvas, draw a mark on a transparent SVG overlay above it (PDF points, lower-left origin, Y flipped), then bake into the real PDF with pdf-lib. Built for Sign in step 2; extracted as shared when Fill or Edit needs it (Rule of Three — no shared overlay without a caller). Done.
+1. **Shared PDF preview with overlay.** `OverlayPreview` (one shared component): render a page with PDF.js on canvas, draw a mark on a transparent SVG overlay above it (PDF points, lower-left origin, Y flipped), then bake into the real PDF with pdf-lib. Built for Sign in step 2; extracted as shared when Fill or Edit needs it (Rule of Three: no shared overlay without a caller). Done.
 
-2. **Sign PDF.** One PDF plus one PNG signature. Signature source: type text (rendered to a canvas PNG client-side), draw on a canvas (to PNG), or upload a PNG — all produce a PNG the engine embeds. Placement: drag the signature on the preview overlay, with X/Y/width/height inputs that stay in sync both ways (drag updates the numbers; typing moves the mark). Engine test on a real fixture; Playwright test. Done.
+2. **Sign PDF.** One PDF plus one PNG signature. Signature source: type text (rendered to a canvas PNG client-side), draw on a canvas (to PNG), or upload a PNG; all produce a PNG the engine embeds. Placement: drag the signature on the preview overlay, with X/Y/width/height inputs that stay in sync both ways (drag updates the numbers; typing moves the mark). Engine test on a real fixture; Playwright test. Done.
 
 3. **Fill PDF forms.** All pdf-lib field types (text, checkbox, button, radio group, dropdown, option list); fill on the page preview; flatten option; bake into the PDF. Engine test on a real fixture; Playwright test. Done.
 
-4. **Edit PDF.** Add text, shapes (rectangle, ellipse, line, arrow) and images (PNG/JPG/WebP) to any page; bake into the PDF. Engine test on a real fixture; Playwright test.
+4. **Edit PDF.** Add text, shapes (rectangle, ellipse, line, arrow) and images (PNG/JPG) to any page; bake into the PDF. Engine test on a real fixture; Playwright test. Done.
 
 5. **Redact PDF.** Draw redaction boxes on the page preview; draw opaque boxes into the real PDF with pdf-lib; compliance report listing what was redacted per page. Cover-up, not real removal (pdf-lib cannot delete existing text operators). Engine test on a real fixture; Playwright test.
 
@@ -70,7 +70,7 @@ Remove background (with the 10-photo gate), ID and passport photo, more filters,
 
 ## v1.4: formats and engines
 
-OCR (image and PDF), HEIC input, AVIF input and output, own mozjpeg (upgrading both compress tools). Every tool page gets a "How to use" box with details — what it does, what inputs it accepts, and what the output looks like — so a first-time visitor can run the tool without reading anything else.
+OCR (image and PDF), HEIC input, AVIF input and output, own mozjpeg (upgrading both compress tools). Every tool page gets a "How to use" box with details: what it does, what inputs it accepts, and what the output looks like; so a first-time visitor can run the tool without reading anything else.
 
 **Progress:** not started.
 

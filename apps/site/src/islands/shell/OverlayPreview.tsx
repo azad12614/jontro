@@ -1,4 +1,4 @@
-import { type PageSize } from "@jontro/engine";
+import { type EditColor, type PageSize } from "@jontro/engine";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { RenderPage } from "@/islands/shell/PageList";
@@ -7,6 +7,11 @@ import { fieldLabel } from "@/islands/shell/styles";
 
 /** The widest the preview page is shown, in CSS pixels. */
 const WIDTH = 420;
+
+/** A colour as CSS rgb string, derived from EditColor (0 to 1 each). */
+function cssColor(color: EditColor): string {
+  return `rgb(${Math.round(color.r * 255)} ${Math.round(color.g * 255)} ${Math.round(color.b * 255)})`;
+}
 
 /** A mark drawn on the overlay, in PDF points from the lower-left corner. */
 export type OverlayMark =
@@ -26,6 +31,49 @@ export type OverlayMark =
       readonly y: number;
       readonly width: number;
       readonly height: number;
+    }
+  | {
+      readonly kind: "text";
+      readonly text: string;
+      readonly x: number;
+      readonly y: number;
+      readonly size: number;
+      readonly color: EditColor;
+    }
+  | {
+      readonly kind: "rectangle";
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+      readonly color: EditColor;
+      readonly border: number;
+    }
+  | {
+      readonly kind: "ellipse";
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+      readonly color: EditColor;
+    }
+  | {
+      readonly kind: "line";
+      readonly x1: number;
+      readonly y1: number;
+      readonly x2: number;
+      readonly y2: number;
+      readonly color: EditColor;
+      readonly width: number;
+    }
+  | {
+      readonly kind: "arrow";
+      readonly x1: number;
+      readonly y1: number;
+      readonly x2: number;
+      readonly y2: number;
+      readonly color: EditColor;
+      readonly width: number;
     };
 
 /**
@@ -85,15 +133,15 @@ export function OverlayPreview({
         clientY: e.clientY,
       };
     },
-    [imageMark]
+    [imageMark],
   );
 
   useEffect(() => {
     if (!isDragging || !onPositionChange || imageMark === undefined) return;
     const onMove = (e: PointerEvent) => {
       const scale = pointsPerCssPx();
-      const dx = ((e.clientX - dragStart.current.clientX) * scale);
-      const dy = ((e.clientY - dragStart.current.clientY) * scale);
+      const dx = (e.clientX - dragStart.current.clientX) * scale;
+      const dy = (e.clientY - dragStart.current.clientY) * scale;
       // SVG Y is flipped relative to PDF Y: moving down in CSS decreases PDF Y.
       const newX = Math.max(0, dragStart.current.x + dx);
       const newY = Math.max(0, dragStart.current.y - dy);
@@ -112,8 +160,7 @@ export function OverlayPreview({
   if (imageMark !== undefined && image === undefined) return null;
 
   // PDF (lower-left, Y up) -> SVG (upper-left, Y down): top edge of the mark.
-  const imageSvgY =
-    imageMark === undefined ? 0 : pageSize.height - imageMark.height - imageMark.y;
+  const imageSvgY = imageMark === undefined ? 0 : pageSize.height - imageMark.height - imageMark.y;
 
   return (
     <section aria-label="Preview" className="flex flex-col gap-2">
@@ -161,6 +208,116 @@ export function OverlayPreview({
               />
             </g>
           )}
+          {marks
+            .filter((mark) => mark.kind !== "image" && mark.kind !== "field")
+            .map((mark, index) => {
+              const color = cssColor(mark.color);
+              switch (mark.kind) {
+                case "text":
+                  return (
+                    <g key={index}>
+                      <text
+                        x={String(mark.x)}
+                        y={String(pageSize.height - mark.y)}
+                        fontSize={String(mark.size)}
+                        fontFamily="sans-serif"
+                        fill={color}
+                        pointerEvents="none"
+                        data-mark=""
+                      >
+                        {mark.text}
+                      </text>
+                    </g>
+                  );
+                case "rectangle":
+                  return (
+                    <g key={index}>
+                      <rect
+                        x={String(mark.x)}
+                        y={String(pageSize.height - mark.height - mark.y)}
+                        width={String(mark.width)}
+                        height={String(mark.height)}
+                        fill="none"
+                        stroke={color}
+                        strokeWidth={String(mark.border)}
+                        pointerEvents="none"
+                        data-mark=""
+                      />
+                    </g>
+                  );
+                case "ellipse":
+                  return (
+                    <g key={index}>
+                      <ellipse
+                        cx={String(mark.x + mark.width / 2)}
+                        cy={String(pageSize.height - mark.y - mark.height / 2)}
+                        rx={String(mark.width / 2)}
+                        ry={String(mark.height / 2)}
+                        fill="none"
+                        stroke={color}
+                        strokeWidth="1"
+                        pointerEvents="none"
+                        data-mark=""
+                      />
+                    </g>
+                  );
+                case "line":
+                  return (
+                    <g key={index}>
+                      <line
+                        x1={String(mark.x1)}
+                        y1={String(pageSize.height - mark.y1)}
+                        x2={String(mark.x2)}
+                        y2={String(pageSize.height - mark.y2)}
+                        stroke={color}
+                        strokeWidth={String(mark.width)}
+                        pointerEvents="none"
+                        data-mark=""
+                      />
+                    </g>
+                  );
+                case "arrow": {
+                  const dx = mark.x2 - mark.x1;
+                  const dy = mark.y2 - mark.y1;
+                  const length = Math.sqrt(dx * dx + dy * dy);
+                  let points = `${mark.x2} ${pageSize.height - mark.y2} ${mark.x2} ${pageSize.height - mark.y2} ${mark.x2} ${pageSize.height - mark.y2}`;
+                  if (length > 0) {
+                    const ux = dx / length;
+                    const uy = dy / length;
+                    const px = -uy;
+                    const py = ux;
+                    const arrowLength = Math.max(mark.width * 3, 8);
+                    const arrowWidth = Math.max(mark.width * 2, 4);
+                    const tipX = mark.x2;
+                    const tipY = pageSize.height - mark.y2;
+                    const backX = mark.x2 - arrowLength * ux;
+                    const backY = pageSize.height - (mark.y2 - arrowLength * uy);
+                    const leftX = backX - arrowWidth * px;
+                    const leftY = backY + arrowWidth * py;
+                    const rightX = backX + arrowWidth * px;
+                    const rightY = backY - arrowWidth * py;
+                    points = `${tipX} ${tipY} ${leftX} ${leftY} ${rightX} ${rightY}`;
+                  }
+                  return (
+                    <g key={index}>
+                      <line
+                        x1={String(mark.x1)}
+                        y1={String(pageSize.height - mark.y1)}
+                        x2={String(mark.x2)}
+                        y2={String(pageSize.height - mark.y2)}
+                        stroke={color}
+                        strokeWidth={String(mark.width)}
+                        pointerEvents="none"
+                        data-mark=""
+                      />
+                      <polygon points={points} fill={color} pointerEvents="none" data-mark="" />
+                    </g>
+                  );
+                }
+                default:
+                  return null;
+              }
+            })}
           {marks
             .filter((mark) => mark.kind === "field")
             .map((mark, index) => (

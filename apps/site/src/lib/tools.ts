@@ -197,6 +197,13 @@ export const TOOLS: readonly Tool[] = [
     description: "Fill in the form fields of a PDF, with an option to flatten them.",
     relatedTools: ["sign-pdf", "pdf-inspector"],
   },
+  {
+    slug: "edit-pdf",
+    name: "Edit PDF",
+    category: "pdf",
+    description: "Add text, shapes and images to the pages of a PDF.",
+    relatedTools: ["sign-pdf", "fill-pdf-forms"],
+  },
   // Image (13)
   {
     slug: "compress-image",

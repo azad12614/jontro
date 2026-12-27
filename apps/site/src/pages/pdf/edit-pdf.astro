@@ -1,0 +1,19 @@
+---
+// Edit PDF (PLAN.md v1.2 step 4).
+import { EditTool } from "@/islands/EditTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Edit PDF"
+  description="Add text, shapes and images to the pages of a PDF. Free, and it runs in your browser: your files are never uploaded."
+  lead="Add text, rectangles, ellipses, lines, arrows and images to a PDF."
+  limits="one PDF at a time, plus optional images. Protected PDFs must be unlocked first. Position is set in points from the lower-left corner of each page."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Add text, shapes or images, set their position and colour.",
+    "Press Edit PDF, then download the edited PDF.",
+  ]}
+>
+  <EditTool client:load />
+</ToolLayout>
