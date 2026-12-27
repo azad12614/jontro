@@ -41,6 +41,7 @@
     "./add-text/worker": "./src/add-text/worker.ts",
     "./favicon/worker": "./src/favicon/worker.ts",
     "./fill-form/worker": "./src/fill-form/worker.ts",
+    "./edit/worker": "./src/edit/worker.ts",
     "./sign/worker": "./src/sign/worker.ts"
   },
   "scripts": {
