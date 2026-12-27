@@ -88,7 +88,7 @@ Page features (shipped 2026-12-24):
 | Sign PDF (draw, type, place) | 103 | Signature pad and placement UI |
 | Fill PDF forms | 589 | Form field UI |
 | Edit PDF (add text and shapes) | 89, 102 | Editor UI |
-| Redact PDF (real removal) | 115 | Must remove the text, not cover it |
+| Redact PDF (cover-up) | 115 | Opaque boxes, compliance report |
 | N-up and booklet | 144, 145 | Page imposition maths |
 
 ### v1.3: new image tools

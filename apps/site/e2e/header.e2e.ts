@@ -40,7 +40,7 @@ test("search groups results by category and opens the selected tool with Enter",
   page,
 }) => {
   const search = page.getByRole("combobox", { name: "Search tools" });
-  await expect(search).toHaveAttribute("placeholder", "Search 27 tools");
+  await expect(search).toHaveAttribute("placeholder", "Search 31 tools");
 
   await page.keyboard.press("/");
   await expect(search).toBeFocused();

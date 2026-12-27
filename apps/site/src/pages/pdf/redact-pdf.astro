@@ -1,0 +1,19 @@
+---
+// Redact PDF (PLAN.md v1.2 step 5).
+import { RedactTool } from "@/islands/RedactTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Redact PDF"
+  description="Cover sensitive content with opaque boxes on the pages of a PDF. Free, and it runs in your browser: your files are never uploaded."
+  lead="Cover sensitive content with opaque boxes on the pages you choose."
+  limits="one PDF at a time. Boxes cover content visually (cover-up); the underlying text is not removed from the file."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Pick a page, set the box position and size, then add the box.",
+    "Press Redact PDF, then download the redacted PDF and review the compliance report.",
+  ]}
+>
+  <RedactTool client:load />
+</ToolLayout>

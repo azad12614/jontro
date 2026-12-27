@@ -204,6 +204,13 @@ export const TOOLS: readonly Tool[] = [
     description: "Add text, shapes and images to the pages of a PDF.",
     relatedTools: ["sign-pdf", "fill-pdf-forms"],
   },
+  {
+    slug: "redact-pdf",
+    name: "Redact PDF",
+    category: "pdf",
+    description: "Cover sensitive content with opaque boxes on the pages of a PDF.",
+    relatedTools: ["edit-pdf", "pdf-inspector"],
+  },
   // Image (13)
   {
     slug: "compress-image",

@@ -24,6 +24,13 @@ export type OverlayMark =
       readonly height: number;
     }
   | {
+      readonly kind: "redaction";
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+    }
+  | {
       readonly kind: "field";
       readonly name: string;
       readonly type: string;
@@ -211,6 +218,23 @@ export function OverlayPreview({
           {marks
             .filter((mark) => mark.kind !== "image" && mark.kind !== "field")
             .map((mark, index) => {
+              if (mark.kind === "redaction") {
+                return (
+                  <g key={index}>
+                    <rect
+                      x={String(mark.x)}
+                      y={String(pageSize.height - mark.height - mark.y)}
+                      width={String(mark.width)}
+                      height={String(mark.height)}
+                      fill="rgb(0 0 0 / 0.45)"
+                      stroke="black"
+                      strokeWidth={String(1)}
+                      pointerEvents="none"
+                      data-mark=""
+                    />
+                  </g>
+                );
+              }
               const color = cssColor(mark.color);
               switch (mark.kind) {
                 case "text":
