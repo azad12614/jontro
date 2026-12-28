@@ -3,8 +3,8 @@ import { describe, expect, test } from "bun:test";
 import { TOOLS } from "./tools";
 
 describe("tool registry", () => {
-  test("holds the 27 v1.0 tools: 14 PDF and 13 image (D-027)", () => {
-    expect(TOOLS.filter((tool) => tool.category === "pdf")).toHaveLength(14);
+  test("holds the 33 v1.2 tools: 20 PDF and 13 image (D-027)", () => {
+    expect(TOOLS.filter((tool) => tool.category === "pdf")).toHaveLength(20);
     expect(TOOLS.filter((tool) => tool.category === "image")).toHaveLength(13);
   });
 

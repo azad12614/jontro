@@ -27,3 +27,9 @@
 /tools/favicon-maker/ /images/favicon-maker/ 301
 /tools/image-to-base64/ /images/image-to-base64/ 301
 /tools/combine-images/ /images/combine-images/ 301
+/tools/sign-pdf/ /pdf/sign-pdf/ 301
+/tools/fill-pdf-forms/ /pdf/fill-pdf-forms/ 301
+/tools/edit-pdf/ /pdf/edit-pdf/ 301
+/tools/redact-pdf/ /pdf/redact-pdf/ 301
+/tools/n-up-pdf/ /pdf/n-up-pdf/ 301
+/tools/booklet-pdf/ /pdf/booklet-pdf/ 301

@@ -194,7 +194,7 @@ export const TOOLS: readonly Tool[] = [
     slug: "fill-pdf-forms",
     name: "Fill PDF forms",
     category: "pdf",
-    description: "Fill in the form fields of a PDF, with an option to flatten them.",
+    description: "Fill form fields in a PDF, optionally flattening them.",
     relatedTools: ["sign-pdf", "pdf-inspector"],
   },
   {
@@ -208,7 +208,7 @@ export const TOOLS: readonly Tool[] = [
     slug: "redact-pdf",
     name: "Redact PDF",
     category: "pdf",
-    description: "Cover sensitive content with opaque boxes on the pages of a PDF.",
+    description: "Cover sensitive content with opaque boxes on PDF pages.",
     relatedTools: ["edit-pdf", "pdf-inspector"],
   },
   {
@@ -222,7 +222,7 @@ export const TOOLS: readonly Tool[] = [
     slug: "booklet-pdf",
     name: "Booklet PDF",
     category: "pdf",
-    description: "Reorder pages into printer spreads for saddle-stitch folding.",
+    description: "Reorder pages into spreads for saddle-stitch booklet.",
     relatedTools: ["n-up-pdf", "organize-pdf"],
   },
   // Image (13)
