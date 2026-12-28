@@ -1,0 +1,19 @@
+---
+// Booklet PDF (PLAN.md v1.2 step 7).
+import { BookletTool } from "@/islands/BookletTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="Booklet PDF"
+  description="Reorder pages into printer spreads for saddle-stitch folding. Free, and it runs in your browser: your files are never uploaded."
+  lead="2 pages per landscape sheet, padded to a multiple of 4."
+  limits="one PDF at a time. Choose the pages to include, then download the booklet PDF."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Choose the pages to include.",
+    "Press Booklet PDF, then download the booklet PDF.",
+  ]}
+>
+  <BookletTool client:load />
+</ToolLayout>

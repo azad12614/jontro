@@ -20,7 +20,7 @@ test("the All tools menu lists 7 tools per live category and closes on Esc", asy
     "href",
     "/pdf/merge-pdf/",
   );
-  await expect(menu.getByRole("link", { name: "All 14 PDF tools" })).toHaveAttribute(
+  await expect(menu.getByRole("link", { name: "All 20 PDF tools" })).toHaveAttribute(
     "href",
     "/pdf/",
   );
@@ -40,7 +40,7 @@ test("search groups results by category and opens the selected tool with Enter",
   page,
 }) => {
   const search = page.getByRole("combobox", { name: "Search tools" });
-  await expect(search).toHaveAttribute("placeholder", "Search 32 tools");
+  await expect(search).toHaveAttribute("placeholder", "Search 33 tools");
 
   await page.keyboard.press("/");
   await expect(search).toBeFocused();

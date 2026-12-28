@@ -218,6 +218,13 @@ export const TOOLS: readonly Tool[] = [
     description: "Place several pages of a PDF on each output sheet.",
     relatedTools: ["organize-pdf", "crop-pdf"],
   },
+  {
+    slug: "booklet-pdf",
+    name: "Booklet PDF",
+    category: "pdf",
+    description: "Reorder pages into printer spreads for saddle-stitch folding.",
+    relatedTools: ["n-up-pdf", "organize-pdf"],
+  },
   // Image (13)
   {
     slug: "compress-image",
