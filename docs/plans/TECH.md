@@ -100,6 +100,7 @@ Versions are exact pins. The source of truth is each `package.json` and `bun.loc
 | File | What it sets |
 |---|---|
 | `bunfig.toml` | Exact pins, 7-day minimum release age |
+| `packages/engine/package.json` | `exports` subpaths (for example `./output/file-names`) so each tool page tree-shakes to only the engine modules it needs, keeping pre-engine JS under the 100 KB gzipped budget (D-034). The `.` barrel still exports all tools for tests. |
 | `tsconfig.base.json` | The strict TypeScript flags shared by every package |
 | `apps/site/src/env.d.ts` | Loads Astro's client types (`?worker` imports) without a build first. `.astro/` is generated and git-ignored, and CI lints before it builds |
 | `eslint.config.js` | Lint rules, including the engine network ban |

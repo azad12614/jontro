@@ -2,13 +2,13 @@
 
 13 December 2026. What comes after the v1.0 build. The build itself is in `PLAN-v0.md`. The item lists and why each waits are in `ROADMAP.md`. How: `TECH.md`.
 
-**Current: v1.1.**
+**Current: v1.2.**
 
 ## Rules for every release
 
 - One step is one commit, under about 400 changed lines.
 - A new tool has an engine test on a real fixture file and a Playwright test.
-- Each tool page stays under 100 KB of JavaScript before the engine loads (D-034). Watermark PDF has about 1.2 KB left (13 December 2026).
+- Each tool page stays under 100 KB of JavaScript before the engine loads (D-034). Largest page is Watermark PDF at 98.5 KB gzipped (1.5 KB left, 28 December 2026).
 - A release ends with the full gate (check, Playwright, Lighthouse), a `CHANGELOG.md` entry and a tag (D-025).
 
 ## v1.0: finish the launch
@@ -54,11 +54,13 @@ Six new PDF tools (D-142): Sign, Fill forms, Edit, Redact, N-up and Booklet. Ste
 
 5. **Redact PDF.** Draw redaction boxes on the page preview; draw opaque boxes into the real PDF with pdf-lib; compliance report listing what was redacted per page. Cover-up, not real removal (pdf-lib cannot delete existing text operators). Engine test on a real fixture; Playwright test.
 
-6. **N-up.** Place 2, 4, 6, 9 or 16 source pages per sheet in reading order; scale each page to fit its cell without distortion; margins and gutter options; embed pages as Form XObjects with pdf-lib so text stays selectable. Engine test on a real fixture; Playwright test. Done.
+6. **N-up.** Place 2, 4, 6, 9 or 16 source pages per sheet in reading order; scale each page to fit its cell without distortion; margins and gutter options; embed pages as Form XObjects with pdf-lib so text stays selectable. Engine test on a real fixture; Playwright test.
 
-7. **Booklet.** Reorder pages into printer spreads for saddle-stitch folding; 2-up on landscape sheets; blank-page padding to a multiple of 4; duplex orientation. Engine test on a real fixture; Playwright test. Done.
+7. **Booklet.** Reorder pages into printer spreads for saddle-stitch folding; 2-up on landscape sheets; blank-page padding to a multiple of 4; duplex orientation. Engine test on a real fixture; Playwright test.
 
-**Done when:** all seven steps pass the full gate (engine test on a real fixture + Playwright test in 3 browsers), each tool page stays under 100 KB of JavaScript before the engine loads (D-034), `v1.2.0` is tagged with the date in `CHANGELOG.md`.
+**Done when:** all seven steps pass the full gate (engine test on a real fixture + Playwright test in 3 browsers), each tool page stays under 100 KB of JavaScript before the engine loads (D-034), `v1.2.0` is tagged with the date in `CHANGELOG.md`. Gate passed 28 December 2026; tag and `CHANGELOG.md` entry pending.
+
+**Gate Passed:** Full v1.2.0 gate run on 28 December 2026 on top of the v1.2 working tree (6 new PDF tools: Sign, Fill forms, Edit, Redact, N-up, Booklet; redirects for the 6 new tool pages).
 
 ## v1.3: new image tools
 

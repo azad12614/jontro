@@ -2,6 +2,23 @@
 
 Every release gets a git tag and an entry here (D-025). Versions follow SemVer: a major version adds a tool group or a platform, a minor version adds tools to a group, and a patch fixes.
 
+## [1.2.0] - 2026-12-28
+
+### PDF tools (6 new)
+- Sign PDF: upload, draw, or type a PNG signature; place on chosen pages
+- Fill PDF forms: fill text, checkbox, dropdown, option-list, radio-group fields; flatten option
+- Edit PDF: add text, rectangle, ellipse, line, arrow, image marks to pages
+- Redact PDF: opaque redaction boxes with compliance report
+- N-up PDF: 2/4/6/9/16 pages per sheet with margins and gutters
+- Booklet PDF: printer spreads for saddle-stitch folding, padded to multiple of 4
+
+### Tool registry and redirects
+- 33 tools total (20 PDF, 13 image)
+- Redirects from old /tools/<slug>/ URLs to new category paths for the 6 new PDF tools
+
+### Performance
+- JS size budget (D-034): engine subpath exports tree-shake pdf-lib/fontkit off tool pages; largest page 98.5 KB gzipped (down from ~830 KB)
+
 ## [1.1.0] - 2026-12-24
 
 ### Page features
