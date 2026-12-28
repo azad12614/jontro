@@ -62,4 +62,5 @@ export { dataUrl, toBase64 } from "./base64/base64";
 export { fillFormTool } from "./fill-form/fill-form";
 export { editTool, type EditColor, type EditSpec, type EditOptions } from "./edit/edit";
 export { redactTool, type RedactBox, type RedactOptions } from "./redact/redact";
+export { nupTool, type NupOptions, type NupPerSheet, type NupPaper } from "./n-up/n-up";
 export { signTool } from "./sign/sign";

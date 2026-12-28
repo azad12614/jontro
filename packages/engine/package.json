@@ -43,6 +43,7 @@
     "./fill-form/worker": "./src/fill-form/worker.ts",
     "./edit/worker": "./src/edit/worker.ts",
     "./redact/worker": "./src/redact/worker.ts",
+    "./n-up/worker": "./src/n-up/worker.ts",
     "./sign/worker": "./src/sign/worker.ts"
   },
   "scripts": {
