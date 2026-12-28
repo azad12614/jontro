@@ -42,7 +42,7 @@ The PDF gaps come from the devil's advocate review (D-035). All work stays under
 
 Six new PDF tools (D-142): Sign, Fill forms, Edit, Redact, N-up and Booklet. Steps 1 to 5 share one PDF preview with a transparent overlay (render page with PDF.js, interact on the overlay, convert coords to PDF points, bake into the PDF with pdf-lib). Steps 6 and 7 are pure imposition (embed source pages as Form XObjects, draw into grid or printer spreads); text stays selectable because nothing is rasterised.
 
-**Progress:** step 1 to 5 done.
+**Progress:** step 1 done; step 2 done; step 3 done (engine done; site done); step 4 done (engine done; site done); step 5 done (engine done; site done); step 6 done (engine done; site done).
 
 1. **Shared PDF preview with overlay.** `OverlayPreview` (one shared component): render a page with PDF.js on canvas, draw a mark on a transparent SVG overlay above it (PDF points, lower-left origin, Y flipped), then bake into the real PDF with pdf-lib. Built for Sign in step 2; extracted as shared when Fill or Edit needs it (Rule of Three: no shared overlay without a caller).
 
@@ -54,7 +54,7 @@ Six new PDF tools (D-142): Sign, Fill forms, Edit, Redact, N-up and Booklet. Ste
 
 5. **Redact PDF.** Draw redaction boxes on the page preview; draw opaque boxes into the real PDF with pdf-lib; compliance report listing what was redacted per page. Cover-up, not real removal (pdf-lib cannot delete existing text operators). Engine test on a real fixture; Playwright test.
 
-6. **N-up.** Place 2, 4, 6, 9 or 16 source pages per sheet in reading order; scale each page to fit its cell without distortion; margins and gutter options; embed pages as Form XObjects with pdf-lib so text stays selectable. Engine test on a real fixture; Playwright test.
+6. **N-up.** Place 2, 4, 6, 9 or 16 source pages per sheet in reading order; scale each page to fit its cell without distortion; margins and gutter options; embed pages as Form XObjects with pdf-lib so text stays selectable. Engine test on a real fixture; Playwright test. Done.
 
 7. **Booklet.** Reorder pages into printer spreads for saddle-stitch folding; 2-up on landscape sheets; blank-page padding to a multiple of 4; duplex orientation. Engine test on a real fixture; Playwright test.
 

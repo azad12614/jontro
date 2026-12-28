@@ -211,6 +211,13 @@ export const TOOLS: readonly Tool[] = [
     description: "Cover sensitive content with opaque boxes on the pages of a PDF.",
     relatedTools: ["edit-pdf", "pdf-inspector"],
   },
+  {
+    slug: "n-up-pdf",
+    name: "N-up PDF",
+    category: "pdf",
+    description: "Place several pages of a PDF on each output sheet.",
+    relatedTools: ["organize-pdf", "crop-pdf"],
+  },
   // Image (13)
   {
     slug: "compress-image",

@@ -1,0 +1,19 @@
+---
+// N-up PDF (PLAN.md v1.2 step 6).
+import { NupTool } from "@/islands/NupTool";
+import ToolLayout from "@/layouts/ToolLayout.astro";
+---
+
+<ToolLayout
+  name="N-up PDF"
+  description="Place several pages of a PDF on each output sheet. Free, and it runs in your browser: your files are never uploaded."
+  lead="Shrink pages to fit a grid on each sheet, in reading order."
+  limits="one PDF at a time. Choose 2, 4, 6, 9 or 16 pages per sheet, plus margins and gutters. Only 2-up is landscape; every other count is portrait."
+  howTo={[
+    "Add a PDF with the button, a drop or a paste.",
+    "Choose pages per sheet, paper size, margin and gutter.",
+    "Press N-up PDF, then download the n-up PDF.",
+  ]}
+>
+  <NupTool client:load />
+</ToolLayout>
