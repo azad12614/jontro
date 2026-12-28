@@ -1,4 +1,5 @@
-import { outputName, placement, type Turn, turnedSize } from "@jontro/engine";
+import { outputName } from "@jontro/engine/output/file-names";
+import { placement, type Turn, turnedSize } from "@jontro/engine/crop-image/crop-image";
 import CropImageWorker from "@jontro/engine/crop-image/worker?worker";
 import { type ReactNode, useEffect, useState } from "react";
 

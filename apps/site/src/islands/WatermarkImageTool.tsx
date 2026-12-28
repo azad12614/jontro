@@ -1,4 +1,7 @@
-import { detectFileType, drawMark, type FileInfo, type Mark, readBytes } from "@jontro/engine";
+import { detectFileType } from "@jontro/engine/file-type";
+import { readBytes } from "@jontro/engine/read-bytes";
+import { drawMark, type Mark } from "@jontro/engine/watermark-image/mark";
+import type { FileInfo } from "@jontro/engine/worker/protocol";
 import WatermarkImageWorker from "@jontro/engine/watermark-image/worker?worker";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 

@@ -1,4 +1,4 @@
-import { outputName } from "@jontro/engine";
+import { outputName } from "@jontro/engine/output/file-names";
 import ReverseBytesWorker from "@jontro/engine/reverse-bytes/worker?worker";
 import { useState } from "react";
 

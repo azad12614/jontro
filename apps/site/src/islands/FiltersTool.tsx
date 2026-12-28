@@ -1,4 +1,6 @@
-import { type FilterSettings, NO_FILTERS, outputName } from "@jontro/engine";
+import { NO_FILTERS } from "@jontro/engine/filters/pixels";
+import type { FilterSettings } from "@jontro/engine/filters/pixels";
+import { outputName } from "@jontro/engine/output/file-names";
 import FiltersWorker from "@jontro/engine/filters/worker?worker";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 

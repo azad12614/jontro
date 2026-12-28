@@ -1,4 +1,5 @@
-import { type FileInfo, outputName, uniqueNames } from "@jontro/engine";
+import { outputName, uniqueNames } from "@jontro/engine/output/file-names";
+import type { FileInfo } from "@jontro/engine/worker/protocol";
 import RemovePhotoMetadataWorker from "@jontro/engine/remove-photo-metadata/worker?worker";
 import { useRef, useState } from "react";
 

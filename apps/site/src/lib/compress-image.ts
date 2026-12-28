@@ -1,5 +1,5 @@
 // Compress image (M3 step 5): the goal form, the output names and the result line (D-091, D-103).
-import { outputName, uniqueNames } from "@jontro/engine";
+import { outputName, uniqueNames } from "@jontro/engine/output/file-names";
 
 import { formatFileSize } from "@/lib/file-size";
 import type { ImageFormat } from "@/lib/image-output";

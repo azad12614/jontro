@@ -2,9 +2,9 @@ import {
   fitMark,
   HELVETICA_ASCENDER,
   HIND_SILIGURI_ASCENDER,
-  needsStampFont,
-  type PageSize,
-} from "@jontro/engine";
+} from "@jontro/engine/pdf/mark-layout";
+import { needsStampFont } from "@jontro/engine/pdf/stamp-text";
+import type { PageSize } from "@jontro/engine/worker/protocol";
 import { useEffect, useState } from "react";
 
 import type { RenderPage } from "@/islands/shell/PageList";

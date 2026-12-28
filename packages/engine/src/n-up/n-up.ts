@@ -24,12 +24,18 @@ export interface NupOptions {
 const PER_SHEETS = [2, 4, 6, 9, 16] as const;
 const PAPERS = ["a4", "letter"] as const;
 /** Short side, then long side, in points (the Crop PDF sizes, D-079). */
-const PAGE_SIZES: { readonly a4: readonly [number, number]; readonly letter: readonly [number, number] } = {
+const PAGE_SIZES: {
+  readonly a4: readonly [number, number];
+  readonly letter: readonly [number, number];
+} = {
   a4: [595.28, 841.89],
   letter: [612, 792],
 };
 /** Grid per count; only 2-up is landscape. */
-const GRIDS: Record<NupPerSheet, { readonly cols: number; readonly rows: number; readonly landscape: boolean }> = {
+const GRIDS: Record<
+  NupPerSheet,
+  { readonly cols: number; readonly rows: number; readonly landscape: boolean }
+> = {
   2: { cols: 2, rows: 1, landscape: true },
   4: { cols: 2, rows: 2, landscape: false },
   6: { cols: 2, rows: 3, landscape: false },
@@ -71,7 +77,12 @@ export const nupTool: WorkerTool = {
       const crop = page.getCropBox();
       if (crop.width <= 0 || crop.height <= 0) return invalidOptions;
       sources.push(page);
-      boxes.push({ left: crop.x, bottom: crop.y, right: crop.x + crop.width, top: crop.y + crop.height });
+      boxes.push({
+        left: crop.x,
+        bottom: crop.y,
+        right: crop.x + crop.width,
+        top: crop.y + crop.height,
+      });
     }
 
     const grid = GRIDS[parsed.perSheet];
@@ -134,7 +145,15 @@ export function place(
   cellY: number,
   cellWidth: number,
   cellHeight: number,
-): { readonly x: number; readonly y: number; readonly width: number; readonly height: number; readonly rotation: number } | undefined {
+):
+  | {
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+      readonly rotation: number;
+    }
+  | undefined {
   const rotation = ((Math.round(page.getRotation().angle) % 360) + 360) % 360;
   const shown = shownSize(page);
   const scale = Math.min(cellWidth / shown.width, cellHeight / shown.height);
@@ -176,7 +195,10 @@ function parseOptions(options: unknown): NupOptions | undefined {
   const perSheet = PER_SHEETS.find((known) => known === options.perSheet);
   const paper = PAPERS.find((known) => known === options.paper);
   if (perSheet === undefined || paper === undefined) return undefined;
-  if (!inRange(options.marginMm, 0, MAX_MARGIN_MM) || !inRange(options.gutterMm, 0, MAX_GUTTER_MM)) {
+  if (
+    !inRange(options.marginMm, 0, MAX_MARGIN_MM) ||
+    !inRange(options.gutterMm, 0, MAX_GUTTER_MM)
+  ) {
     return undefined;
   }
   return {

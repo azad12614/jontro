@@ -1,4 +1,5 @@
-import type { CopyLoss, PageRangeResult } from "@jontro/engine";
+import type { CopyLoss } from "@jontro/engine/worker/protocol";
+import type { PageRangeResult } from "@jontro/engine/pdf/page-ranges";
 
 type PageRangeError = Extract<PageRangeResult, { ok: false }>["error"];
 

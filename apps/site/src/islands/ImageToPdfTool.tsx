@@ -1,4 +1,4 @@
-import type { FileInfo } from "@jontro/engine";
+import type { FileInfo } from "@jontro/engine/worker/protocol";
 import ImageToPdfWorker from "@jontro/engine/image-to-pdf/worker?worker";
 import { useRef, useState } from "react";
 

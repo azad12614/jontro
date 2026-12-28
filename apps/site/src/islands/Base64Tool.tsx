@@ -1,4 +1,6 @@
-import { dataUrl, detectFileType, readBytes, toBase64 } from "@jontro/engine";
+import { dataUrl, toBase64 } from "@jontro/engine/base64/base64";
+import { detectFileType } from "@jontro/engine/file-type";
+import { readBytes } from "@jontro/engine/read-bytes";
 import { useId, useRef, useState } from "react";
 
 import { CopyButton } from "@/islands/shell/CopyButton";

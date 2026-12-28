@@ -1,6 +1,6 @@
 // The output settings every image tool shares (M3 step 4a): what the format picker holds, and the
 // options the engine's parseOutputOptions reads.
-import { outputName, uniqueNames } from "@jontro/engine";
+import { outputName, uniqueNames } from "@jontro/engine/output/file-names";
 
 export type ImageFormat = "jpg" | "png" | "webp";
 

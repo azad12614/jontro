@@ -1,4 +1,4 @@
-import { parsePageRanges } from "@jontro/engine";
+import { parsePageRanges } from "@jontro/engine/pdf/page-ranges";
 import { expect, test } from "bun:test";
 
 import {

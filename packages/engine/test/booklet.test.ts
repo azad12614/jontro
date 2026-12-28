@@ -66,10 +66,6 @@ test("refuses extra keys", async () => {
 });
 
 test("refuses non-object options", async () => {
-  const result = await bookletTool.run(
-    [await fixture("hello.pdf")],
-    "1-",
-    () => undefined,
-  );
+  const result = await bookletTool.run([await fixture("hello.pdf")], "1-", () => undefined);
   expect(result.ok).toBe(false);
 });

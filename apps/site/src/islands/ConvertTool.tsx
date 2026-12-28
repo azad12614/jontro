@@ -1,4 +1,4 @@
-import type { FileInfo } from "@jontro/engine";
+import type { FileInfo } from "@jontro/engine/worker/protocol";
 import ConvertWorker from "@jontro/engine/convert/worker?worker";
 import { useRef, useState } from "react";
 

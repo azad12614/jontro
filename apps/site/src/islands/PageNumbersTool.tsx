@@ -1,11 +1,7 @@
-import {
-  firstUnwritableStamp,
-  needsStampFont,
-  outputName,
-  STAMP_SIZES,
-  type StampFormat,
-  stampLine,
-} from "@jontro/engine";
+import { firstUnwritableStamp, needsStampFont } from "@jontro/engine/pdf/stamp-text";
+import { STAMP_SIZES } from "@jontro/engine/pdf/mark-layout";
+import { stampLine, type StampFormat } from "@jontro/engine/page-numbers/stamp-line";
+import { outputName } from "@jontro/engine/output/file-names";
 import PageNumbersWorker from "@jontro/engine/page-numbers/worker?worker";
 import { useCallback, useEffect, useState } from "react";
 

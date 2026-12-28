@@ -1,4 +1,4 @@
-import { outputName } from "@jontro/engine";
+import { outputName } from "@jontro/engine/output/file-names";
 import OrganizeWorker from "@jontro/engine/organize/worker?worker";
 import { useCallback, useId, useState } from "react";
 

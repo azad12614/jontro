@@ -1,11 +1,7 @@
-import {
-  type Align,
-  type Arrangement,
-  canvasFits,
-  combineLayout,
-  type FileInfo,
-  outputName,
-} from "@jontro/engine";
+import { canvasFits } from "@jontro/engine/image/canvas-limit";
+import { combineLayout, type Align, type Arrangement } from "@jontro/engine/combine/layout";
+import type { FileInfo } from "@jontro/engine/worker/protocol";
+import { outputName } from "@jontro/engine/output/file-names";
 import CombineWorker from "@jontro/engine/combine/worker?worker";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 

@@ -1,4 +1,4 @@
-import { safeFileName } from "@jontro/engine";
+import { safeFileName } from "@jontro/engine/output/file-names";
 import PdfToTextWorker from "@jontro/engine/pdf-to-text/worker?worker";
 import { useId } from "react";
 

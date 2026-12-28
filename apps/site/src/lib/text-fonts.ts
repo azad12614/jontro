@@ -10,7 +10,7 @@ import chivoMono from "@fontsource/chivo-mono/files/chivo-mono-latin-600-normal.
 import hindBangla from "@fontsource/hind-siliguri/files/hind-siliguri-bengali-600-normal.woff2?url";
 import hindExt from "@fontsource/hind-siliguri/files/hind-siliguri-latin-ext-600-normal.woff2?url";
 import hind from "@fontsource/hind-siliguri/files/hind-siliguri-latin-600-normal.woff2?url";
-import { firstUnwritable, fontFamilies, type TextFont } from "@jontro/engine";
+import { firstUnwritable, fontFamilies, type TextFont } from "@jontro/engine/image/text-fonts";
 
 /** Each family's file, by the engine's family names. */
 const FILES: Readonly<Record<string, string>> = {

@@ -1,4 +1,4 @@
-import { parsePageRanges } from "@jontro/engine";
+import { parsePageRanges } from "@jontro/engine/pdf/page-ranges";
 import { useId } from "react";
 
 import { pageCountText, pageRangeMessage } from "@/lib/pdf-text";

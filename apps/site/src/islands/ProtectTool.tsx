@@ -1,4 +1,4 @@
-import { outputName } from "@jontro/engine";
+import { outputName } from "@jontro/engine/output/file-names";
 import ProtectWorker from "@jontro/engine/protect/worker?worker";
 import { useState } from "react";
 

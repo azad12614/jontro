@@ -1,12 +1,8 @@
-import {
-  detectFileType,
-  firstUnwritableStamp,
-  needsStampFont,
-  outputName,
-  readBytes,
-  WATERMARK_COLORS,
-  WATERMARK_SIZES,
-} from "@jontro/engine";
+import { detectFileType } from "@jontro/engine/file-type";
+import { readBytes } from "@jontro/engine/read-bytes";
+import { firstUnwritableStamp, needsStampFont } from "@jontro/engine/pdf/stamp-text";
+import { WATERMARK_COLORS, WATERMARK_SIZES } from "@jontro/engine/pdf/mark-layout";
+import { outputName } from "@jontro/engine/output/file-names";
 import WatermarkWorker from "@jontro/engine/watermark/worker?worker";
 import { useCallback, useEffect, useId, useState } from "react";
 

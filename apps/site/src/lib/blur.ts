@@ -1,5 +1,5 @@
 // Blur and pixelate (M3 step 8, D-108): the boxes on the page.
-import type { Effect } from "@jontro/engine";
+import type { Effect } from "@jontro/engine/blur/pixels";
 
 import type { Region, Size } from "@/lib/region";
 

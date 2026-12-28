@@ -1,4 +1,4 @@
-import { outputName } from "@jontro/engine";
+import { outputName } from "@jontro/engine/output/file-names";
 import CompressWorker from "@jontro/engine/compress/worker?worker";
 import { useState } from "react";
 

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { PNG_SIZES } from "@jontro/engine";
+import { PNG_SIZES } from "@jontro/engine/favicon/favicon";
 
 import { FAVICON_HTML, FAVICON_NAMES, webManifest } from "./favicon";
 

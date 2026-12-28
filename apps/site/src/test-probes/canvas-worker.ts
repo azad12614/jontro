@@ -2,7 +2,8 @@
 // - Bangla text with Hind Siliguri from bytes the page hands over (D-090);
 // - the canvas size limit, found at runtime (D-095);
 // - how well Canvas downscales, to decide whether @jsquash/resize is needed.
-import { addFont, canvasFits } from "@jontro/engine";
+import { addFont } from "@jontro/engine/image/font";
+import { canvasFits } from "@jontro/engine/image/canvas-limit";
 
 import { inkProfile } from "./ink-profile";
 

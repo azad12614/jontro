@@ -1,4 +1,4 @@
-import type { Placed } from "@jontro/engine";
+import type { Placed } from "@jontro/engine/combine/layout";
 import { useEffect, useState } from "react";
 
 import type { TrayFile } from "@/islands/shell/InputTray";

@@ -32,8 +32,7 @@ test("two-up on one page makes one landscape sheet", async () => {
   if (sheet === undefined) throw new Error("no sheet");
   // A4 long side first because 2-up is landscape.
   expect([Math.round(sheet.getCropBox().width), Math.round(sheet.getCropBox().height)]).toEqual([
-    842,
-    595,
+    842, 595,
   ]);
 });
 
@@ -44,8 +43,7 @@ test("four-up keeps portrait sheets", async () => {
   const sheet = found.pdf.getPages()[0];
   if (sheet === undefined) throw new Error("no sheet");
   expect([Math.round(sheet.getCropBox().width), Math.round(sheet.getCropBox().height)]).toEqual([
-    595,
-    842,
+    595, 842,
   ]);
 });
 

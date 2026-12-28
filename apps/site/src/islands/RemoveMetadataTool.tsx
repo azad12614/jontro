@@ -1,4 +1,4 @@
-import { outputName } from "@jontro/engine";
+import { outputName } from "@jontro/engine/output/file-names";
 import RemoveMetadataWorker from "@jontro/engine/remove-metadata/worker?worker";
 import { useState } from "react";
 

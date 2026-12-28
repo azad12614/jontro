@@ -1,4 +1,4 @@
-import type { RunError } from "@jontro/engine";
+import type { RunError } from "@jontro/engine/worker/runner";
 
 const RELOAD = "Reload the page and try again.";
 

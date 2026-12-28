@@ -1,4 +1,6 @@
-import { drawFrame, type Frame, framedSize, outputName } from "@jontro/engine";
+import { drawFrame, framedSize } from "@jontro/engine/image-border/image-border";
+import type { Frame } from "@jontro/engine/image-border/image-border";
+import { outputName } from "@jontro/engine/output/file-names";
 import ImageBorderWorker from "@jontro/engine/image-border/worker?worker";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 

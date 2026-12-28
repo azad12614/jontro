@@ -1,4 +1,4 @@
-import type { FileInfo } from "@jontro/engine";
+import type { FileInfo } from "@jontro/engine/worker/protocol";
 import { useState } from "react";
 
 import { toTrayFiles, type TrayFile } from "@/islands/shell/InputTray";

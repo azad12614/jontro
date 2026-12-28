@@ -1,4 +1,4 @@
-import { outputName } from "@jontro/engine";
+import { outputName } from "@jontro/engine/output/file-names";
 import FillFormWorker from "@jontro/engine/fill-form/worker?worker";
 import { useCallback, useEffect, useState } from "react";
 
@@ -17,13 +17,11 @@ import { fieldLabel } from "@/islands/shell/styles";
 
 /** Fill PDF forms (PLAN.md v1.2 step 3): one PDF, fill every form field by name, optional flatten. */
 export function FillFormTool() {
-  const [fieldsValues, setFieldsValues] = useState<{ readonly name: string; readonly value: string }[]>(
-    [],
-  );
+  const [fieldsValues, setFieldsValues] = useState<
+    { readonly name: string; readonly value: string }[]
+  >([]);
   const [flatten, setFlatten] = useState(false);
-  const { state, run, inspect, render, reset, dismiss } = useToolRunner(
-    () => new FillFormWorker(),
-  );
+  const { state, run, inspect, render, reset, dismiss } = useToolRunner(() => new FillFormWorker());
   const { file, info, choose, tray } = useSinglePdf({
     tool: "fill-pdf-forms",
     inspect,
@@ -50,17 +48,18 @@ export function FillFormTool() {
   }, [formFields, fieldsValues.length]);
 
   // Field markers stacked on the left of page 1, a visual aid only (positions are approximate).
-  const marks: readonly OverlayMark[] = pageSize === undefined
-    ? []
-    : formFields.map((field, index) => ({
-        kind: "field",
-        name: field.name,
-        type: field.type,
-        x: 40,
-        y: pageSize.height - 60 - index * 32 - 24,
-        width: 120,
-        height: 24,
-      }));
+  const marks: readonly OverlayMark[] =
+    pageSize === undefined
+      ? []
+      : formFields.map((field, index) => ({
+          kind: "field",
+          name: field.name,
+          type: field.type,
+          x: 40,
+          y: pageSize.height - 60 - index * 32 - 24,
+          width: 120,
+          height: 24,
+        }));
 
   const count = pageCount ?? 0;
   const ready = file !== undefined && pageCount !== undefined && formFields.length > 0;
@@ -92,26 +91,28 @@ export function FillFormTool() {
           </>
         )}
       </div>
-      <SidePanel footer={
-        <RunPanel
-          state={state}
-          runLabel="Fill form"
-          canRun={ready}
-          onRun={() => {
-            if (file === undefined) return;
-            void run("fill-pdf-forms", options, [file.file]);
-          }}
-          onCancel={reset}
-          downloadLabel="Download PDF"
-          onDownload={() => {
-            if (file !== undefined) downloadPdf(state, outputName(file.file.name, "filled"));
-          }}
-          againLabel="Fill another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      }>
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Fill form"
+            canRun={ready}
+            onRun={() => {
+              if (file === undefined) return;
+              void run("fill-pdf-forms", options, [file.file]);
+            }}
+            onCancel={reset}
+            downloadLabel="Download PDF"
+            onDownload={() => {
+              if (file !== undefined) downloadPdf(state, outputName(file.file.name, "filled"));
+            }}
+            againLabel="Fill another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {pageCount !== undefined && (
           <>
             <div>

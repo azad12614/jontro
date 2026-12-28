@@ -1,4 +1,5 @@
-import { outputName, parsePageRanges, uniqueNames } from "@jontro/engine";
+import { outputName, uniqueNames } from "@jontro/engine/output/file-names";
+import { parsePageRanges } from "@jontro/engine/pdf/page-ranges";
 
 import type { ImageFormat } from "@/lib/image-output";
 

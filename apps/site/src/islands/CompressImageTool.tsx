@@ -1,4 +1,4 @@
-import type { FileInfo } from "@jontro/engine";
+import type { FileInfo } from "@jontro/engine/worker/protocol";
 import CompressImageWorker from "@jontro/engine/compress-image/worker?worker";
 import { useRef, useState } from "react";
 

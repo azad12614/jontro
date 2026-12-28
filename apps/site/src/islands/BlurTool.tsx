@@ -1,4 +1,5 @@
-import { applyEffect, outputName } from "@jontro/engine";
+import { applyEffect } from "@jontro/engine/blur/pixels";
+import { outputName } from "@jontro/engine/output/file-names";
 import BlurWorker from "@jontro/engine/blur/worker?worker";
 import { type ReactNode, useEffect, useState } from "react";
 

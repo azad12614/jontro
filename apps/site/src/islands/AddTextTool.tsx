@@ -1,4 +1,6 @@
-import { outputName, renderText, type TextFont, type TextSettings } from "@jontro/engine";
+import { outputName } from "@jontro/engine/output/file-names";
+import { renderText, type TextSettings } from "@jontro/engine/add-text/text-layout";
+import type { TextFont } from "@jontro/engine/image/text-fonts";
 import AddTextWorker from "@jontro/engine/add-text/worker?worker";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 

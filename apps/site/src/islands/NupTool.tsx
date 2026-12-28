@@ -1,4 +1,5 @@
-import { outputName, type NupOptions, type NupPaper, type NupPerSheet } from "@jontro/engine";
+import { outputName } from "@jontro/engine/output/file-names";
+import type { NupOptions, NupPaper, NupPerSheet } from "@jontro/engine/n-up/n-up";
 import NupWorker from "@jontro/engine/n-up/worker?worker";
 import { useCallback, useState } from "react";
 

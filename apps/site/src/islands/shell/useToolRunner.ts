@@ -1,10 +1,6 @@
-import {
-  createToolRunner,
-  type FileInfo,
-  fromWorker,
-  readBytes,
-  type RunError,
-} from "@jontro/engine";
+import { createToolRunner, fromWorker, type RunError } from "@jontro/engine/worker/runner";
+import { readBytes } from "@jontro/engine/read-bytes";
+import type { FileInfo } from "@jontro/engine/worker/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { WORKER_REQUESTS_EVENT } from "@/lib/network-log";

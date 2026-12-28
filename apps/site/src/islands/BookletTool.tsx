@@ -1,4 +1,5 @@
-import { outputName, type BookletOptions } from "@jontro/engine";
+import { outputName } from "@jontro/engine/output/file-names";
+import type { BookletOptions } from "@jontro/engine/booklet/booklet";
 import BookletWorker from "@jontro/engine/booklet/worker?worker";
 import { useCallback, useState } from "react";
 

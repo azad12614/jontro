@@ -1,4 +1,4 @@
-import { parsePageRanges } from "@jontro/engine";
+import { parsePageRanges } from "@jontro/engine/pdf/page-ranges";
 
 /** The split modes (D-072), as the engine reads them. */
 export type SplitMode = "keep" | "ranges" | "every" | "odd-even";
