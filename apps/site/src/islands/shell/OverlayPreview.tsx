@@ -1,4 +1,5 @@
-import { type EditColor, type PageSize } from "@jontro/engine";
+import type { EditColor } from "@jontro/engine/edit/edit";
+import type { PageSize } from "@jontro/engine/worker/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { RenderPage } from "@/islands/shell/PageList";
@@ -10,7 +11,7 @@ const WIDTH = 420;
 
 /** A colour as CSS rgb string, derived from EditColor (0 to 1 each). */
 function cssColor(color: EditColor): string {
-  return `rgb(${Math.round(color.r * 255)} ${Math.round(color.g * 255)} ${Math.round(color.b * 255)})`;
+  return `rgb(${String(Math.round(color.r * 255))} ${String(Math.round(color.g * 255))} ${String(Math.round(color.b * 255))})`;
 }
 
 /** A mark drawn on the overlay, in PDF points from the lower-left corner. */
@@ -154,7 +155,9 @@ export function OverlayPreview({
       const newY = Math.max(0, dragStart.current.y - dy);
       onPositionChange(newX, newY);
     };
-    const onUp = () => setIsDragging(false);
+    const onUp = () => {
+      setIsDragging(false);
+    };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     return () => {
@@ -304,7 +307,7 @@ export function OverlayPreview({
                   const dx = mark.x2 - mark.x1;
                   const dy = mark.y2 - mark.y1;
                   const length = Math.sqrt(dx * dx + dy * dy);
-                  let points = `${mark.x2} ${pageSize.height - mark.y2} ${mark.x2} ${pageSize.height - mark.y2} ${mark.x2} ${pageSize.height - mark.y2}`;
+                  let points = `${String(mark.x2)} ${String(pageSize.height - mark.y2)} ${String(mark.x2)} ${String(pageSize.height - mark.y2)} ${String(mark.x2)} ${String(pageSize.height - mark.y2)}`;
                   if (length > 0) {
                     const ux = dx / length;
                     const uy = dy / length;
@@ -320,7 +323,7 @@ export function OverlayPreview({
                     const leftY = backY + arrowWidth * py;
                     const rightX = backX + arrowWidth * px;
                     const rightY = backY - arrowWidth * py;
-                    points = `${tipX} ${tipY} ${leftX} ${leftY} ${rightX} ${rightY}`;
+                    points = `${String(tipX)} ${String(tipY)} ${String(leftX)} ${String(leftY)} ${String(rightX)} ${String(rightY)}`;
                   }
                   return (
                     <g key={index}>

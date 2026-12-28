@@ -85,9 +85,8 @@ test("refuses unknown page", async () => {
 });
 
 test("inspect reports page count", async () => {
-  const inspect = redactTool.inspect;
-  if (inspect === undefined) throw new Error("no inspect");
-  const result = await inspect(await fixture("hello.pdf"));
+  const result = await redactTool.inspect?.(await fixture("hello.pdf"));
+  if (result === undefined) throw new Error("no inspect");
   if (!result.ok) throw new Error(result.error.kind);
   expect(result.info.pageCount).toBeGreaterThan(0);
 });

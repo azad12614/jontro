@@ -184,9 +184,8 @@ test("refuses unknown edit kind", async () => {
 });
 
 test("inspect reports page count", async () => {
-  const inspect = editTool.inspect;
-  if (inspect === undefined) throw new Error("no inspect");
-  const result = await inspect(await fixture("hello.pdf"));
+  const result = await editTool.inspect?.(await fixture("hello.pdf"));
+  if (result === undefined) throw new Error("no inspect");
   if (!result.ok) throw new Error(result.error.kind);
   expect(result.info.pageCount).toBeGreaterThan(0);
 });

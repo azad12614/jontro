@@ -59,11 +59,7 @@ test("leaves unchosen pages without the image", async () => {
 
 test("refuses a non-PNG signature", async () => {
   const notPng = new Uint8Array([0x47, 0x49, 0x46, 0x38]); // GIF header
-  const result = await signTool.run(
-    [await fixture("hello.pdf"), notPng],
-    OPTIONS,
-    () => undefined,
-  );
+  const result = await signTool.run([await fixture("hello.pdf"), notPng], OPTIONS, () => undefined);
   expect(result.ok).toBe(false);
 });
 
@@ -79,9 +75,8 @@ test("refuses bad options", async () => {
 test("inspect reports page count", async () => {
   const opened = await openPdfjs(await fixture("hello.pdf"));
   if (!opened.ok) throw new Error("open failed");
-  const inspect = signTool.inspect;
-  if (inspect === undefined) throw new Error("no inspect");
-  const result = await inspect(await fixture("hello.pdf"));
+  const result = await signTool.inspect?.(await fixture("hello.pdf"));
+  if (result === undefined) throw new Error("no inspect");
   if (!result.ok) throw new Error(result.error.kind);
   await opened.document.close();
   expect(result.info.pageCount).toBeGreaterThan(0);

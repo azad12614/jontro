@@ -9,11 +9,11 @@ import { shownSize } from "../pdf/place";
 import type { WorkerTool } from "../worker/serve-tool";
 
 /** A colour as red, green, blue, each 0 to 1. */
-export type EditColor = {
+export interface EditColor {
   readonly r: number;
   readonly g: number;
   readonly b: number;
-};
+}
 
 /** One edit drawn on chosen pages, in PDF points from the lower-left corner. */
 export type EditSpec =
@@ -70,10 +70,10 @@ export type EditSpec =
     };
 
 /** Edit PDF (PLAN.md v1.2 step 4). One PDF plus optional image inputs. */
-export type EditOptions = {
+export interface EditOptions {
   readonly pages: string;
   readonly edits: readonly EditSpec[];
-};
+}
 
 export const editTool: WorkerTool = {
   name: "edit-pdf",

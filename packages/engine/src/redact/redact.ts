@@ -8,19 +8,19 @@ import { shownSize } from "../pdf/place";
 import type { WorkerTool } from "../worker/serve-tool";
 
 /** One redaction box, in PDF points from the lower-left corner of its page. */
-export type RedactBox = {
+export interface RedactBox {
   readonly page: number;
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly height: number;
-};
+}
 
 /** Redact PDF (PLAN.md v1.2 step 5). One PDF plus redaction boxes. */
-export type RedactOptions = {
+export interface RedactOptions {
   readonly pages: string;
   readonly boxes: readonly RedactBox[];
-};
+}
 
 export const redactTool: WorkerTool = {
   name: "redact-pdf",

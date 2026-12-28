@@ -11,7 +11,11 @@ const { PDFDocument } = pdfLib;
 async function filledFields(
   input: Uint8Array<ArrayBuffer>,
   options: unknown,
-): Promise<{ ok: boolean; error?: string; values?: { readonly name: string; readonly text: string }[] }> {
+): Promise<{
+  ok: boolean;
+  error?: string;
+  values?: { readonly name: string; readonly text: string }[];
+}> {
   const result = await fillFormTool.run([input], options, () => undefined);
   if (!result.ok) return { ok: false, error: result.error.kind };
   const [output] = result.outputs;
@@ -22,7 +26,7 @@ async function filledFields(
   for (const field of form.getFields()) {
     if (field instanceof pdfLib.PDFTextField) {
       const text = field.getText();
-      values.push({ name: field.getName(), text: text === undefined ? "" : text });
+      values.push({ name: field.getName(), text: text ?? "" });
     }
   }
   return { ok: true, values };
@@ -82,9 +86,8 @@ test("flattens the form when flatten is true", async () => {
 });
 
 test("inspect reports form fields", async () => {
-  const inspect = fillFormTool.inspect;
-  if (inspect === undefined) throw new Error("no inspect");
-  const result = await inspect(await fixture("form.pdf"));
+  const result = await fillFormTool.inspect?.(await fixture("form.pdf"));
+  if (result === undefined) throw new Error("no inspect");
   if (!result.ok) throw new Error(result.error.kind);
   expect(result.info.formFields).toEqual([{ name: "name", type: "text" }]);
   expect(result.info.pageCount).toBeGreaterThan(0);

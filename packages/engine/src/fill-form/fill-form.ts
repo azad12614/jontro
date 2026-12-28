@@ -15,17 +15,17 @@ import { shownSize } from "../pdf/place";
 import type { WorkerTool } from "../worker/serve-tool";
 
 /** One form field value to fill: the field's name and the value to fill it with. */
-export type FormFieldValue = {
+interface FormFieldValue {
   readonly name: string;
   readonly value: string;
-};
+}
 
 /** Fill PDF forms (PLAN.md v1.2 step 3). One PDF. Options: `{ pages, fields, flatten }`. */
-export type FillFormOptions = {
+interface FillFormOptions {
   readonly pages: string;
   readonly fields: readonly FormFieldValue[];
   readonly flatten: boolean;
-};
+}
 
 export const fillFormTool: WorkerTool = {
   name: "fill-pdf-forms",
@@ -34,11 +34,18 @@ export const fillFormTool: WorkerTool = {
     const opened = await openPdf(input);
     if (!opened.ok) return opened;
     const form = opened.pdf.getForm();
-    const fields = form.getFields().map((field) => ({ name: field.getName(), type: fieldType(field) }));
+    const fields = form
+      .getFields()
+      .map((field) => ({ name: field.getName(), type: fieldType(field) }));
     const pageSizes = opened.pdf.getPages().map((page) => shownSize(page));
     return {
       ok: true,
-      info: { pageCount: opened.pdf.getPageCount(), losses: copyLosses(opened.pdf), pageSizes, formFields: fields },
+      info: {
+        pageCount: opened.pdf.getPageCount(),
+        losses: copyLosses(opened.pdf),
+        pageSizes,
+        formFields: fields,
+      },
     };
   },
   async run(inputs, options, reportProgress) {
@@ -77,7 +84,8 @@ function parseOptions(options: unknown): FillFormOptions | undefined {
   if (typeof options.pages !== "string") return undefined;
   if (!Array.isArray(options.fields)) return undefined;
   if (typeof options.flatten !== "boolean") return undefined;
-  for (const field of options.fields) {
+  const fields: readonly unknown[] = options.fields;
+  for (const field of fields) {
     if (typeof field !== "object" || field === null) return undefined;
     const fkeys = Object.keys(field);
     if (fkeys.length !== 2) return undefined;

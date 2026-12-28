@@ -8,13 +8,13 @@ import { shownSize } from "../pdf/place";
 import type { WorkerTool } from "../worker/serve-tool";
 
 /** Signature placed on chosen pages: x, y from the lower-left corner, width and height in points. */
-export type SignOptions = {
+interface SignOptions {
   readonly pages: string;
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly height: number;
-};
+}
 
 /** Sign PDF (PLAN.md v1.2 step 2). One PDF plus one PNG signature image. */
 export const signTool: WorkerTool = {

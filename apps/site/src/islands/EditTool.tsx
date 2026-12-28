@@ -1,4 +1,5 @@
-import { outputName, type EditColor, type EditSpec } from "@jontro/engine";
+import { outputName } from "@jontro/engine/output/file-names";
+import type { EditColor, EditSpec } from "@jontro/engine/edit/edit";
 import EditWorker from "@jontro/engine/edit/worker?worker";
 import { useCallback, useState } from "react";
 
@@ -17,12 +18,12 @@ import { downloadPdf } from "@/lib/download";
 import { copyLossMessage } from "@/lib/pdf-text";
 import { fieldLabel } from "@/islands/shell/styles";
 
-type EditItem = {
+interface EditItem {
   readonly id: number;
   readonly spec: EditSpec;
   /** Only set for image edits. */
   readonly imageFile?: File;
-};
+}
 
 type Kind = EditSpec["kind"];
 

@@ -146,7 +146,13 @@ function parseFileInfo(value: unknown): Parsed<FileInfo> {
     if (loss === undefined) return { ok: false };
     losses.push(loss);
   }
-  const info: { pageCount: number; losses: CopyLoss[]; pageSizes?: readonly PageSize[]; hiddenData?: readonly (readonly [string, string])[]; formFields?: readonly { readonly name: string; readonly type: string }[] } = {
+  const info: {
+    pageCount: number;
+    losses: CopyLoss[];
+    pageSizes?: readonly PageSize[];
+    hiddenData?: readonly (readonly [string, string])[];
+    formFields?: readonly { readonly name: string; readonly type: string }[];
+  } = {
     pageCount,
     losses,
   };
@@ -158,9 +164,11 @@ function parseFileInfo(value: unknown): Parsed<FileInfo> {
   if ("hiddenData" in value && value.hiddenData !== undefined) {
     if (!Array.isArray(value.hiddenData)) return { ok: false };
     const hiddenData: [string, string][] = [];
-    for (const row of value.hiddenData) {
+    const hiddenDataArray: readonly unknown[] = value.hiddenData;
+    for (const row of hiddenDataArray) {
       if (!Array.isArray(row) || row.length !== 2) return { ok: false };
-      const [label, text] = row;
+      const rowTuple: readonly unknown[] = row;
+      const [label, text] = rowTuple;
       if (typeof label !== "string" || typeof text !== "string") return { ok: false };
       hiddenData.push([label, text]);
     }
@@ -169,7 +177,8 @@ function parseFileInfo(value: unknown): Parsed<FileInfo> {
   if ("formFields" in value && value.formFields !== undefined) {
     if (!Array.isArray(value.formFields)) return { ok: false };
     const formFields: { readonly name: string; readonly type: string }[] = [];
-    for (const item of value.formFields) {
+    const formFieldsArray: readonly unknown[] = value.formFields;
+    for (const item of formFieldsArray) {
       if (typeof item !== "object" || item === null) return { ok: false };
       if (!("name" in item) || !("type" in item)) return { ok: false };
       if (typeof item.name !== "string" || typeof item.type !== "string") return { ok: false };
@@ -177,7 +186,7 @@ function parseFileInfo(value: unknown): Parsed<FileInfo> {
     }
     info.formFields = formFields;
   }
-  return { ok: true, value: info as FileInfo };
+  return { ok: true, value: info };
 }
 
 const REQUEST_TYPES = ["run", "inspect", "render"] as const;

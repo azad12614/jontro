@@ -8,9 +8,9 @@ import { shownSize } from "../pdf/place";
 import { place } from "../n-up/n-up";
 import type { WorkerTool } from "../worker/serve-tool";
 
-export type BookletOptions = {
+export interface BookletOptions {
   readonly pages: string;
-};
+}
 
 /** Booklet PDF (PLAN.md v1.2 step 7): reorder pages into printer spreads for
  * saddle-stitch folding. 2-up on landscape sheets, padded to a multiple of 4.
@@ -47,7 +47,12 @@ export const bookletTool: WorkerTool = {
       const crop = page.getCropBox();
       if (crop.width <= 0 || crop.height <= 0) return invalidOptions;
       sources.push(page);
-      boxes.push({ left: crop.x, bottom: crop.y, right: crop.x + crop.width, top: crop.y + crop.height });
+      boxes.push({
+        left: crop.x,
+        bottom: crop.y,
+        right: crop.x + crop.width,
+        top: crop.y + crop.height,
+      });
     }
 
     const sourceCount = sources.length;

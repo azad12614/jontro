@@ -1,4 +1,5 @@
-import { outputName, type RedactOptions } from "@jontro/engine";
+import { outputName } from "@jontro/engine/output/file-names";
+import type { RedactOptions } from "@jontro/engine/redact/redact";
 import RedactWorker from "@jontro/engine/redact/worker?worker";
 import { useCallback, useState } from "react";
 
@@ -18,14 +19,14 @@ import { ReportTable } from "@/islands/shell/ReportTable";
 import { copyLossMessage } from "@/lib/pdf-text";
 import { fieldLabel } from "@/islands/shell/styles";
 
-type RedactItem = {
+interface RedactItem {
   readonly id: number;
   readonly page: number;
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly height: number;
-};
+}
 
 /** Redact PDF (PLAN.md v1.2 step 5): cover sensitive content with opaque boxes. Boxes are drawn
  * on the page preview and baked into the PDF as opaque black rectangles. */
@@ -129,7 +130,9 @@ export function RedactTool() {
               pages={filePages(count)}
               render={renderPage}
               chosen={new Set([page])}
-              onToggle={(nextPage) => setPage(nextPage)}
+              onToggle={(nextPage) => {
+                setPage(nextPage);
+              }}
             />
           </>
         )}
@@ -172,31 +175,41 @@ export function RedactTool() {
                 label="Page"
                 value={String(page)}
                 inputMode="numeric"
-                onChange={change((value) => setPage(Number(value)))}
+                onChange={change((value) => {
+                  setPage(Number(value));
+                })}
               />
               <TextField
                 label="X (points)"
                 value={String(x)}
                 inputMode="numeric"
-                onChange={change((value) => setX(Number(value)))}
+                onChange={change((value) => {
+                  setX(Number(value));
+                })}
               />
               <TextField
                 label="Y (points)"
                 value={String(y)}
                 inputMode="numeric"
-                onChange={change((value) => setY(Number(value)))}
+                onChange={change((value) => {
+                  setY(Number(value));
+                })}
               />
               <TextField
                 label="Width (points)"
                 value={String(width)}
                 inputMode="numeric"
-                onChange={change((value) => setWidth(Number(value)))}
+                onChange={change((value) => {
+                  setWidth(Number(value));
+                })}
               />
               <TextField
                 label="Height (points)"
                 value={String(height)}
                 inputMode="numeric"
-                onChange={change((value) => setHeight(Number(value)))}
+                onChange={change((value) => {
+                  setHeight(Number(value));
+                })}
               />
               <button
                 type="button"
@@ -229,7 +242,9 @@ export function RedactTool() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => deleteBox(b.id)}
+                          onClick={() => {
+                            deleteBox(b.id);
+                          }}
                           className="border border-error px-2 py-1 text-xs text-[0.8125rem] text-error hover:bg-error-bg"
                         >
                           Delete

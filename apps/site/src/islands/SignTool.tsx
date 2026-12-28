@@ -1,4 +1,6 @@
-import { detectFileType, outputName, readBytes } from "@jontro/engine";
+import { detectFileType } from "@jontro/engine/file-type";
+import { readBytes } from "@jontro/engine/read-bytes";
+import { outputName } from "@jontro/engine/output/file-names";
 import SignWorker from "@jontro/engine/sign/worker?worker";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -51,9 +53,7 @@ export function SignTool() {
   const drawRef = useRef<HTMLCanvasElement>(null);
   const [drawing, setDrawing] = useState(false);
   const drawStart = useRef({ x: 0, y: 0 });
-  const { state, run, inspect, render, reset, dismiss } = useToolRunner(
-    () => new SignWorker(),
-  );
+  const { state, run, inspect, render, reset, dismiss } = useToolRunner(() => new SignWorker());
   const { file, info, choose, tray } = useSinglePdf({
     tool: "sign-pdf",
     inspect,
@@ -84,19 +84,16 @@ export function SignTool() {
     };
 
   /** Turns a data URL into a File. */
-  const dataUrlToFile = useCallback(
-    (dataUrl: string, name: string): File => {
-      const comma = dataUrl.indexOf(",");
-      const meta = dataUrl.slice(5, comma);
-      const mime = meta.split(";")[0];
-      const bstr = atob(dataUrl.slice(comma + 1));
-      const n = bstr.length;
-      const u8arr = new Uint8Array(n);
-      for (let i = 0; i < n; i++) u8arr[i] = bstr.charCodeAt(i);
-      return new File([u8arr], name, { type: mime ?? "image/png" });
-    },
-    [],
-  );
+  const dataUrlToFile = useCallback((dataUrl: string, name: string): File => {
+    const comma = dataUrl.indexOf(",");
+    const meta = dataUrl.slice(5, comma);
+    const mime = meta.split(";")[0];
+    const bstr = atob(dataUrl.slice(comma + 1));
+    const n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    for (let i = 0; i < n; i++) u8arr[i] = bstr.charCodeAt(i);
+    return new File([u8arr], name, { type: mime ?? "image/png" });
+  }, []);
 
   /** Renders typed text to a PNG File on a transparent canvas. */
   const typeToPngFile = useCallback(
@@ -104,11 +101,11 @@ export function SignTool() {
       const canvas = document.createElement("canvas");
       const context = canvas.getContext("2d");
       if (context === null) throw new Error("canvas not supported");
-      context.font = `${fontSize}px serif`;
+      context.font = `${String(fontSize)}px serif`;
       const metrics = context.measureText(text);
       canvas.width = Math.ceil(metrics.width) + 20;
       canvas.height = fontSize + 20;
-      context.font = `${fontSize}px serif`;
+      context.font = `${String(fontSize)}px serif`;
       context.fillStyle = "black";
       context.fillText(text, 10, fontSize + 6);
       return dataUrlToFile(canvas.toDataURL("image/png"), "signature.png");
@@ -123,7 +120,7 @@ export function SignTool() {
       next = uploadFile;
     } else if (source === "draw") {
       next = drawDataUrl ? dataUrlToFile(drawDataUrl, "signature.png") : undefined;
-    } else if (source === "type") {
+    } else {
       next = typeText.trim() !== "" ? typeToPngFile(typeText, typeFontSize) : undefined;
     }
     setSignatureFile(next);
@@ -148,11 +145,15 @@ export function SignTool() {
   const chosen = pagesInField(pages, count);
   const firstChosen = [...chosen].sort((a, b) => a - b)[0] ?? 1;
   const positionError =
-    width <= 0 ? "Width must be more than 0."
-    : height <= 0 ? "Height must be more than 0."
-    : x < 0 ? "X must be 0 or more."
-    : y < 0 ? "Y must be 0 or more."
-    : undefined;
+    width <= 0
+      ? "Width must be more than 0."
+      : height <= 0
+        ? "Height must be more than 0."
+        : x < 0
+          ? "X must be 0 or more."
+          : y < 0
+            ? "Y must be 0 or more."
+            : undefined;
   const ready =
     file !== undefined &&
     pageCount !== undefined &&
@@ -197,15 +198,15 @@ export function SignTool() {
     context.lineTo(nx, ny);
     context.stroke();
     drawStart.current = { x: nx, y: ny };
-    void captureDraw();
+    captureDraw();
   };
 
   const onDrawPointerUp = (): void => {
     setDrawing(false);
-    void captureDraw();
+    captureDraw();
   };
 
-  const captureDraw = async (): Promise<void> => {
+  const captureDraw = (): void => {
     const canvas = drawRef.current;
     if (canvas === null) return;
     setDrawDataUrl(canvas.toDataURL("image/png"));
@@ -254,26 +255,28 @@ export function SignTool() {
           </>
         )}
       </div>
-      <SidePanel footer={
-        <RunPanel
-          state={state}
-          runLabel="Sign PDF"
-          canRun={ready}
-          onRun={() => {
-            if (file === undefined || signatureFile === undefined) return;
-            void run("sign-pdf", options, [file.file, signatureFile]);
-          }}
-          onCancel={reset}
-          downloadLabel="Download PDF"
-          onDownload={() => {
-            if (file !== undefined) downloadPdf(state, outputName(file.file.name, "signed"));
-          }}
-          againLabel="Sign another PDF"
-          onAgain={() => {
-            choose(undefined);
-          }}
-        />
-      }>
+      <SidePanel
+        footer={
+          <RunPanel
+            state={state}
+            runLabel="Sign PDF"
+            canRun={ready}
+            onRun={() => {
+              if (file === undefined || signatureFile === undefined) return;
+              void run("sign-pdf", options, [file.file, signatureFile]);
+            }}
+            onCancel={reset}
+            downloadLabel="Download PDF"
+            onDownload={() => {
+              if (file !== undefined) downloadPdf(state, outputName(file.file.name, "signed"));
+            }}
+            againLabel="Sign another PDF"
+            onAgain={() => {
+              choose(undefined);
+            }}
+          />
+        }
+      >
         {pageCount !== undefined && (
           <>
             <PageRangeField
@@ -326,12 +329,12 @@ export function SignTool() {
                       <button
                         type="button"
                         onClick={clearDraw}
-                        className={`${secondaryButton} text-[0.875rem] px-3`}
+                        className={`${secondaryButton} px-3 text-[0.875rem]`}
                       >
                         Clear
                       </button>
                     </div>
-                    <div className="mt-2 border-2 border-line bg-sunk relative">
+                    <div className="relative mt-2 border-2 border-line bg-sunk">
                       <canvas
                         ref={drawRef}
                         width={300}
@@ -361,7 +364,9 @@ export function SignTool() {
                     label="Size (points)"
                     value={String(typeFontSize)}
                     inputMode="numeric"
-                    onChange={change((value) => setTypeFontSize(Number(value)))}
+                    onChange={change((value) => {
+                      setTypeFontSize(Number(value));
+                    })}
                   />
                 </>
               )}
@@ -370,28 +375,36 @@ export function SignTool() {
               label="X (points)"
               value={String(x)}
               inputMode="numeric"
-              onChange={change((value) => setX(Number(value)))}
+              onChange={change((value) => {
+                setX(Number(value));
+              })}
               error={x < 0 ? "X must be 0 or more." : undefined}
             />
             <TextField
               label="Y (points)"
               value={String(y)}
               inputMode="numeric"
-              onChange={change((value) => setY(Number(value)))}
+              onChange={change((value) => {
+                setY(Number(value));
+              })}
               error={y < 0 ? "Y must be 0 or more." : undefined}
             />
             <TextField
               label="Width (points)"
               value={String(width)}
               inputMode="numeric"
-              onChange={change((value) => setWidth(Number(value)))}
+              onChange={change((value) => {
+                setWidth(Number(value));
+              })}
               error={positionError}
             />
             <TextField
               label="Height (points)"
               value={String(height)}
               inputMode="numeric"
-              onChange={change((value) => setHeight(Number(value)))}
+              onChange={change((value) => {
+                setHeight(Number(value));
+              })}
               error={positionError}
             />
             <p className="-mt-2 text-[0.8125rem] text-muted">
