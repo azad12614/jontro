@@ -44,6 +44,7 @@
     "./edit/worker": "./src/edit/worker.ts",
     "./redact/worker": "./src/redact/worker.ts",
     "./n-up/worker": "./src/n-up/worker.ts",
+    "./booklet/worker": "./src/booklet/worker.ts",
     "./sign/worker": "./src/sign/worker.ts"
   },
   "scripts": {

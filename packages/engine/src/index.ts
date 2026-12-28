@@ -63,4 +63,5 @@ export { fillFormTool } from "./fill-form/fill-form";
 export { editTool, type EditColor, type EditSpec, type EditOptions } from "./edit/edit";
 export { redactTool, type RedactBox, type RedactOptions } from "./redact/redact";
 export { nupTool, type NupOptions, type NupPerSheet, type NupPaper } from "./n-up/n-up";
+export { bookletTool, type BookletOptions } from "./booklet/booklet";
 export { signTool } from "./sign/sign";

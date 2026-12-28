@@ -124,9 +124,9 @@ const invalidOptions = { ok: false, error: { kind: "invalid-options" } } as cons
 /**
  * Where to draw one embedded page so it sits centred in its cell at its shown size. `drawPage`
  * turns about its origin, so each quarter turn needs its own origin offset. Returns the page's
- * own quarter-turn so the caller can cancel it with `rotate`.
+ * own quarter-turn so the caller can cancel it with `rotate`. Exported for the booklet tool.
  */
-function place(
+export function place(
   page: PDFPage,
   storedWidth: number,
   storedHeight: number,
