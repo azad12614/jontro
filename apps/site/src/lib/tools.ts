@@ -84,7 +84,7 @@ export interface Tool {
  * home page, the category pages and search follow the same order.
  */
 export const TOOLS: readonly Tool[] = [
-  // PDF (14)
+  // PDF
   {
     slug: "merge-pdf",
     name: "Merge PDF",
@@ -225,7 +225,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Reorder pages into spreads for saddle-stitch booklet.",
     relatedTools: ["n-up-pdf", "organize-pdf"],
   },
-  // Image (13)
+  // Image
   {
     slug: "compress-image",
     name: "Compress image",

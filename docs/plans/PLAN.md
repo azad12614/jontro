@@ -42,7 +42,7 @@ The PDF gaps come from the devil's advocate review (D-035). All work stays under
 
 Six new PDF tools (D-142): Sign, Fill forms, Edit, Redact, N-up and Booklet. Steps 1 to 5 share one PDF preview with a transparent overlay (render page with PDF.js, interact on the overlay, convert coords to PDF points, bake into the PDF with pdf-lib). Steps 6 and 7 are pure imposition (embed source pages as Form XObjects, draw into grid or printer spreads); text stays selectable because nothing is rasterised.
 
-**Progress:** step 1 done; step 2 done; step 3 done (engine done; site done); step 4 done (engine done; site done); step 5 done (engine done; site done); step 6 done (engine done; site done); step 7 done (engine done; site done).
+**Progress:** v1.2 done. Step 1 done; step 2 done; step 3 done (engine done; site done); step 4 done (engine done; site done); step 5 done (engine done; site done); step 6 done (engine done; site done); step 7 done (engine done; site done). `v1.2.0` is tagged and pushed to origin; `CHANGELOG.md` is dated 2026-12-28.
 
 1. **Shared PDF preview with overlay.** `OverlayPreview` (one shared component): render a page with PDF.js on canvas, draw a mark on a transparent SVG overlay above it (PDF points, lower-left origin, Y flipped), then bake into the real PDF with pdf-lib. Built for Sign in step 2; extracted as shared when Fill or Edit needs it (Rule of Three: no shared overlay without a caller).
 
@@ -58,7 +58,7 @@ Six new PDF tools (D-142): Sign, Fill forms, Edit, Redact, N-up and Booklet. Ste
 
 7. **Booklet.** Reorder pages into printer spreads for saddle-stitch folding; 2-up on landscape sheets; blank-page padding to a multiple of 4; duplex orientation. Engine test on a real fixture; Playwright test.
 
-**Done when:** all seven steps pass the full gate (engine test on a real fixture + Playwright test in 3 browsers), each tool page stays under 100 KB of JavaScript before the engine loads (D-034), `v1.2.0` is tagged with the date in `CHANGELOG.md`. Gate passed 28 December 2026; tag and `CHANGELOG.md` entry pending.
+**Done when:** all seven steps pass the full gate (engine test on a real fixture + Playwright test in 3 browsers), each tool page stays under 100 KB of JavaScript before the engine loads (D-034), `v1.2.0` is tagged with the date in `CHANGELOG.md`. Gate passed 28 December 2026; `v1.2.0` is tagged and pushed to origin; `CHANGELOG.md` is dated 2026-12-28.
 
 **Gate Passed:** Full v1.2.0 gate run on 28 December 2026 on top of the v1.2 working tree (6 new PDF tools: Sign, Fill forms, Edit, Redact, N-up, Booklet; redirects for the 6 new tool pages).
 

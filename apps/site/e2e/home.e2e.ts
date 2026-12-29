@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { toolsIn } from "./fixture";
+
 test("the home page shows Most used, a band per category and the versions to come", async ({
   page,
 }) => {
@@ -16,15 +18,13 @@ test("the home page shows Most used, a band per category and the versions to com
 
   const pdfBand = page.getByRole("region", { name: "PDF tools" });
   await expect(pdfBand.getByRole("listitem")).toHaveCount(8);
-  await expect(pdfBand.getByRole("link", { name: "See all 14 tools" })).toHaveAttribute(
-    "href",
-    "/pdf/",
-  );
+  await expect(
+    pdfBand.getByRole("link", { name: `See all ${String(toolsIn("pdf").length)} tools` }),
+  ).toHaveAttribute("href", "/pdf/");
   const imageBand = page.getByRole("region", { name: "Image tools" });
-  await expect(imageBand.getByRole("link", { name: "See all 13 tools" })).toHaveAttribute(
-    "href",
-    "/images/",
-  );
+  await expect(
+    imageBand.getByRole("link", { name: `See all ${String(toolsIn("image").length)} tools` }),
+  ).toHaveAttribute("href", "/images/");
 
   // Coming in v2, v3 and v4, with no links (D-114).
   for (const version of ["v2", "v3", "v4"]) {

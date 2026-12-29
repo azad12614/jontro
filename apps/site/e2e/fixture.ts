@@ -1,6 +1,12 @@
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 
+import { TOOLS, type Tool, type ToolCategory } from "../src/lib/tools";
+
+/** The tools of one live category, in registry order. */
+export const toolsIn = (category: ToolCategory): readonly Tool[] =>
+  TOOLS.filter((tool) => tool.category === category);
+
 /** The path of a file in `packages/engine/fixtures/`, for `setInputFiles`. */
 export const fixture = (name: string): string =>
   fileURLToPath(new URL(`../../../packages/engine/fixtures/${name}`, import.meta.url));

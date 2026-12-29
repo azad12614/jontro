@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { sidewaysOverflow } from "./fixture";
+import { CATEGORIES, TOOLS } from "../src/lib/tools";
+import { sidewaysOverflow, toolsIn } from "./fixture";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -15,19 +16,17 @@ test("the All tools menu lists 7 tools per live category and closes on Esc", asy
   await expect(button).toHaveAttribute("aria-expanded", "true");
   await expect(menu).toBeVisible();
   // 7 tools and an "All N" link per live category (D-120).
-  await expect(menu.getByRole("link")).toHaveCount(16);
+  await expect(menu.getByRole("link")).toHaveCount(CATEGORIES.length * (7 + 1));
   await expect(menu.getByRole("link", { name: "Merge PDF" })).toHaveAttribute(
     "href",
     "/pdf/merge-pdf/",
   );
-  await expect(menu.getByRole("link", { name: "All 20 PDF tools" })).toHaveAttribute(
-    "href",
-    "/pdf/",
-  );
-  await expect(menu.getByRole("link", { name: "All 13 Image tools" })).toHaveAttribute(
-    "href",
-    "/images/",
-  );
+  await expect(
+    menu.getByRole("link", { name: `All ${String(toolsIn("pdf").length)} PDF tools` }),
+  ).toHaveAttribute("href", "/pdf/");
+  await expect(
+    menu.getByRole("link", { name: `All ${String(toolsIn("image").length)} Image tools` }),
+  ).toHaveAttribute("href", "/images/");
   await expect(menu.getByText("Coming in v2")).toBeVisible();
 
   await page.keyboard.press("Escape");
@@ -40,7 +39,7 @@ test("search groups results by category and opens the selected tool with Enter",
   page,
 }) => {
   const search = page.getByRole("combobox", { name: "Search tools" });
-  await expect(search).toHaveAttribute("placeholder", "Search 33 tools");
+  await expect(search).toHaveAttribute("placeholder", `Search ${String(TOOLS.length)} tools`);
 
   await page.keyboard.press("/");
   await expect(search).toBeFocused();

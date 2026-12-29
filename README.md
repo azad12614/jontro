@@ -4,7 +4,7 @@
 
 Free PDF and image tools that run inside your browser. Your file never leaves your device: no sign-up, no upload, no server.
 
-> Status: **v1.0.0 and v1.1.0 are released and tagged. v1.1 added FAQ, Related tools and `llms.txt`, Non-Latin PDF stamps, and Compress PDF v2 steps 3 to 6.** M4 (launch) stays open for the domain. The file limits are estimates until the 8 GB laptop test after v1.4 (D-126, D-151). A push to `main` deploys to https://jontro.azad-jishan2003.workers.dev after the checks pass: the home page, a page per category, the privacy and credits pages, and all 27 tools under `/pdf/` and `/images/`. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
+> Status: **v1.0.0, v1.1.0 and v1.2.0 are released and tagged.** v1.1.0 added FAQ, Related tools and `llms.txt`, Non-Latin PDF stamps, and Compress PDF v2 steps 3 to 6. v1.2.0 added six new PDF tools (Sign, Fill forms, Edit, Redact, N-up, Booklet) for 33 total. A push to `main` deploys to https://jontro.azad-jishan2003.workers.dev after the checks pass: the home page, a page per category, the privacy and credits pages, and all 33 tools under `/pdf/` and `/images/`. See [`docs/plans/PLAN.md`](docs/plans/PLAN.md).
 
 ## Why Jontro
 
@@ -13,13 +13,13 @@ Most free tool sites upload your file to their server. Jontro does all the work 
 - **The browser blocks background uploads.** A strict Content Security Policy lets the page load from and send to only its own site. There is no analytics. You can watch the network tab in DevTools while a tool runs.
 - **It works offline.** After the first visit, turn Wi-Fi off and the tools still work.
 
-## Tools (27)
+## Tools (33)
 
-| PDF (14) | Image (13) |
+| PDF (20) | Image (13) |
 |---|---|
 | Merge, Split, Organize pages, Image to PDF, PDF to image, Watermark, Page numbers and stamps, Protect, Unlock, Compress, PDF to text, Remove metadata, Crop / resize / margins, Inspector | Compress (with target size), Resize, Convert, Crop / rotate / flip, Remove metadata, Watermark, Blur and pixelate, Filters, Add text, Border and rounded corners, Favicon and ICO, Image to Base64, Combine and stitch |
 
-Next versions: [`docs/plans/ROADMAP.md`](docs/plans/ROADMAP.md) (v1.x more PDF and image, v2 developer tools, v3 math, v4 Office conversion).
+*Next versions:* [`docs/plans/ROADMAP.md`](docs/plans/ROADMAP.md) (v1.x more PDF and image, v2 developer tools, v3 math, v4 Office conversion).
 
 ## Stack
 
